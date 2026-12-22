@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { Check, Trash2 } from 'lucide-react';
 import NoticeText, { MarkedSheet } from './NoticeText';
 import { formatWhen } from '../../utils/dates';
+import { focusAfterRemoval } from '../../utils/focus';
 import { useNotificationActions } from '../../hooks/useNotifications';
 
 const iconButton = 'relative z-10 flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-200/70 dark:text-slate-400 dark:hover:bg-slate-700/70';
@@ -12,21 +13,15 @@ const NoticeList = ({ items, now, onOpen, onEmptied, label }) => {
   const { markRead, remove } = useNotificationActions();
 
   // The button that was pressed disappears with its row or its job, so the focus moves on.
-  const keepFocus = (item) => {
+  const run = (action, item, { currentTarget }) => {
     const index = items.findIndex((other) => other.id === item.id);
     const nearby = [item, items[index + 1], items[index - 1]].filter(Boolean);
-    window.requestAnimationFrame(() => {
-      if (document.activeElement && document.activeElement !== document.body && document.activeElement.isConnected && !document.activeElement.matches('[role=dialog]')) return;
+    focusAfterRemoval(() => {
       const target = nearby.map(({ id }) => list.current?.querySelector(`[data-notice="${id}"]`)).find(Boolean);
       if (target) target.focus({ preventScroll: true });
       else onEmptied?.();
-    });
-  };
-
-  const run = (action, item) => {
+    }, currentTarget);
     action(item);
-    // Both change the list in the next tick, before anything is sent.
-    window.setTimeout(() => keepFocus(item), 0);
   };
 
   return (
@@ -45,11 +40,11 @@ const NoticeList = ({ items, now, onOpen, onEmptied, label }) => {
           </NoticeText>
           <div className="-my-1 flex shrink-0 flex-col sm:flex-row">
             {!item.read && (
-              <button type="button" title="Mark as read" aria-label={`Mark as read: ${item.materialTitle}`} onClick={() => run(markRead, item)} className={`${iconButton} hover:text-brand-700 dark:hover:text-brand-300`}>
+              <button type="button" title="Mark as read" aria-label={`Mark as read: ${item.materialTitle}`} onClick={(event) => run(markRead, item, event)} className={`${iconButton} hover:text-brand-700 dark:hover:text-brand-300`}>
                 <Check size={18} aria-hidden="true" />
               </button>
             )}
-            <button type="button" title="Delete" aria-label={`Delete notification: ${item.materialTitle}`} onClick={() => run(remove, item)} className={`${iconButton} hover:text-rose-700 dark:hover:text-rose-300`}>
+            <button type="button" title="Delete" aria-label={`Delete notification: ${item.materialTitle}`} onClick={(event) => run(remove, item, event)} className={`${iconButton} hover:text-rose-700 dark:hover:text-rose-300`}>
               <Trash2 size={17} aria-hidden="true" />
             </button>
           </div>

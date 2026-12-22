@@ -12,9 +12,10 @@ const LINES = ['w-full', 'w-11/12', 'w-full', 'w-3/5', 'w-full', 'w-10/12', 'w-2
 /**
  * A small sheet of paper with a folded corner, coloured by file type.
  * size="lg" fills the width it is given.
+ * On a large sheet, children take the place of the drawn lines.
  * alwaysLight keeps it paper-coloured in dark mode, for use on a coloured panel.
  */
-const FileSheet = ({ category, alwaysLight = false, size = 'sm', className = '' }) => {
+const FileSheet = ({ category, alwaysLight = false, size = 'sm', className = '', children }) => {
   const { label, tone, fold, dark, darkFold } = SHEETS[category] || SHEETS.OTHER;
   const large = size === 'lg';
   return (
@@ -25,7 +26,8 @@ const FileSheet = ({ category, alwaysLight = false, size = 'sm', className = '' 
     >
       <span className={`absolute right-0 top-0 h-[var(--fold)] w-[var(--fold)] ${large ? 'rounded-bl-lg' : 'rounded-bl'} ${fold} ${alwaysLight ? '' : darkFold}`} aria-hidden="true" />
       {label}
-      {large && (
+      {children}
+      {large && !children && (
         <span className="absolute inset-x-3 top-[26%] flex h-[60%] flex-col justify-between opacity-15" aria-hidden="true">
           {LINES.map((width, index) => <span key={index} className={`h-1.5 shrink-0 rounded-full bg-current ${width}`} />)}
         </span>
