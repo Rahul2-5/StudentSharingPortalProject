@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
   BookMarked,
@@ -13,13 +12,14 @@ import {
   Star,
   Upload,
 } from 'lucide-react';
-import api from '../api/axios';
+import { useBookmarks } from '../hooks/useBookmarks';
+import { useMaterials } from '../hooks/useMaterials';
 import MaterialCard from '../components/MaterialCard';
 import MainLayout from '../layouts/MainLayout';
 import { useAuth } from '../context/AuthContext';
+import { CountUp } from '@/components/lightswind/count-up';
 
 const RECENT_DOWNLOADS_KEY = 'dashboard_recent_downloads';
-const BOOKMARKS_KEY = 'dashboard_bookmarks';
 
 const formatDate = (value) => {
   if (!value) return 'Recently added';
@@ -49,13 +49,7 @@ const SkeletonCard = () => (
 
 const DashboardPage = () => {
   const { user } = useAuth();
-  const [bookmarkedIds, setBookmarkedIds] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  });
+  const { bookmarkIds, toggleBookmark } = useBookmarks();
   const [recentDownloads, setRecentDownloads] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(RECENT_DOWNLOADS_KEY) || '[]');
@@ -64,14 +58,7 @@ const DashboardPage = () => {
     }
   });
 
-  const { data: materials = [], isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['dashboard-materials'],
-    queryFn: async () => {
-      const res = await api.get('/api/materials');
-      const payload = res.data;
-      return Array.isArray(payload) ? payload : payload?.content || [];
-    },
-  });
+  const { data: materials = [], isLoading, isError, error, refetch } = useMaterials();
 
   const sortedMaterials = useMemo(() => {
     return [...materials].sort((a, b) => new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0));
@@ -79,25 +66,24 @@ const DashboardPage = () => {
 
   const recentUploads = useMemo(() => sortedMaterials.slice(0, 4), [sortedMaterials]);
 
+  const bookmarkedMaterials = useMemo(() => {
+    return sortedMaterials.filter((material) => bookmarkIds.includes(material.id));
+  }, [bookmarkIds, sortedMaterials]);
+
   const stats = useMemo(() => {
     const totalUploads = materials.length;
     const totalDownloads = materials.reduce((sum, material) => sum + Number(material.downloadCount || 0), 0);
     const averageRating = materials.length
       ? materials.reduce((sum, material) => sum + Number(material.averageRating || 0), 0) / materials.length
       : 0;
-    const bookmarks = bookmarkedIds.length;
 
     return [
       { title: 'Total Uploads', value: totalUploads, hint: 'Shared by the community', icon: Upload, tone: 'bg-brand-100 text-brand-700' },
       { title: 'Total Downloads', value: totalDownloads, hint: 'Across available resources', icon: Download, tone: 'bg-emerald-100 text-emerald-700' },
-      { title: 'Bookmarks', value: bookmarks, hint: 'Saved for later', icon: BookMarked, tone: 'bg-amber-100 text-amber-700' },
-      { title: 'Average Rating', value: averageRating.toFixed(1), hint: 'Across visible materials', icon: Star, tone: 'bg-rose-100 text-rose-700' },
+      { title: 'Bookmarks', value: bookmarkedMaterials.length, hint: 'Saved for later', icon: BookMarked, tone: 'bg-amber-100 text-amber-700' },
+      { title: 'Average Rating', value: averageRating, decimals: 1, hint: 'Across visible materials', icon: Star, tone: 'bg-rose-100 text-rose-700' },
     ];
-  }, [bookmarkedIds.length, materials]);
-
-  const bookmarkedMaterials = useMemo(() => {
-    return sortedMaterials.filter((material) => bookmarkedIds.includes(material.id));
-  }, [bookmarkedIds, sortedMaterials]);
+  }, [bookmarkedMaterials.length, materials]);
 
   const recentActivity = useMemo(() => {
     const items = sortedMaterials.slice(0, 8).flatMap((material) => [
@@ -124,14 +110,6 @@ const DashboardPage = () => {
     });
     return preferred.length ? preferred.slice(0, 4) : sortedMaterials.slice(0, 4);
   }, [sortedMaterials, userDepartment, userSemester]);
-
-  const toggleBookmark = (materialId) => {
-    const next = bookmarkedIds.includes(materialId)
-      ? bookmarkedIds.filter((id) => id !== materialId)
-      : [...bookmarkedIds, materialId];
-    setBookmarkedIds(next);
-    localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
-  };
 
   const recordDownload = (material) => {
     const next = [
@@ -180,7 +158,7 @@ const DashboardPage = () => {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.title}</p>
-                    <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">{stat.value}</p>
+                    <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white"><CountUp value={stat.value} decimals={stat.decimals} /></p>
                     <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{stat.hint}</p>
                   </div>
                   <div className={`rounded-2xl p-3 ${stat.tone}`}>
@@ -270,7 +248,7 @@ const DashboardPage = () => {
                         <p className="font-semibold text-slate-900 dark:text-white">{material.title}</p>
                         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{material.subject || 'Shared material'}</p>
                       </div>
-                      <button onClick={() => toggleBookmark(material.id)} className="rounded-full p-2 text-amber-600 transition hover:bg-amber-100 dark:hover:bg-amber-950/40">
+                      <button type="button" aria-label={`Remove ${material.title} from bookmarks`} onClick={() => toggleBookmark(material.id)} className="rounded-full p-2 text-amber-600 transition hover:bg-amber-100 dark:hover:bg-amber-950/40">
                         <Bookmark size={16} fill="currentColor" />
                       </button>
                     </div>

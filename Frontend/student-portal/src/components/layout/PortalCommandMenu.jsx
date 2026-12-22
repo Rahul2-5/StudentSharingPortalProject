@@ -1,10 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { Bell, FileText, LayoutGrid, LogOut, Moon, Search, ShieldCheck, Sun, Upload, UserCircle } from 'lucide-react';
-import api from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useMaterials } from '../../hooks/useMaterials';
 import { CommandDialog, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/lightswind/command-menu';
 
 const MAX_MATERIALS = 6;
@@ -25,12 +24,7 @@ const PortalCommandMenu = ({ open, onOpenChange }) => {
   const [query, setQuery] = useState('');
   const term = query.trim();
 
-  const { data: materials = [], isFetching } = useQuery({
-    queryKey: ['dashboard-materials'],
-    queryFn: async () => {
-      const { data } = await api.get('/api/materials');
-      return Array.isArray(data) ? data : data?.content || [];
-    },
+  const { data: materials = [], isFetching } = useMaterials({
     enabled: open && term.length > 0,
     staleTime: 60_000,
   });

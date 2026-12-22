@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -13,6 +13,7 @@ import {
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import MainLayout from '../layouts/MainLayout';
+import { TagInput } from '@/components/lightswind/tag-input';
 import { FileUpload } from '@/components/lightswind/file-upload';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
@@ -25,7 +26,7 @@ const uploadSchema = z.object({
   department: z.string().optional(),
   semester: z.string().optional(),
   category: z.string().min(1, 'Please choose a category'),
-  tags: z.string().optional(),
+  tags: z.array(z.string()),
 });
 
 const UploadPage = () => {
@@ -39,6 +40,7 @@ const UploadPage = () => {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -51,7 +53,7 @@ const UploadPage = () => {
       department: '',
       semester: '',
       category: 'PDF',
-      tags: '',
+      tags: [],
     },
   });
 
@@ -65,7 +67,7 @@ const UploadPage = () => {
       if (values.subject) formData.append('subject', values.subject);
       if (values.department) formData.append('department', values.department);
       if (values.semester) formData.append('semester', values.semester);
-      if (values.tags) formData.append('tags', values.tags);
+      if (values.tags.length) formData.append('tags', values.tags.join(', '));
 
       const response = await api.post('/api/materials/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -264,7 +266,14 @@ const UploadPage = () => {
 
                 <div className="md:col-span-2">
                   <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" htmlFor="tags">Tags</label>
-                  <input id="tags" placeholder="notes, exam, revision" className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" {...register('tags')} />
+                  <Controller
+                    name="tags"
+                    control={control}
+                    render={({ field }) => (
+                      <TagInput id="tags" tags={field.value} setTags={field.onChange} placeholder="notes, exam, revision" />
+                    )}
+                  />
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Press Enter or comma after each tag.</p>
                 </div>
               </div>
 

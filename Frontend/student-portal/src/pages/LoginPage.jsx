@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
-import { BookOpen, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { BookOpen, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import { FloatingLabelInput } from '@/components/lightswind/floating-label-input';
 
 const loginSchema = z.object({
   email: z.string().trim().email('Please enter a valid email address'),
@@ -17,7 +18,6 @@ const loginSchema = z.object({
 const LoginPage = () => {
   const navigate = useNavigate();
   const { login, isAuthenticated, loading: authLoading } = useAuth();
-  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -87,53 +87,25 @@ const LoginPage = () => {
           </div>
 
           <form className="mt-8 space-y-5" onSubmit={handleSubmit(onSubmit)} noValidate>
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" htmlFor="email">
-                Email address
-              </label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  className={`w-full rounded-2xl border bg-white py-3 pl-10 pr-4 text-sm text-slate-900 outline-none transition dark:bg-slate-800 dark:text-white ${
-                    errors.email ? 'border-rose-400 focus:border-rose-500' : 'border-slate-200 focus:border-brand-500 dark:border-slate-700'
-                  }`}
-                  {...register('email')}
-                />
-              </div>
-              {errors.email ? <p className="mt-2 text-sm text-rose-500">{errors.email.message}</p> : null}
-            </div>
+            <FloatingLabelInput
+              id="email"
+              type="email"
+              label="Email address"
+              icon={Mail}
+              autoComplete="email"
+              error={errors.email?.message}
+              {...register('email')}
+            />
 
-            <div>
-              <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" htmlFor="password">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  placeholder="Enter your password"
-                  className={`w-full rounded-2xl border bg-white py-3 pl-10 pr-12 text-sm text-slate-900 outline-none transition dark:bg-slate-800 dark:text-white ${
-                    errors.password ? 'border-rose-400 focus:border-rose-500' : 'border-slate-200 focus:border-brand-500 dark:border-slate-700'
-                  }`}
-                  {...register('password')}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((value) => !value)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-600 dark:hover:text-slate-200"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
-              </div>
-              {errors.password ? <p className="mt-2 text-sm text-rose-500">{errors.password.message}</p> : null}
-            </div>
+            <FloatingLabelInput
+              id="password"
+              type="password"
+              label="Password"
+              icon={Lock}
+              autoComplete="current-password"
+              error={errors.password?.message}
+              {...register('password')}
+            />
 
             <div className="flex items-center justify-end gap-2 text-sm text-slate-500 dark:text-slate-400">
               <ShieldCheck size={16} className="text-emerald-500" />

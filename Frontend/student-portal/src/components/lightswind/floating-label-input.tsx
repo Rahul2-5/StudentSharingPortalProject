@@ -1,0 +1,123 @@
+// Lightswind UI "Floating Label Input", adapted for react-hook-form: the label is tied to the
+// field and floats with CSS alone, so uncontrolled and autofilled fields work. Adds an icon,
+// an error message, a show/hide button for passwords, and a matching select.
+import React, { useId, useState } from "react";
+import { Eye, EyeOff, type LucideIcon } from "lucide-react";
+import { cn } from "@/components/lib/utils";
+
+interface FieldProps {
+  label: string;
+  icon?: LucideIcon;
+  error?: string;
+}
+
+const fieldClass = (icon: boolean, error: boolean) =>
+  cn(
+    "peer block h-14 w-full appearance-none rounded-2xl border bg-white pb-2 pt-6 text-base text-slate-900 outline-none transition-colors duration-200 dark:bg-slate-800 dark:text-white sm:text-sm",
+    icon ? "pl-11 pr-4" : "px-4",
+    error ? "border-rose-400 focus:border-rose-500" : "border-slate-200 focus:border-primary dark:border-slate-700"
+  );
+
+const labelClass = (icon: boolean) =>
+  cn(
+    "pointer-events-none absolute top-[1.125rem] origin-[0] -translate-y-2.5 scale-75 text-sm text-muted-foreground transition-transform duration-200 peer-focus:text-primary motion-reduce:transition-none",
+    icon ? "left-11" : "left-4"
+  );
+
+const FieldIcon = ({ icon: Icon }: { icon: LucideIcon }) => (
+  <Icon className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+);
+
+const FieldError = ({ id, error }: { id: string; error?: string }) =>
+  error ? (
+    <p id={id} role="alert" className="mt-2 text-sm text-rose-600 dark:text-rose-400">
+      {error}
+    </p>
+  ) : null;
+
+const describedBy = (...ids: (string | false | undefined)[]) => ids.filter(Boolean).join(" ") || undefined;
+
+export interface FloatingLabelInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "placeholder">, FieldProps {}
+
+export const FloatingLabelInput = React.forwardRef<HTMLInputElement, FloatingLabelInputProps>(
+  ({ label, icon, error, className, id, type = "text", "aria-describedby": describedby, ...props }, ref) => {
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
+    const errorId = `${inputId}-error`;
+    const [revealed, setRevealed] = useState(false);
+    const isPassword = type === "password";
+
+    return (
+      <div className="w-full">
+        <div className="relative">
+          {icon && <FieldIcon icon={icon} />}
+          <input
+            {...props}
+            ref={ref}
+            id={inputId}
+            type={isPassword && revealed ? "text" : type}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy(describedby, error && errorId)}
+            // The label relies on :placeholder-shown, which needs a non-empty placeholder.
+            placeholder=" "
+            className={cn(fieldClass(Boolean(icon), Boolean(error)), isPassword && "pr-12", className)}
+          />
+          <label
+            htmlFor={inputId}
+            className={cn(
+              labelClass(Boolean(icon)),
+              "peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-autofill:-translate-y-2.5 peer-autofill:scale-75 peer-focus:-translate-y-2.5 peer-focus:scale-75"
+            )}
+          >
+            {label}
+          </label>
+          {isPassword && (
+            <button
+              type="button"
+              onClick={() => setRevealed((value) => !value)}
+              aria-label={`${revealed ? "Hide" : "Show"} ${label.toLowerCase()}`}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-200"
+            >
+              {revealed ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          )}
+        </div>
+        <FieldError id={errorId} error={error} />
+      </div>
+    );
+  }
+);
+FloatingLabelInput.displayName = "FloatingLabelInput";
+
+export interface FloatingLabelSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement>, FieldProps {}
+
+export const FloatingLabelSelect = React.forwardRef<HTMLSelectElement, FloatingLabelSelectProps>(
+  ({ label, icon, error, className, id, children, ...props }, ref) => {
+    const generatedId = useId();
+    const selectId = id ?? generatedId;
+    const errorId = `${selectId}-error`;
+
+    return (
+      <div className="w-full">
+        <div className="relative">
+          {icon && <FieldIcon icon={icon} />}
+          <select
+            {...props}
+            ref={ref}
+            id={selectId}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : undefined}
+            className={cn(fieldClass(Boolean(icon), Boolean(error)), "appearance-auto", className)}
+          >
+            {children}
+          </select>
+          <label htmlFor={selectId} className={labelClass(Boolean(icon))}>
+            {label}
+          </label>
+        </div>
+        <FieldError id={errorId} error={error} />
+      </div>
+    );
+  }
+);
+FloatingLabelSelect.displayName = "FloatingLabelSelect";

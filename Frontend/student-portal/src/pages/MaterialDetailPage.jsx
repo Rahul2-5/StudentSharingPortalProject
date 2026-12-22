@@ -5,7 +5,6 @@ import {
   AlertCircle,
   ArrowLeft,
   BookOpen,
-  Bookmark,
   Calendar,
   Download,
   Loader2,
@@ -17,12 +16,13 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
+import { useBookmarks } from '../hooks/useBookmarks';
 import MaterialCard from '../components/MaterialCard';
 import MainLayout from '../layouts/MainLayout';
 import { AiLoadingState } from '@/components/lightswind/ai-loading-state';
+import { BookmarkButton } from '@/components/lightswind/bookmark-button';
+import { DownloadButton } from '@/components/lightswind/download-button';
 import VoltRating from '@/components/lightswind/volt-rating';
-
-const BOOKMARKS_KEY = 'dashboard_bookmarks';
 
 const formatFileSize = (bytes) => {
   if (!bytes) return 'Unknown size';
@@ -51,19 +51,11 @@ const getPreview = (material) => {
   return 'generic';
 };
 
-const readBookmarks = () => {
-  try {
-    return JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || '[]');
-  } catch {
-    return [];
-  }
-};
-
 const MaterialDetailView = ({ id }) => {
   const queryClient = useQueryClient();
   const [showSummary, setShowSummary] = useState(false);
   const [rating, setRating] = useState(0);
-  const [bookmarked, setBookmarked] = useState(() => readBookmarks().includes(Number(id)));
+  const { bookmarkIds, toggleBookmark } = useBookmarks();
 
   const { data: material, isLoading, isError, refetch } = useQuery({
     queryKey: ['material-detail', id],
@@ -142,9 +134,15 @@ const MaterialDetailView = ({ id }) => {
     return () => window.URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
 
-  const handleDownload = async () => {
+  const handleDownload = async (setProgress) => {
     try {
-      const response = await api.get(`/api/materials/download/${id}`, { responseType: 'blob' });
+      const response = await api.get(`/api/materials/download/${id}`, {
+        responseType: 'blob',
+        onDownloadProgress: ({ loaded, total }) => {
+          const size = total || material?.fileSize;
+          if (size) setProgress((loaded / size) * 100);
+        },
+      });
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
@@ -153,9 +151,9 @@ const MaterialDetailView = ({ id }) => {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-      toast.success('Download started.');
-    } catch {
+    } catch (error) {
       toast.error('Download failed.');
+      throw error;
     }
   };
 
@@ -173,15 +171,9 @@ const MaterialDetailView = ({ id }) => {
     navigator.clipboard?.writeText(window.location.href).then(() => toast.success('Link copied to clipboard.'));
   };
 
-  const toggleBookmark = () => {
-    const numericId = Number(id);
-    const current = readBookmarks();
-    const next = current.includes(numericId)
-      ? current.filter((bookmarkId) => bookmarkId !== numericId)
-      : [...current, numericId];
-    localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
-    setBookmarked(next.includes(numericId));
-    toast.success(next.includes(numericId) ? 'Bookmarked' : 'Removed from bookmarks');
+  const handleBookmark = (saved) => {
+    toggleBookmark(id);
+    toast.success(saved ? 'Bookmarked' : 'Removed from bookmarks');
   };
 
   if (isLoading) {
@@ -268,10 +260,7 @@ const MaterialDetailView = ({ id }) => {
                   <div className="flex min-h-[240px] flex-col items-center justify-center px-4 text-center text-slate-500 dark:text-slate-400">
                     <Monitor className="h-12 w-12" />
                     <p className="mt-3 text-sm">Inline preview isn&apos;t available for this file type.</p>
-                    <button type="button" onClick={handleDownload} className="mt-4 inline-flex items-center rounded-control bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700">
-                      <Download size={15} className="mr-2" />
-                      Download to view
-                    </button>
+                    <DownloadButton onDownload={handleDownload} label="Download to view" className="mt-4" />
                   </div>
                 ) : previewLoading ? (
                   <div className="flex min-h-[240px] flex-col items-center justify-center text-slate-500 dark:text-slate-400">
@@ -304,24 +293,10 @@ const MaterialDetailView = ({ id }) => {
             <div className="space-y-4">
             <div className="glass-card rounded-surface p-5">
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Actions</h2>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <button type="button" onClick={handleDownload} className="inline-flex items-center justify-center rounded-2xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-700">
-                    <Download size={16} className="mr-2" />
-                    Download
-                  </button>
-                  <button
-                    type="button"
-                    onClick={toggleBookmark}
-                    className={`inline-flex items-center justify-center rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
-                      bookmarked
-                        ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-400'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-brand-200 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-800 dark:hover:text-brand-400'
-                    }`}
-                  >
-                    <Bookmark size={16} className="mr-2" fill={bookmarked ? 'currentColor' : 'none'} />
-                    {bookmarked ? 'Bookmarked' : 'Bookmark'}
-                  </button>
-                  <button type="button" onClick={handleShare} className="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-800 dark:hover:text-brand-400 sm:col-span-2">
+                <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
+                  <DownloadButton onDownload={handleDownload} className="col-span-full" />
+                  <BookmarkButton saved={bookmarkIds.includes(Number(id))} onChange={handleBookmark} />
+                  <button type="button" onClick={handleShare} className="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-800 dark:hover:text-brand-400">
                     <Share2 size={16} className="mr-2" />
                     Share
                   </button>
