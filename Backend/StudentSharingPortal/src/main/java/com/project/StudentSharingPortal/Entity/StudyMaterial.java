@@ -40,6 +40,12 @@ public class StudyMaterial {
 
     private String subject;
 
+    private String department;
+
+    /** Comma-separated, so keyword search can match it directly. The API exposes a list. */
+    @Column(length = 500)
+    private String tags;
+
     private Integer semester;
 
     @Builder.Default
@@ -63,8 +69,13 @@ public class StudyMaterial {
 
     private LocalDateTime aiSummaryGeneratedAt;
 
+    /**
+     * MySQL stores this as an ENUM column, which ddl-auto=update does not change. After adding a
+     * value, update existing databases by hand, for example:
+     * ALTER TABLE study_materials MODIFY category ENUM('PDF','IMAGE','PPT','OTHER') NOT NULL;
+     */
     public enum Category {
-        PDF, IMAGE, PPT
+        PDF, IMAGE, PPT, OTHER
     }
 
     public enum MaterialStatus {

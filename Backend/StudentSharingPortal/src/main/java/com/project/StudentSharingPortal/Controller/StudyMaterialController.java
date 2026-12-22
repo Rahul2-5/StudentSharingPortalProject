@@ -1,6 +1,7 @@
 package com.project.StudentSharingPortal.Controller;
 
 import com.project.StudentSharingPortal.DTO.StudyMaterialDTO;
+import com.project.StudentSharingPortal.Entity.StudyMaterial;
 import com.project.StudentSharingPortal.Services.AiSummaryService;
 import com.project.StudentSharingPortal.Services.StudyMaterialService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,14 +36,20 @@ public class StudyMaterialController {
             @RequestParam("file") MultipartFile file,
             @RequestParam("title") String title,
             @RequestParam(value = "description", required = false) String description,
-            @RequestParam("category") String category,
+            @RequestParam("category") StudyMaterial.Category category,
             @RequestParam(value = "subject", required = false) String subject,
+            @RequestParam(value = "department", required = false) String department,
             @RequestParam(value = "semester", required = false) Integer semester,
+            @RequestParam(value = "tags", required = false) List<String> tags,
             @AuthenticationPrincipal UserDetails userDetails) throws IOException {
 
-        StudyMaterialDTO dto = studyMaterialService.upload(
-                file, title, description, category, subject, semester, userDetails.getUsername());
-        return ResponseEntity.ok(dto);
+        try {
+            StudyMaterialDTO dto = studyMaterialService.upload(
+                    file, title, description, category, subject, department, semester, tags, userDetails.getUsername());
+            return ResponseEntity.ok(dto);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
     }
 
     /** Get all materials or search with filters (public) */
@@ -50,7 +57,7 @@ public class StudyMaterialController {
     public ResponseEntity<List<StudyMaterialDTO>> getAll(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer semester,
-            @RequestParam(required = false) String category) {
+            @RequestParam(required = false) StudyMaterial.Category category) {
 
         if (keyword != null || semester != null || category != null) {
             return ResponseEntity.ok(studyMaterialService.search(keyword, semester, category));

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Filter, Search as SearchIcon, X } from 'lucide-react';
 import api from '../api/axios';
@@ -16,11 +17,11 @@ const buildQueryParams = (filters) => {
   return params;
 };
 
-const SearchPage = () => {
-  const [keyword, setKeyword] = useState('');
-  const [debouncedKeyword, setDebouncedKeyword] = useState('');
+const SearchView = ({ initialKeyword, initialSemester }) => {
+  const [keyword, setKeyword] = useState(initialKeyword);
+  const [debouncedKeyword, setDebouncedKeyword] = useState(initialKeyword);
   const [filters, setFilters] = useState({
-    semester: 'All Semesters',
+    semester: semesterOptions.includes(initialSemester) ? initialSemester : 'All Semesters',
     category: 'All Categories',
   });
 
@@ -74,7 +75,7 @@ const SearchPage = () => {
                   type="text"
                   value={keyword}
                   onChange={(event) => setKeyword(event.target.value)}
-                  placeholder="Search by title, subject, or keyword"
+                  placeholder="Search by title, subject, department, or tag"
                   className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
                 />
                 {keyword ? (
@@ -140,7 +141,7 @@ const SearchPage = () => {
               {activeFilters.length > 0 ? (
                 activeFilters.map(([key, value]) => (
                   <span key={`${key}-${value}`} className="rounded-full border border-brand-100 bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700 dark:border-brand-900/50 dark:bg-brand-950/40 dark:text-brand-300">
-                    {value}
+                    {key === 'semester' ? `Semester ${value}` : value}
                   </span>
                 ))
               ) : (
@@ -202,6 +203,13 @@ const SearchPage = () => {
       </div>
     </MainLayout>
   );
+};
+
+// Remount on navigation so a new /search?q= or ?semester= link replaces the current search.
+const SearchPage = () => {
+  const { key } = useLocation();
+  const [searchParams] = useSearchParams();
+  return <SearchView key={key} initialKeyword={searchParams.get('q') || ''} initialSemester={searchParams.get('semester')} />;
 };
 
 export default SearchPage;

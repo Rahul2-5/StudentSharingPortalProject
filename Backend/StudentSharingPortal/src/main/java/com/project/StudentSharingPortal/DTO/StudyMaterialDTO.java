@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Builder
@@ -22,6 +23,8 @@ public class StudyMaterialDTO {
     private StudyMaterial.Category category;
     private StudyMaterial.MaterialStatus status;
     private String subject;
+    private String department;
+    private List<String> tags;
     private Integer semester;
     private Integer downloadCount;
     private LocalDateTime uploadedAt;

@@ -1,22 +1,20 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   BookOpen,
-  FileText,
-  Image as ImageIcon,
   Loader2,
   Monitor,
-  UploadCloud,
-  X,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import MainLayout from '../layouts/MainLayout';
+import { TagInput } from '@/components/lightswind/tag-input';
+import { FileUpload } from '@/components/lightswind/file-upload';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const ALLOWED_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/jpg', 'application/vnd.ms-powerpoint', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'text/plain'];
@@ -28,30 +26,13 @@ const uploadSchema = z.object({
   department: z.string().optional(),
   semester: z.string().optional(),
   category: z.string().min(1, 'Please choose a category'),
-  tags: z.string().optional(),
+  tags: z.array(z.string()),
 });
-
-const formatSize = (bytes) => {
-  if (!bytes) return '0 B';
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-};
-
-const getFileIcon = (file) => {
-  if (!file) return FileText;
-  const type = file.type?.toLowerCase() || '';
-  if (type.includes('image')) return ImageIcon;
-  if (type.includes('pdf')) return FileText;
-  if (type.includes('powerpoint') || type.includes('presentation')) return Monitor;
-  return FileText;
-};
 
 const UploadPage = () => {
   const navigate = useNavigate();
-  const fileInputRef = useRef(null);
   const queryClient = useQueryClient();
   const [file, setFile] = useState(null);
-  const [dragActive, setDragActive] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadStatus, setUploadStatus] = useState('idle');
   const [validationError, setValidationError] = useState('');
@@ -59,6 +40,7 @@ const UploadPage = () => {
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -71,7 +53,7 @@ const UploadPage = () => {
       department: '',
       semester: '',
       category: 'PDF',
-      tags: '',
+      tags: [],
     },
   });
 
@@ -85,7 +67,7 @@ const UploadPage = () => {
       if (values.subject) formData.append('subject', values.subject);
       if (values.department) formData.append('department', values.department);
       if (values.semester) formData.append('semester', values.semester);
-      if (values.tags) formData.append('tags', values.tags);
+      if (values.tags.length) formData.append('tags', values.tags.join(', '));
 
       const response = await api.post('/api/materials/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -111,8 +93,6 @@ const UploadPage = () => {
       toast.error(error.response?.data?.error || 'Upload failed. Please try again.');
     },
   });
-
-  const previewIcon = useMemo(() => getFileIcon(file), [file]);
 
   const fileType = file?.type?.toLowerCase() || '';
   const isImage = fileType.includes('image');
@@ -142,17 +122,13 @@ const UploadPage = () => {
     if (!selectedFile.name) return;
   };
 
-  const handleDrop = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    setDragActive(false);
-    const droppedFile = event.dataTransfer.files?.[0];
-    if (droppedFile) validateAndSetFile(droppedFile);
-  };
-
-  const handleFiles = (event) => {
-    const inputFile = event.target.files?.[0];
-    if (inputFile) validateAndSetFile(inputFile);
+  const handleFilesChange = ([nextFile]) => {
+    if (nextFile) {
+      validateAndSetFile(nextFile);
+    } else {
+      setFile(null);
+      setValidationError('');
+    }
   };
 
   const onSubmit = (values) => {
@@ -189,26 +165,17 @@ const UploadPage = () => {
 
           <div className="mt-8 grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
             <div className="space-y-5">
-              <div
-                className={`rounded-surface border-2 border-dashed p-6 text-center transition ${dragActive ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/20' : 'border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-slate-800/60'}`}
-                onDragEnter={(event) => { event.preventDefault(); setDragActive(true); }}
-                onDragOver={(event) => { event.preventDefault(); setDragActive(true); }}
-                onDragLeave={(event) => { event.preventDefault(); setDragActive(false); }}
-                onDrop={handleDrop}
-              >
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
-                  <UploadCloud size={26} />
-                </div>
-                <h2 className="mt-4 text-lg font-semibold text-slate-900 dark:text-white">Drop your file here</h2>
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">PNG, JPG, PDF, and presentation files are supported. Max size is 20MB.</p>
-                <button type="button" onClick={() => fileInputRef.current?.click()} className="mt-5 rounded-2xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
-                  Browse files
-                </button>
-                <input ref={fileInputRef} type="file" className="hidden" onChange={handleFiles} accept=".pdf,.png,.jpg,.jpeg,.ppt,.pptx,.txt" />
-              </div>
+              <FileUpload
+                files={file ? [file] : []}
+                onUpload={handleFilesChange}
+                accept=".pdf,.png,.jpg,.jpeg,.ppt,.pptx,.txt"
+                title={file ? 'Click or drop to replace the file' : 'Click or drop your file here'}
+                hint="PDF, PNG, JPG, PPT, PPTX or TXT, up to 20MB"
+                disabled={mutation.isPending}
+              />
 
               {validationError ? (
-                <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-rose-400">
+                <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/20 dark:text-rose-400">
                   <div className="flex items-start gap-2">
                     <AlertCircle size={16} className="mt-0.5" />
                     <span>{validationError}</span>
@@ -216,31 +183,21 @@ const UploadPage = () => {
                 </div>
               ) : null}
 
-              {file ? (
-                <div className="glass-card rounded-surface p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-100 text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
-                        {React.createElement(previewIcon, { size: 22 })}
-                      </div>
-                      <div>
-                        <p className="font-semibold text-slate-900 dark:text-white">{file.name}</p>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">{formatSize(file.size)}</p>
-                      </div>
-                    </div>
-                    <button type="button" onClick={() => setFile(null)} className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-300">
-                      <X size={16} />
-                    </button>
+              {mutation.isPending ? (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-400">
+                    <span role="status">{uploadStatus}</span>
+                    <span>{uploadProgress}%</span>
                   </div>
-
-                  <div className="mt-4 space-y-3">
-                    <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-400">
-                      <span>{uploadStatus}</span>
-                      <span>{uploadProgress}%</span>
-                    </div>
-                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                      <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${uploadProgress}%` }} />
-                    </div>
+                  <div
+                    role="progressbar"
+                    aria-label="Upload progress"
+                    aria-valuenow={uploadProgress}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+                  >
+                    <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${uploadProgress}%` }} />
                   </div>
                 </div>
               ) : null}
@@ -289,7 +246,7 @@ const UploadPage = () => {
 
                 <div>
                   <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" htmlFor="department">Department</label>
-                  <input id="department" placeholder="Computer Science" className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" {...register('department')} />
+                  <input id="department" maxLength={100} placeholder="Computer Science" className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" {...register('department')} />
                 </div>
 
                 <div>
@@ -309,7 +266,14 @@ const UploadPage = () => {
 
                 <div className="md:col-span-2">
                   <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" htmlFor="tags">Tags</label>
-                  <input id="tags" placeholder="notes, exam, revision" className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" {...register('tags')} />
+                  <Controller
+                    name="tags"
+                    control={control}
+                    render={({ field }) => (
+                      <TagInput id="tags" tags={field.value} setTags={field.onChange} placeholder="notes, exam, revision" />
+                    )}
+                  />
+                  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Press Enter or comma after each tag.</p>
                 </div>
               </div>
 
