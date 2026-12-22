@@ -1,14 +1,14 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { Search, Upload } from 'lucide-react';
-import api from '../api/axios';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useMaterials } from '../hooks/useMaterials';
+import { useMyUploads } from '../hooks/useMyUploads';
 import { useRecentDownloads } from '../hooks/useRecentDownloads';
 import FileSheet from '../components/FileSheet';
 import MaterialCard from '../components/MaterialCard';
+import PillTabs from '../components/PillTabs';
 import SemesterShelf from '../components/dashboard/SemesterShelf';
 import { useAuth } from '../context/AuthContext';
 import { CountUp } from '@/components/lightswind/count-up';
@@ -57,65 +57,6 @@ const SkeletonCard = () => (
   </div>
 );
 
-const LibraryTabs = ({ active, onChange, savedCount }) => {
-  const refs = useRef([]);
-
-  const handleKeyDown = (event, index) => {
-    const last = TABS.length - 1;
-    const next = {
-      ArrowRight: index === last ? 0 : index + 1,
-      ArrowLeft: index === 0 ? last : index - 1,
-      Home: 0,
-      End: last,
-    }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    onChange(TABS[next].key);
-    refs.current[next]?.focus();
-  };
-
-  return (
-    <div role="tablist" aria-label="Library" className="flex rounded-xl border border-[var(--line)] bg-[var(--surface-muted)] p-1">
-      {TABS.map((tab, index) => {
-        const selected = tab.key === active;
-        return (
-          <button
-            key={tab.key}
-            ref={(node) => { refs.current[index] = node; }}
-            type="button"
-            role="tab"
-            id={`library-tab-${tab.key}`}
-            aria-selected={selected}
-            aria-controls="library-panel"
-            tabIndex={selected ? 0 : -1}
-            onClick={() => onChange(tab.key)}
-            onKeyDown={(event) => handleKeyDown(event, index)}
-            className={`relative flex-1 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-              selected ? 'text-brand-700 dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
-            }`}
-          >
-            {selected && (
-              <TabPill
-                layoutId="library-tab"
-                // Slide on a tab change only, not when content above moves the tabs.
-                layoutDependency={active}
-                transition={{ type: 'spring', stiffness: 500, damping: 38 }}
-                className="absolute inset-0 rounded-lg bg-white shadow-sm dark:bg-brand-700"
-              />
-            )}
-            <span className="relative">
-              {tab.label}
-              {tab.key === 'saved' && savedCount > 0 && ` (${savedCount})`}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-};
-
-const TabPill = motion.span;
-
 const DateTile = ({ value }) => {
   const date = new Date(value);
   return (
@@ -160,14 +101,7 @@ const UPLOAD_STATUSES = [
 ];
 
 const YourUploads = () => {
-  // Same cache entry as the Profile page.
-  const { data: uploads = [], isLoading, isError } = useQuery({
-    queryKey: ['profile-uploads'],
-    queryFn: async () => {
-      const res = await api.get('/api/materials/my');
-      return Array.isArray(res.data) ? res.data : [];
-    },
-  });
+  const { data: uploads = [], isLoading, isError } = useMyUploads();
 
   let body;
   if (isLoading) {
@@ -328,7 +262,7 @@ const DashboardPage = () => {
         <section aria-labelledby="library-heading" className="min-w-0">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <h2 id="library-heading" className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Library</h2>
-            <LibraryTabs active={activeTab} onChange={setActiveTab} savedCount={saved.length} />
+            <PillTabs id="library" label="Library" tabs={TABS.map((tab) => (tab.key === 'saved' ? { ...tab, count: saved.length } : tab))} active={activeTab} onChange={setActiveTab} />
           </div>
           <div
             id="library-panel"
