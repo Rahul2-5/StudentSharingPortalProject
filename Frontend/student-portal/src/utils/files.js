@@ -12,3 +12,12 @@ export const categoryForType = (type = '') => {
   if (type.includes('powerpoint') || type.includes('presentation')) return 'PPT';
   return 'OTHER';
 };
+
+/** A file's kind in plain words, instead of its MIME type. */
+export const describeFile = ({ category, fileName = '' }) => {
+  if (category === 'PDF') return 'PDF document';
+  if (category === 'IMAGE') return 'Image';
+  if (category === 'PPT') return 'Slides';
+  const extension = fileName?.includes('.') ? fileName.split('.').pop().toUpperCase() : '';
+  return extension && extension.length <= 5 ? `${extension} file` : 'File';
+};

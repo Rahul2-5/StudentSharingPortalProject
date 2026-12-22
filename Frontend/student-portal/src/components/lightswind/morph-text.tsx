@@ -1,4 +1,4 @@
-// Letter-by-letter label change shared by Lightswind's Bookmark and Download buttons.
+// Letter-by-letter label change shared by Lightswind's Bookmark, Copy and Download buttons.
 import React, { useMemo } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
