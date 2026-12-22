@@ -1,56 +1,34 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Download, Eye, Star, Trash2 } from 'lucide-react';
+import { Download, Eye } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { recordDownload } from '../hooks/useRecentDownloads';
 import FileSheet from './FileSheet';
+import MaterialRating from './MaterialRating';
+import StatusPill from './StatusPill';
 import MaterialViewerModal from './MaterialViewerModal';
+import { formatDate } from '../utils/dates';
+import { formatFileSize } from '../utils/files';
 import { BookmarkButton } from '@/components/lightswind/bookmark-button';
+import { DeleteButton } from '@/components/lightswind/delete-button';
 
-const formatFileSize = (bytes) => {
-  if (!bytes) return 'Unknown size';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-};
-
-const formatDate = (dateStr) => {
-  if (!dateStr) return '';
-  return new Date(dateStr).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-};
-
-const MaterialCard = ({ material, onDelete, showActions = true }) => {
+/** showStatus adds where the upload stands with the admins. */
+const MaterialCard = ({ material, onDelete, showActions = true, showStatus = false }) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { bookmarkIds, toggleBookmark } = useBookmarks();
 
-  const isOwner = user?.userId === material.uploaderId;
+  const isOwner = user?.userId != null && user.userId === material.uploaderId;
   const isAdmin = user?.role === 'ADMIN';
   const canDelete = isOwner || isAdmin;
   // Bookmarks only ever list approved materials.
   const canBookmark = Boolean(user) && (!material.status || material.status === 'APPROVED');
 
-  const [currentRating, setCurrentRating] = useState(material.averageRating || 0);
-  const [ratingCount, setRatingCount] = useState(material.ratingCount || 0);
-  const [hoverStar, setHoverStar] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
-
-  const handleRate = async (score) => {
-    if (isOwner) return toast.error("You can't rate your own document");
-    try {
-      const res = await api.post(`/api/materials/${material.id}/rate?score=${score}`);
-      setCurrentRating(res.data.averageRating);
-      setRatingCount(res.data.ratingCount);
-      toast.success('Rating submitted');
-    } catch {
-      toast.error('Rating could not be submitted');
-    }
-  };
 
   const handleDownload = async () => {
     try {
@@ -72,16 +50,13 @@ const MaterialCard = ({ material, onDelete, showActions = true }) => {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm(`Delete "${material.title}"? This cannot be undone.`)) return;
-    setIsDeleting(true);
     try {
       await api.delete(`/api/materials/${material.id}`);
       toast.success('Material deleted');
       onDelete?.(material.id);
-    } catch {
-      toast.error('Delete failed');
-    } finally {
-      setIsDeleting(false);
+    } catch (error) {
+      toast.error('This material could not be deleted');
+      throw error;
     }
   };
 
@@ -89,6 +64,7 @@ const MaterialCard = ({ material, onDelete, showActions = true }) => {
     <article className="surface relative flex h-full flex-col rounded-3xl p-5 transition-colors hover:border-brand-300 dark:hover:border-brand-700">
       <div className="flex items-start justify-between gap-3">
         <FileSheet category={material.category} />
+        {showStatus && <span className="flex-1"><StatusPill status={material.status} /></span>}
         {canBookmark && (
           <BookmarkButton
             iconOnly
@@ -131,34 +107,10 @@ const MaterialCard = ({ material, onDelete, showActions = true }) => {
           {material.semester && <span>Semester {material.semester}</span>}
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-2">
-          <div className="-ml-1 flex items-center" onMouseLeave={() => setHoverStar(0)}>
-            {[1, 2, 3, 4, 5].map((star) => (
-              <button
-                key={star}
-                type="button"
-                disabled={isOwner}
-                aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
-                onMouseEnter={() => !isOwner && setHoverStar(star)}
-                onClick={() => handleRate(star)}
-                className={`rounded p-1 transition ${isOwner ? 'cursor-default' : 'cursor-pointer hover:scale-110'}`}
-              >
-                <Star
-                  size={16}
-                  className={(hoverStar || Math.round(currentRating)) >= star ? 'fill-amber-400 text-amber-500' : 'fill-none text-slate-300 dark:text-slate-600'}
-                />
-              </button>
-            ))}
-          </div>
-          <span className="text-sm text-slate-500 dark:text-slate-400">
-            {ratingCount ? (
-              <><span className="font-semibold text-slate-800 dark:text-slate-200">{currentRating.toFixed(1)}</span> ({ratingCount})</>
-            ) : 'No ratings yet'}
-          </span>
-        </div>
+        <MaterialRating material={material} className="mt-2" />
 
         {showActions && (
-          <div className="mt-4 flex items-center gap-2">
+          <div className="relative mt-4 flex items-center gap-2">
             <button
               type="button"
               onClick={() => setViewerOpen(true)}
@@ -176,16 +128,7 @@ const MaterialCard = ({ material, onDelete, showActions = true }) => {
               Download
             </button>
             {canDelete && (
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={isDeleting}
-                aria-label={isAdmin && !isOwner ? 'Delete material (admin)' : 'Delete material'}
-                title={isAdmin && !isOwner ? 'Delete as admin' : 'Delete'}
-                className="inline-flex items-center justify-center rounded-xl border border-rose-200 p-2.5 text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-900/50 dark:text-rose-400 dark:hover:bg-rose-950/30"
-              >
-                <Trash2 size={15} />
-              </button>
+              <DeleteButton label={`Delete ${material.title}`} onConfirm={handleDelete} />
             )}
           </div>
         )}

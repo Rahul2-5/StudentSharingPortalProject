@@ -2,7 +2,7 @@
 // field and floats with CSS alone, so uncontrolled and autofilled fields work. Adds an icon,
 // an error message, a show/hide button for passwords, and a matching select.
 import React, { useId, useState } from "react";
-import { Eye, EyeOff, type LucideIcon } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, type LucideIcon } from "lucide-react";
 import { cn } from "@/components/lib/utils";
 
 interface FieldProps {
@@ -107,13 +107,14 @@ export const FloatingLabelSelect = React.forwardRef<HTMLSelectElement, FloatingL
             id={selectId}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            className={cn(fieldClass(Boolean(icon), Boolean(error)), "appearance-auto", className)}
+            className={cn(fieldClass(Boolean(icon), Boolean(error)), "cursor-pointer pr-10", className)}
           >
             {children}
           </select>
-          <label htmlFor={selectId} className={labelClass(Boolean(icon))}>
+          <label htmlFor={selectId} className={cn(labelClass(Boolean(icon)), "whitespace-nowrap")}>
             {label}
           </label>
+          <ChevronDown size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden="true" />
         </div>
         <FieldError id={errorId} error={error} />
       </div>
