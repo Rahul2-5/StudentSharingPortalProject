@@ -47,7 +47,7 @@ public class StudyMaterialService {
     public StudyMaterialDTO upload(MultipartFile file,
                                    String title,
                                    String description,
-                                   String category,
+                                   StudyMaterial.Category category,
                                    String subject,
                                    String department,
                                    Integer semester,
@@ -87,7 +87,7 @@ public class StudyMaterialService {
                 .filePath(filePath.toString())
                 .fileType(file.getContentType())
                 .fileSize(file.getSize())
-                .category(StudyMaterial.Category.valueOf(category))
+                .category(category)
                 .subject(subject)
                 .department(storedDepartment)
                 .tags(storedTags)
@@ -131,12 +131,8 @@ public class StudyMaterialService {
                 .stream().map(this::toDTO).collect(Collectors.toList());
     }
 
-    public List<StudyMaterialDTO> search(String keyword, Integer semester, String category) {
-        StudyMaterial.Category cat = null;
-        if (category != null && !category.isBlank()) {
-            cat = StudyMaterial.Category.valueOf(category);
-        }
-        return studyMaterialRepository.searchMaterials(keyword, semester, cat)
+    public List<StudyMaterialDTO> search(String keyword, Integer semester, StudyMaterial.Category category) {
+        return studyMaterialRepository.searchMaterials(keyword, semester, category)
                 .stream().map(this::toDTO).collect(Collectors.toList());
     }
 
