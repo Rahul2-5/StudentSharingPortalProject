@@ -54,6 +54,9 @@
   .rounded-surface { border-radius: 1.25rem; }
   .surface { border: 1px solid var(--line); background: var(--surface); box-shadow: 0 10px 30px -24px rgb(15 23 42 / 45%); }
 
+  /* The shelf that folders stand on. */
+  .ledge { background-image: linear-gradient(to top, #3730a3 0, #3730a3 10px, #6366f1 10px, #6366f1 12px, transparent 12px); }
+
   .topbar {
     background: color-mix(in srgb, var(--page) 84%, transparent);
     backdrop-filter: blur(16px);

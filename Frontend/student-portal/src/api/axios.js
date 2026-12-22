@@ -18,7 +18,9 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // A 401 from the login form means a wrong password, which the form itself reports.
+    const isSignInAttempt = error.config?.url?.startsWith('/api/auth/');
+    if (error.response?.status === 401 && !isSignInAttempt) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/login';
