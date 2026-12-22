@@ -9,15 +9,19 @@ const SHEETS = {
 
 /**
  * A small sheet of paper with a folded corner, coloured by file type.
+ * size="lg" fills the width it is given.
  * alwaysLight keeps it paper-coloured in dark mode, for use on a coloured panel.
  */
-const FileSheet = ({ category, alwaysLight = false, className = '' }) => {
+const FileSheet = ({ category, alwaysLight = false, size = 'sm', className = '' }) => {
   const { label, tone, fold, dark, darkFold } = SHEETS[category] || SHEETS.OTHER;
+  const large = size === 'lg';
   return (
     <span
-      className={`relative flex h-14 w-11 shrink-0 items-end rounded-md p-1.5 text-[11px] font-bold leading-none [clip-path:polygon(0_0,calc(100%-12px)_0,100%_12px,100%_100%,0_100%)] ${tone} ${alwaysLight ? '' : dark} ${className}`}
+      className={`relative flex shrink-0 font-bold leading-none [clip-path:polygon(0_0,calc(100%-var(--fold))_0,100%_var(--fold),100%_100%,0_100%)] ${
+        large ? 'aspect-[3/4] w-full items-start rounded-xl p-3 text-lg [--fold:30px]' : 'h-14 w-11 items-end rounded-md p-1.5 text-[11px] [--fold:12px]'
+      } ${tone} ${alwaysLight ? '' : dark} ${className}`}
     >
-      <span className={`absolute right-0 top-0 h-3 w-3 rounded-bl ${fold} ${alwaysLight ? '' : darkFold}`} aria-hidden="true" />
+      <span className={`absolute right-0 top-0 h-[var(--fold)] w-[var(--fold)] ${large ? 'rounded-bl-lg' : 'rounded-bl'} ${fold} ${alwaysLight ? '' : darkFold}`} aria-hidden="true" />
       {label}
     </span>
   );

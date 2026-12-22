@@ -47,12 +47,13 @@ Package root: `com.project.StudentSharingPortal`
 - Only `APPROVED` materials can be summarized — moderation status gates this feature.
 - File uploads are stored on disk under `file.upload-dir` (`./uploads`), not in the DB; the DB stores metadata/paths.
 - Tesseract OCR language data lives in `tessdata/` (`tesseract.datapath`) and is required at runtime for `TextExtractionService`'s image OCR.
-- There is no global exception handler. Controllers catch expected errors and return `{"error": "..."}` with a fitting 4xx status. Use 401 only for a missing or invalid login, because the frontend logs the user out on any 401 (`api/axios.js`).
+- There is no global exception handler. Controllers catch expected errors and return `{"error": "..."}` with a fitting 4xx status. Use 401 only for a missing or invalid login, because the frontend logs the user out on any 401 outside `/api/auth/` (`api/axios.js`).
 
 ### Frontend — React 19 + Vite, client-side routed SPA
 
 - Routing in `src/routes/AppRoutes.jsx` (`src/App.jsx` only sets up the providers): public routes (`/` landing page, `/login`, `/register`, `/forbidden`), routes behind `ProtectedRoute` (`/dashboard`, `/search`, `/materials/:id`, `/upload`, `/profile`, `/notifications`), and `/admin` behind `AdminRoute`. Both guards live in `src/routes/`.
 - `layouts/MainLayout.jsx` (sidebar, top bar, footer) is a layout route around every signed-in page, so it stays mounted during navigation. Pages return only their own content; do not wrap them in it again.
+- `layouts/AuthLayout.jsx` is the split screen around `/login` and `/register`. It also decides where a signed-in user goes next: the page they first asked for, else `/admin` for admins and `/dashboard` for students. The login and register forms only call `login()`.
 - Global state via React Context: `context/AuthContext.jsx` (auth/JWT/user) and `context/ThemeContext.jsx` (theme), both wrapping the whole app.
 - `api/axios.js` is the single HTTP client entry point to the backend.
 - `pages/` holds route-level screens; `components/` holds shared UI (`MaterialCard`, `layout/Navbar`).

@@ -34,7 +34,6 @@ const MotionItem = motion.li;
 // Folders share one row and shrink to fit. If they still don't fit, the row scrolls while the
 // ledge, drawn as the row's own background, stays put.
 const ROW = 'flex snap-x scroll-px-6 gap-4 overflow-x-auto px-6 pb-3 pt-14 [scrollbar-color:rgb(255_255_255/35%)_transparent] [scrollbar-width:thin] md:px-8';
-const LEDGE = 'bg-[linear-gradient(to_top,#3730a3_0,#3730a3_10px,#6366f1_10px,#6366f1_12px,transparent_12px)]';
 const FOLDER = 'min-w-[126px] max-w-[176px] flex-1 snap-start';
 
 const SemesterShelf = ({ materials, userSemester, isLoading }) => {
@@ -43,7 +42,7 @@ const SemesterShelf = ({ materials, userSemester, isLoading }) => {
   }
 
   return (
-    <ul aria-label="Materials by semester" aria-busy={isLoading} className={`${ROW} ${LEDGE}`}>
+    <ul aria-label="Materials by semester" aria-busy={isLoading} className={`${ROW} ledge`}>
       {isLoading
         ? [1, 2, 3].map((item) => (
           <li key={item} className={FOLDER}><span className="block h-28 animate-pulse rounded-2xl bg-white/15" /></li>

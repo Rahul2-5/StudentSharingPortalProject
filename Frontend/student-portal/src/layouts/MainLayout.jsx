@@ -1,10 +1,11 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation, useNavigationType } from 'react-router-dom';
+import React, { Suspense, useRef, useState } from 'react';
+import { Outlet } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import MobileSidebar from '../components/layout/MobileSidebar';
 import Sidebar from '../components/layout/Sidebar';
 import Footer from '../components/layout/Footer';
+import useScrollToTop from '../hooks/useScrollToTop';
 
 const COLLAPSED_KEY = 'sidebar_collapsed';
 
@@ -21,16 +22,10 @@ const readCollapsed = () => {
 
 /** The frame around every signed-in page. It stays in place while pages change inside it. */
 const MainLayout = () => {
-  const { pathname } = useLocation();
-  const navigationType = useNavigationType();
   const menuButtonRef = useRef(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
-
-  useEffect(() => {
-    // Back and forward keep the browser's own scroll position.
-    if (navigationType !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname, navigationType]);
+  useScrollToTop();
 
   const toggleCollapsed = () => {
     const next = !collapsed;

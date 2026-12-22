@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { FullscreenSpinner } from '../components/ui/StatePanel';
 
 const MainLayout = lazy(() => import('../layouts/MainLayout'));
+const AuthLayout = lazy(() => import('../layouts/AuthLayout'));
 const LandingPage = lazy(() => import('../pages/LandingPage'));
 const LoginPage = lazy(() => import('../pages/LoginPage'));
 const RegisterPage = lazy(() => import('../pages/RegisterPage'));
@@ -28,9 +29,12 @@ const AppRoutes = () => (
   <Suspense fallback={<FullscreenSpinner />}>
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
       <Route path="/forbidden" element={<ForbiddenPage />} />
+
+      <Route element={<AuthLayout />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Route>
 
       <Route element={<ProtectedRoute />}>
         <Route element={<MainLayout />}>
