@@ -37,12 +37,18 @@ public class StudyMaterialController {
             @RequestParam(value = "description", required = false) String description,
             @RequestParam("category") String category,
             @RequestParam(value = "subject", required = false) String subject,
+            @RequestParam(value = "department", required = false) String department,
             @RequestParam(value = "semester", required = false) Integer semester,
+            @RequestParam(value = "tags", required = false) List<String> tags,
             @AuthenticationPrincipal UserDetails userDetails) throws IOException {
 
-        StudyMaterialDTO dto = studyMaterialService.upload(
-                file, title, description, category, subject, semester, userDetails.getUsername());
-        return ResponseEntity.ok(dto);
+        try {
+            StudyMaterialDTO dto = studyMaterialService.upload(
+                    file, title, description, category, subject, department, semester, tags, userDetails.getUsername());
+            return ResponseEntity.ok(dto);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
     }
 
     /** Get all materials or search with filters (public) */

@@ -40,6 +40,12 @@ public class StudyMaterial {
 
     private String subject;
 
+    private String department;
+
+    /** Comma-separated, so keyword search can match it directly. The API exposes a list. */
+    @Column(length = 500)
+    private String tags;
+
     private Integer semester;
 
     @Builder.Default

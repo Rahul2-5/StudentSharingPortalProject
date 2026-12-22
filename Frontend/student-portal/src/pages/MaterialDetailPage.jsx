@@ -238,6 +238,20 @@ const MaterialDetailView = ({ id }) => {
                 {material.semester ? <span className="rounded-full bg-slate-100 px-3 py-1 dark:bg-slate-800">Semester {material.semester}</span> : null}
                 {material.fileType ? <span className="rounded-full bg-slate-100 px-3 py-1 dark:bg-slate-800">{material.fileType}</span> : null}
               </div>
+              {material.tags?.length ? (
+                <ul aria-label="Tags" className="mt-3 flex flex-wrap gap-2 text-sm">
+                  {material.tags.map((tag) => (
+                    <li key={tag} className="max-w-full">
+                      <Link
+                        to={`/search?q=${encodeURIComponent(tag)}`}
+                        className="block truncate rounded-full bg-brand-50 px-3 py-1 font-medium text-brand-700 transition hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300 dark:hover:bg-brand-950/80"
+                      >
+                        #{tag}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
 
             <div className="rounded-surface border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">

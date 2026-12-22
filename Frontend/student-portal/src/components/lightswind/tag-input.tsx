@@ -1,6 +1,6 @@
 // Lightswind UI "Tag Input", adapted for use inside a form: its buttons never submit, commas
 // work when typed, pasted or entered on a phone, and unfinished text is kept as a tag on blur.
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Tag as TagIcon } from "lucide-react";
 import { cn } from "@/components/lib/utils";
@@ -12,17 +12,20 @@ export interface TagInputProps {
   placeholder?: string;
   className?: string;
   maxTags?: number;
+  /** Longer tags are shortened to this length. */
+  maxTagLength?: number;
 }
 
-export const TagInput = ({ tags, setTags, id, placeholder = "Add tag…", className, maxTags = 10 }: TagInputProps) => {
+export const TagInput = ({ tags, setTags, id, placeholder = "Add tag…", className, maxTags = 10, maxTagLength = 40 }: TagInputProps) => {
   const [inputValue, setInputValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const isFull = tags.length >= maxTags;
 
   const addTags = (values: string[]) => {
     const next = [...tags];
     values.forEach((raw) => {
-      const tag = raw.trim();
+      const tag = raw.trim().slice(0, maxTagLength).trim();
       const isDuplicate = next.some((existing) => existing.toLowerCase() === tag.toLowerCase());
       if (tag && !isDuplicate && next.length < maxTags) next.push(tag);
     });
@@ -34,6 +37,43 @@ export const TagInput = ({ tags, setTags, id, placeholder = "Add tag…", classN
     setInputValue("");
   };
 
+  // Adding a tag can grow the field and move whatever is below it. If that happened between
+  // mouse down and mouse up, the button being pressed would slide away and miss its click, so a
+  // blur caused by the mouse waits for the click. The capture phase still runs before a submit.
+  const latestCommit = useRef(commit);
+  const awaitingClick = useRef(false);
+  const mouseDown = useRef(false);
+  useEffect(() => {
+    latestCommit.current = commit;
+  });
+  useEffect(() => {
+    const onMouseDown = () => {
+      mouseDown.current = true;
+    };
+    const onMouseUp = () => {
+      mouseDown.current = false;
+    };
+    const onClick = () => {
+      if (awaitingClick.current) latestCommit.current();
+      awaitingClick.current = false;
+    };
+    document.addEventListener("mousedown", onMouseDown, true);
+    document.addEventListener("mouseup", onMouseUp, true);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown, true);
+      document.removeEventListener("mouseup", onMouseUp, true);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, []);
+
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    // Focus moving to a tag's remove button is still inside the field.
+    if (containerRef.current?.contains(e.relatedTarget)) return;
+    if (mouseDown.current) awaitingClick.current = true;
+    else commit();
+  };
+
   const removeTag = (tag: string) => {
     setTags(tags.filter((existing) => existing !== tag));
     inputRef.current?.focus();
@@ -41,6 +81,7 @@ export const TagInput = ({ tags, setTags, id, placeholder = "Add tag…", classN
 
   return (
     <div
+      ref={containerRef}
       className={cn(
         "flex cursor-text flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 transition-colors duration-200 focus-within:border-primary dark:border-slate-700 dark:bg-slate-800",
         className
@@ -92,7 +133,10 @@ export const TagInput = ({ tags, setTags, id, placeholder = "Add tag…", classN
             removeTag(tags[tags.length - 1]);
           }
         }}
-        onBlur={commit}
+        onFocus={() => {
+          awaitingClick.current = false;
+        }}
+        onBlur={handleBlur}
         placeholder={isFull ? `Limit of ${maxTags} reached` : tags.length === 0 ? placeholder : ""}
         className="w-0 min-w-[120px] flex-1 border-0 bg-transparent p-1 text-base text-slate-900 outline-none placeholder:text-slate-400 focus-visible:outline-none dark:text-white sm:text-sm"
       />
