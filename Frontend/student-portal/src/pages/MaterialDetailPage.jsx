@@ -20,7 +20,6 @@ import { useBookmarks } from '../hooks/useBookmarks';
 import { recordDownload } from '../hooks/useRecentDownloads';
 import { formatFileSize } from '../utils/files';
 import MaterialCard from '../components/MaterialCard';
-import MainLayout from '../layouts/MainLayout';
 import { AiLoadingState } from '@/components/lightswind/ai-loading-state';
 import { BookmarkButton } from '@/components/lightswind/bookmark-button';
 import { DownloadButton } from '@/components/lightswind/download-button';
@@ -174,7 +173,7 @@ const MaterialDetailView = ({ id }) => {
 
   if (isLoading) {
     return (
-      <MainLayout>
+      <>
         <div className="space-y-6">
           <div className="animate-pulse rounded-surface border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="h-5 w-32 rounded bg-slate-200 dark:bg-slate-700" />
@@ -193,13 +192,13 @@ const MaterialDetailView = ({ id }) => {
             </div>
           </div>
         </div>
-      </MainLayout>
+      </>
     );
   }
 
   if (isError || !material) {
     return (
-      <MainLayout>
+      <>
         <div className="rounded-surface border border-amber-200 bg-amber-50 p-8 text-center shadow-sm dark:border-amber-900/50 dark:bg-amber-950/20">
           <AlertCircle className="mx-auto h-10 w-10 text-amber-600 dark:text-amber-400" />
           <h2 className="mt-4 text-xl font-semibold text-amber-800 dark:text-amber-300">Material could not be loaded</h2>
@@ -208,12 +207,12 @@ const MaterialDetailView = ({ id }) => {
             Retry
           </button>
         </div>
-      </MainLayout>
+      </>
     );
   }
 
   return (
-    <MainLayout>
+    <>
       <div className="space-y-6">
         <Link to="/search" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-600 transition hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300">
           <ArrowLeft size={16} />
@@ -408,7 +407,7 @@ const MaterialDetailView = ({ id }) => {
           </div>
         </section>
       </div>
-    </MainLayout>
+    </>
   );
 };
 

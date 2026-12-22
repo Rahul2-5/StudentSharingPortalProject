@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Filter, Search as SearchIcon, X } from 'lucide-react';
 import api from '../api/axios';
 import MaterialCard from '../components/MaterialCard';
-import MainLayout from '../layouts/MainLayout';
 
 const semesterOptions = ['All Semesters', '1', '2', '3', '4', '5', '6', '7', '8'];
 const categoryOptions = ['All Categories', 'PDF', 'IMAGE', 'PPT', 'OTHER'];
@@ -56,7 +55,7 @@ const SearchView = ({ initialKeyword, initialSemester }) => {
   };
 
   return (
-    <MainLayout>
+    <>
       <div className="space-y-6">
         <section className="glass-surface rounded-surface p-5 sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -201,7 +200,7 @@ const SearchView = ({ initialKeyword, initialSemester }) => {
           </div>
         </section>
       </div>
-    </MainLayout>
+    </>
   );
 };
 
