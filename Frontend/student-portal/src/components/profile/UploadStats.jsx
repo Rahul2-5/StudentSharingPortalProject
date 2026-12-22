@@ -1,13 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Star, Upload } from 'lucide-react';
 import FileSheet from '../FileSheet';
+import FileTypeBars from '../FileTypeBars';
 import UploadsChart from './UploadsChart';
-import { FILE_TYPES, countByType, downloadSummary, ratingSummary } from '../../utils/uploadStats';
+import { downloadSummary, ratingSummary } from '../../utils/uploadStats';
 import { CountUp } from '@/components/lightswind/count-up';
-
-const Bar = motion.span;
 
 const UploadLink = () => (
   <Link to="/upload" className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
@@ -22,31 +20,6 @@ const Heading = () => (
     <UploadLink />
   </div>
 );
-
-const FileTypes = ({ uploads }) => {
-  const counts = countByType(uploads);
-  return (
-    <section className="surface h-full rounded-3xl p-5 sm:p-6" aria-labelledby="types-heading">
-      <h3 id="types-heading" className="text-lg font-semibold text-slate-900 dark:text-white">By file type</h3>
-      <dl className="mt-5 space-y-5">
-        {FILE_TYPES.map(({ key, label, color }) => (
-          <div key={key} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 text-sm">
-            <dt className="font-medium text-slate-700 dark:text-slate-300">{label}</dt>
-            <dd className="font-semibold tabular-nums text-slate-900 dark:text-white">{counts[key]}</dd>
-            <dd className="col-span-2 h-2 overflow-hidden rounded-r-full bg-slate-100 dark:bg-slate-800" aria-hidden="true">
-              <Bar
-                initial={{ width: 0 }}
-                animate={{ width: `${(counts[key] / uploads.length) * 100}%` }}
-                transition={{ duration: 0.6, ease: 'easeOut' }}
-                className={`block h-full rounded-r ${color}`}
-              />
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-};
 
 /** Five stars filled to the exact average. */
 const StarMeter = ({ value }) => {
@@ -108,7 +81,7 @@ const UploadStats = ({ uploads, isLoading }) => {
       <Heading />
       <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-6">
         <div className="min-w-0 lg:col-span-4"><UploadsChart uploads={uploads} /></div>
-        <div className="min-w-0 lg:col-span-2"><FileTypes uploads={uploads} /></div>
+        <div className="min-w-0 lg:col-span-2"><FileTypeBars uploads={uploads} /></div>
         <Tile
           label="Downloads"
           note={downloads.top

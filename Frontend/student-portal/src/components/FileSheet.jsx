@@ -7,14 +7,28 @@ const SHEETS = {
   OTHER: { label: 'FILE', tone: 'bg-brand-100 text-brand-800', fold: 'bg-brand-300', dark: 'dark:bg-brand-800 dark:text-brand-100', darkFold: 'dark:bg-brand-500' },
 };
 
-const LINES = ['w-full', 'w-11/12', 'w-full', 'w-3/5', 'w-full', 'w-10/12', 'w-2/5'];
+// What a large sheet has on it: text, a slide, a picture or indented lines.
+const LINES = [60, 55, 60, 36, 60, 50, 24];
+const DRAWINGS = {
+  PDF: LINES.map((width, index) => <rect key={index} y={index * 8.6} width={width} height="3" rx="1.5" />),
+  PPT: (
+    <>
+      <path d="M4 0h52a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Zm6 7v3h24V7H10Zm0 26h7V21h-7v12Zm11 0h7V16h-7v17Zm11 0h7v-8h-7v8Zm11 0h7V13h-7v20Z" fillRule="evenodd" />
+      <rect y="46" width="60" height="3" rx="1.5" />
+      <rect y="54.6" width="38" height="3" rx="1.5" />
+    </>
+  ),
+  IMAGE: <path d="M4 0h52a4 4 0 0 1 4 4v38a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Zm41 8a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM5 40h50L41 24l-8 9-12-16L5 40Z" fillRule="evenodd" />,
+  OTHER: [[0, 34], [8, 44], [8, 30], [16, 36], [8, 22], [0, 12], [0, 40]].map(([x, width], index) => <rect key={index} x={x} y={index * 8.6} width={width} height="3" rx="1.5" />),
+};
 
 /**
  * A small sheet of paper with a folded corner, coloured by file type.
  * size="lg" fills the width it is given.
+ * On a large sheet, children take the place of the drawing.
  * alwaysLight keeps it paper-coloured in dark mode, for use on a coloured panel.
  */
-const FileSheet = ({ category, alwaysLight = false, size = 'sm', className = '' }) => {
+const FileSheet = ({ category, alwaysLight = false, size = 'sm', className = '', children }) => {
   const { label, tone, fold, dark, darkFold } = SHEETS[category] || SHEETS.OTHER;
   const large = size === 'lg';
   return (
@@ -25,10 +39,11 @@ const FileSheet = ({ category, alwaysLight = false, size = 'sm', className = '' 
     >
       <span className={`absolute right-0 top-0 h-[var(--fold)] w-[var(--fold)] ${large ? 'rounded-bl-lg' : 'rounded-bl'} ${fold} ${alwaysLight ? '' : darkFold}`} aria-hidden="true" />
       {label}
-      {large && (
-        <span className="absolute inset-x-3 top-[26%] flex h-[60%] flex-col justify-between opacity-15" aria-hidden="true">
-          {LINES.map((width, index) => <span key={index} className={`h-1.5 shrink-0 rounded-full bg-current ${width}`} />)}
-        </span>
+      {children}
+      {large && !children && (
+        <svg viewBox="0 0 60 60" preserveAspectRatio="xMidYMin meet" fill="currentColor" className="absolute inset-x-3 top-[27%] h-[62%] w-[calc(100%-1.5rem)] opacity-20" aria-hidden="true">
+          {DRAWINGS[category] || DRAWINGS.OTHER}
+        </svg>
       )}
     </span>
   );

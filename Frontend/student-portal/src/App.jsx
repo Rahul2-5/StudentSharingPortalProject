@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import AppRoutes from './routes/AppRoutes';
+import { StackedToasts } from '@/components/lightswind/stacked-toasts';
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
             <AppRoutes />
           </BrowserRouter>
         </AuthProvider>
+        <StackedToasts />
       </MotionConfig>
     </ThemeProvider>
   );

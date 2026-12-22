@@ -8,6 +8,8 @@ import { useAuth } from '../context/AuthContext';
 const MaterialRating = ({ material, className = '' }) => {
   const { user } = useAuth();
   const isOwner = user?.userId != null && user.userId === material.uploaderId;
+  // Visitors see the rating. Giving one needs a login.
+  const readOnly = isOwner || !user;
   const [currentRating, setCurrentRating] = useState(material.averageRating || 0);
   const [ratingCount, setRatingCount] = useState(material.ratingCount || 0);
   const [hoverStar, setHoverStar] = useState(0);
@@ -31,11 +33,11 @@ const MaterialRating = ({ material, className = '' }) => {
           <button
             key={star}
             type="button"
-            disabled={isOwner}
+            disabled={readOnly}
             aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
-            onMouseEnter={() => !isOwner && setHoverStar(star)}
+            onMouseEnter={() => !readOnly && setHoverStar(star)}
             onClick={() => handleRate(star)}
-            className={`rounded p-1 transition ${isOwner ? 'cursor-default' : 'cursor-pointer hover:scale-110'}`}
+            className={`rounded p-1 transition ${readOnly ? 'cursor-default' : 'cursor-pointer hover:scale-110'}`}
           >
             <Star
               size={16}

@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import FileSheet from '../components/FileSheet';
 import MaterialCard from '../components/MaterialCard';
+import { MaterialSkeleton, cardGrid } from '../components/MaterialFace';
 import PillTabs from '../components/PillTabs';
 import DetailsForm from '../components/profile/DetailsForm';
 import PasswordForm from '../components/profile/PasswordForm';
@@ -30,8 +31,9 @@ const Message = ({ title, children, action }) => (
 );
 
 const Skeleton = () => (
-  <div className="grid animate-pulse gap-5 lg:grid-cols-2" aria-hidden="true">
-    {[1, 2].map((item) => <div key={item} className="surface h-64 rounded-3xl" />)}
+  <div className={cardGrid} aria-hidden="true">
+    <MaterialSkeleton />
+    <MaterialSkeleton />
   </div>
 );
 
@@ -51,7 +53,7 @@ const Uploads = ({ query, uploads, onDeleted }) => {
   const visible = showAll ? uploads : uploads.slice(0, UPLOADS_SHOWN);
   return (
     <>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 2xl:grid-cols-3">
+      <div className={cardGrid}>
         {visible.map((material) => <MaterialCard key={material.id} material={material} showStatus onDelete={onDeleted} />)}
       </div>
       {uploads.length > visible.length && (
