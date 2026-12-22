@@ -5,7 +5,9 @@ import FileSheet from '../components/FileSheet';
 import SemesterFolder from '../components/auth/SemesterFolder';
 import { FullscreenSpinner } from '../components/ui/StatePanel';
 import { useAuth } from '../context/AuthContext';
+import useMedia from '../hooks/useMedia';
 import useScrollToTop from '../hooks/useScrollToTop';
+import { EtherWaves } from '@/components/lightswind/ether-waves';
 
 const PANELS = {
   '/login': {
@@ -29,6 +31,7 @@ const AuthLayout = () => {
   const { isAuthenticated, user, loading } = useAuth();
   const { pathname, state } = useLocation();
   const [card, setCard] = useState(EMPTY_CARD);
+  const wide = useMedia('(min-width: 768px)');
   useScrollToTop();
 
   if (loading) return <FullscreenSpinner />;
@@ -42,7 +45,8 @@ const AuthLayout = () => {
   return (
     <div className="min-h-screen bg-[var(--page)] text-[var(--ink)] md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:grid-cols-2">
       <header className="p-3 md:pr-0">
-        <div className="relative flex overflow-hidden rounded-3xl bg-brand-900 text-white ledge md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:min-h-[600px] md:flex-col">
+        <div className="relative isolate flex overflow-hidden rounded-3xl bg-brand-900 text-white ledge md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:min-h-[600px] md:flex-col">
+          {wide && <EtherWaves speed={0.8} opacity={0.5} amplitude={0.8} spread={0.8} className="-z-10 !h-[calc(100%-12px)]" />}
           <Link to="/" className="m-4 mb-7 mr-2 flex items-center whitespace-nowrap gap-3 self-start rounded-xl font-display text-base font-semibold focus-visible:!outline-white md:m-6 md:mb-0 lg:m-10 lg:mb-0">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700">
               <BookOpen size={20} aria-hidden="true" />

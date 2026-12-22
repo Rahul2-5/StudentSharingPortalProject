@@ -45,6 +45,7 @@ Package root: `com.project.StudentSharingPortal`
 - `Config/SecurityConfig.java` defines the auth rules: `/api/auth/**`, material listing/detail/download are public; everything under `/api/admin/**` requires `ROLE_ADMIN`; all other endpoints require authentication. Auth is stateless JWT (`JWT/JwtFilter.java`, `JWT/JwtUtil.java`) — no sessions.
 - **AI summarization pipeline** (`Services/AiSummaryService.java`): orchestrates `TextExtractionService` (Tess4J/OpenCV OCR for images, Apache Tika for everything else; there is no OCR fallback for scanned PDFs) → `GeminiSummaryService` (calls the Gemini model set in `gemini.model`, currently `gemini-flash-latest`) → caches the result on the `StudyMaterial` entity (`aiSummary`, `aiSummaryGeneratedAt`) so repeat requests are free unless `regenerate=true` is passed, in which case the caller must be the uploader or an admin.
 - Only `APPROVED` materials can be summarized — moderation status gates this feature.
+- **Notifications** (`Services/NotificationService.java`): `StudyMaterialService` calls it in the same transaction as a status change, a first rating or a delete. An upload has at most one decision notification, for its current status. The score is read from the `DocumentRating`, and the rater must never be sent. Notifications point at materials and ratings, so delete them first.
 - File uploads are stored on disk under `file.upload-dir` (`./uploads`), not in the DB; the DB stores metadata/paths.
 - Tesseract OCR language data lives in `tessdata/` (`tesseract.datapath`) and is required at runtime for `TextExtractionService`'s image OCR.
 - There is no global exception handler. Controllers catch expected errors and return `{"error": "..."}` with a fitting 4xx status. Use 401 only for a missing or invalid login, because the frontend logs the user out on any 401 outside `/api/auth/` (`api/axios.js`).
@@ -54,9 +55,16 @@ Package root: `com.project.StudentSharingPortal`
 - Routing in `src/routes/AppRoutes.jsx` (`src/App.jsx` only sets up the providers): public routes (`/` landing page, `/login`, `/register`, `/forbidden`), routes behind `ProtectedRoute` (`/dashboard`, `/search`, `/materials/:id`, `/upload`, `/profile`, `/notifications`), and `/admin` behind `AdminRoute`. Both guards live in `src/routes/`.
 - `layouts/MainLayout.jsx` (sidebar, top bar, footer) is a layout route around every signed-in page, so it stays mounted during navigation. Pages return only their own content; do not wrap them in it again.
 - `layouts/AuthLayout.jsx` is the split screen around `/login` and `/register`. It also decides where a signed-in user goes next: the page they first asked for, else `/admin` for admins and `/dashboard` for students. The login and register forms only call `login()`.
+- The landing page is public and has its own menu (`components/landing/LandingHeader.jsx`). Do not put `layout/Navbar` on it: the bell calls a private endpoint, and the 401 sends visitors to `/login`. Its dashboard pictures are in `assets/landing/`; retake them, and the README pictures in `docs/screenshots/`, when those pages change.
+- `GET /api/materials` returns the oldest first, so sort by `uploadedAt` before showing "latest".
+- When a button removes itself from the page, use `focusAfterRemoval` (`utils/focus.js`) to move the keyboard focus on.
+- `hooks/useNotifications.js` is the only place that loads or changes notifications. The bell in the top bar checks for new ones every minute.
 - Global state via React Context: `context/AuthContext.jsx` (auth/JWT/user) and `context/ThemeContext.jsx` (theme), both wrapping the whole app.
 - `api/axios.js` is the single HTTP client entry point to the backend.
 - `pages/` holds route-level screens; `components/` holds shared UI (`MaterialCard`, `layout/Navbar`).
 - Lightswind UI components live in `src/components/lightswind/` as `.tsx`; import them through the `@/` alias (`@/` = `src/`). Do not run Lightswind's `init`.
+- Messages: call `toast.success` or `toast.error` from react-hot-toast. `lightswind/stacked-toasts.tsx` draws them, so do not add its `Toaster` again.
+- A button that shows only an icon needs an `aria-label` and the `Tooltip` from `lightswind/tooltip.tsx`.
+- `components/MaterialFace.jsx` draws the top of a material card (`MaterialCard`, the upload preview) and holds the shared grid and loading shape. The dark panels at the top of pages use the `.squared` class in `index.css`.
 - UI rules: keep the brand indigo/violet, DM Sans and Space Grotesk, and both light and dark mode. Keep keyboard access and respect `prefers-reduced-motion`. Show real data only, never sample names or numbers.
 - `design.md` is an early plan and its endpoint list is out of date. Trust `Controller/*.java` for what the backend offers.

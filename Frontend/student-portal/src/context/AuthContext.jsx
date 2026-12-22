@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 const AuthContext = createContext(null);
 
@@ -47,6 +48,7 @@ export const AuthProvider = ({ children }) => {
     }
   });
   const [loading] = useState(false);
+  const queryClient = useQueryClient();
 
   const login = (authResponse) => {
     const { token: authToken, ...userInfo } = authResponse;
@@ -69,6 +71,8 @@ export const AuthProvider = ({ children }) => {
     }
     setToken(null);
     setUser(null);
+    // What was loaded for this user must not show up for the next one on the same computer.
+    queryClient.clear();
   };
 
   const updateUser = (userUpdates) => {

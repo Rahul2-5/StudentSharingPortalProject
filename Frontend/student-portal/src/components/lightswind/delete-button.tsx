@@ -5,6 +5,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { Loader2, Trash2 } from "lucide-react";
 import { cn } from "@/components/lib/utils";
+import { Tooltip } from "./tooltip";
 
 type Phase = "idle" | "asking" | "deleting";
 
@@ -108,16 +109,17 @@ export const DeleteButton = ({ label, onConfirm, question = "Delete for good?" }
             </button>
           </div>
         ) : (
-          <button
-            ref={bin}
-            type="button"
-            onClick={() => setPhase("asking")}
-            aria-label={label}
-            title="Delete"
-            className="flex h-full w-full items-center justify-center rounded-[11px] text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
-          >
-            <Trash2 size={16} aria-hidden="true" />
-          </button>
+          <Tooltip content="Delete">
+            <button
+              ref={bin}
+              type="button"
+              onClick={() => setPhase("asking")}
+              aria-label={label}
+              className="flex h-full w-full items-center justify-center rounded-[11px] text-rose-600 transition-colors hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
+            >
+              <Trash2 size={16} aria-hidden="true" />
+            </button>
+          </Tooltip>
         )}
       </div>
     </div>

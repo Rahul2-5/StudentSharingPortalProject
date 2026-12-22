@@ -1,0 +1,55 @@
+package com.project.StudentSharingPortal.Controller;
+
+import com.project.StudentSharingPortal.DTO.NotificationDTO;
+import com.project.StudentSharingPortal.Services.NotificationService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+
+/** The signed-in user's own notifications (requires auth) */
+@RestController
+@RequestMapping("/api/notifications")
+@CrossOrigin
+public class NotificationController {
+
+    @Autowired
+    private NotificationService notificationService;
+
+    /** The latest 100, newest first */
+    @GetMapping
+    public ResponseEntity<List<NotificationDTO>> getLatest(@AuthenticationPrincipal UserDetails userDetails) {
+        return ResponseEntity.ok(notificationService.getLatest(userDetails.getUsername()));
+    }
+
+    @PutMapping("/{id}/read")
+    public ResponseEntity<Void> markRead(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails) {
+        notificationService.markRead(id, userDetails.getUsername());
+        return ResponseEntity.noContent().build();
+    }
+
+    /** Marks everything up to this notification as read */
+    @PutMapping("/read")
+    public ResponseEntity<Void> markReadUpTo(@RequestParam("upTo") Long lastId,
+                                             @AuthenticationPrincipal UserDetails userDetails) {
+        notificationService.markReadUpTo(lastId, userDetails.getUsername());
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails) {
+        notificationService.delete(id, userDetails.getUsername());
+        return ResponseEntity.noContent().build();
+    }
+
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity<Map<String, String>> notFound(NoSuchElementException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+    }
+}

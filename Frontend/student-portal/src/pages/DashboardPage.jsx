@@ -8,12 +8,15 @@ import { useMyUploads } from '../hooks/useMyUploads';
 import { useRecentDownloads } from '../hooks/useRecentDownloads';
 import FileSheet from '../components/FileSheet';
 import MaterialCard from '../components/MaterialCard';
+import { MaterialSkeleton, cardGrid } from '../components/MaterialFace';
 import PillTabs from '../components/PillTabs';
+import StatStrip from '../components/StatStrip';
+import TopDownloads from '../components/TopDownloads';
 import SemesterShelf from '../components/dashboard/SemesterShelf';
 import { useAuth } from '../context/AuthContext';
-import { CountUp } from '@/components/lightswind/count-up';
 
 const CARDS_SHOWN = 6;
+const SUBJECTS_SHOWN = 8;
 
 const TABS = [
   { key: 'latest', label: 'Latest' },
@@ -40,20 +43,10 @@ const recommend = (materials, user) => {
 };
 
 const EmptyState = ({ title, children, action }) => (
-  <div className="rounded-3xl border border-dashed border-slate-300 px-6 py-10 text-center dark:border-slate-700 lg:col-span-2">
+  <div className="rounded-3xl border border-dashed border-slate-300 px-6 py-10 text-center dark:border-slate-700 col-span-full">
     <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
     <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">{children}</p>
     {action && <div className="mt-5">{action}</div>}
-  </div>
-);
-
-const SkeletonCard = () => (
-  <div className="surface animate-pulse rounded-3xl p-5" aria-hidden="true">
-    <div className="h-14 w-11 rounded-md bg-slate-200 dark:bg-slate-700" />
-    <div className="mt-4 h-5 w-3/4 rounded bg-slate-200 dark:bg-slate-700" />
-    <div className="mt-2 h-4 w-1/2 rounded bg-slate-100 dark:bg-slate-800" />
-    <div className="mt-8 h-4 w-2/3 rounded bg-slate-100 dark:bg-slate-800" />
-    <div className="mt-6 h-10 rounded-xl bg-slate-100 dark:bg-slate-800" />
   </div>
 );
 
@@ -146,6 +139,37 @@ const YourUploads = () => {
   );
 };
 
+/** The subjects with the most files. Each one opens as a search. */
+const Subjects = ({ materials }) => {
+  const counts = new Map();
+  materials.forEach(({ subject }) => {
+    const name = subject?.trim();
+    if (!name) return;
+    const key = name.toLowerCase();
+    counts.set(key, { name: counts.get(key)?.name || name, count: (counts.get(key)?.count || 0) + 1 });
+  });
+  const subjects = [...counts.values()]
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, SUBJECTS_SHOWN);
+  if (subjects.length === 0) return null;
+
+  return (
+    <section className="min-w-0 px-6 py-2 xl:px-1" aria-labelledby="subjects-heading">
+      <h2 id="subjects-heading" className="text-lg font-semibold text-slate-900 dark:text-white">Subjects</h2>
+      <ul className="mt-4 flex flex-wrap gap-2">
+        {subjects.map(({ name, count }) => (
+          <li key={name} className="max-w-full">
+            <Link to={`/search?q=${encodeURIComponent(name)}`} className="flex items-center gap-2 rounded-xl bg-brand-100 px-3.5 py-2 text-sm font-semibold text-brand-800 transition-colors hover:bg-brand-200 dark:bg-brand-950 dark:text-brand-100 dark:hover:bg-brand-900">
+              <span className="truncate">{name}</span>
+              {count > 1 && <span className="shrink-0 font-normal tabular-nums text-brand-700 dark:text-brand-300">{count}<span className="sr-only"> materials</span></span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
 const DashboardPage = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -206,7 +230,7 @@ const DashboardPage = () => {
 
   let library;
   if (isLoading) {
-    library = Array.from({ length: 4 }).map((_, index) => <SkeletonCard key={index} />);
+    library = Array.from({ length: 4 }).map((_, index) => <MaterialSkeleton key={index} />);
   } else if (isError) {
     library = (
       <EmptyState title="Materials couldn't be loaded" action={<button type="button" onClick={() => refetch()} className={primaryButton}>Try again</button>}>
@@ -221,7 +245,7 @@ const DashboardPage = () => {
 
   return (
     <>
-      <section className="overflow-hidden rounded-3xl bg-brand-900 text-white" aria-labelledby="welcome-heading">
+      <section className="squared overflow-hidden rounded-3xl text-white" aria-labelledby="welcome-heading">
         <div className="flex flex-col gap-5 px-6 pt-7 md:px-8 md:pt-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <h1 id="welcome-heading" className="break-words text-3xl font-semibold tracking-tight sm:text-4xl">Welcome back, {user?.name || 'student'}</h1>
@@ -245,18 +269,7 @@ const DashboardPage = () => {
         </div>
       </section>
 
-      <dl className="surface grid grid-cols-2 rounded-3xl md:grid-cols-4 md:divide-x md:divide-[var(--line)]" aria-busy={isLoading}>
-        {stats.map((stat) => (
-          <div key={stat.label} className="flex flex-col-reverse justify-end px-6 py-4 md:py-5">
-            <dt className="text-sm text-slate-600 dark:text-slate-400">{stat.label}</dt>
-            <dd className="font-display text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
-              {isLoading || isError || stat.value === null
-                ? <><span aria-hidden="true">–</span><span className="sr-only">Not available yet</span></>
-                : <CountUp value={stat.value} decimals={stat.decimals} />}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <StatStrip stats={stats} pending={isLoading} unavailable={isError} />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-8">
         <section aria-labelledby="library-heading" className="min-w-0">
@@ -269,7 +282,7 @@ const DashboardPage = () => {
             role="tabpanel"
             aria-labelledby={`library-tab-${activeTab}`}
             aria-busy={isLoading}
-            className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2"
+            className={`mt-5 ${cardGrid}`}
           >
             {library}
           </div>
@@ -282,7 +295,14 @@ const DashboardPage = () => {
 
         <aside className="grid min-w-0 grid-cols-1 content-start gap-6 lg:grid-cols-2 xl:grid-cols-1" aria-label="Your activity">
           <YourUploads />
+          {sorted.length > 0 && (
+            <section className="surface min-w-0 rounded-3xl p-6" aria-labelledby="top-heading">
+              <h2 id="top-heading" className="text-lg font-semibold text-slate-900 dark:text-white">Most downloaded</h2>
+              <TopDownloads materials={sorted} />
+            </section>
+          )}
           <RecentDownloads materials={sorted} />
+          <Subjects materials={sorted} />
         </aside>
       </div>
     </>
