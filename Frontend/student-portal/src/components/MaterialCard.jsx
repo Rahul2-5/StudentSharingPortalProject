@@ -9,13 +9,9 @@ import { useBookmarks } from '../hooks/useBookmarks';
 import { recordDownload } from '../hooks/useRecentDownloads';
 import FileSheet from './FileSheet';
 import MaterialViewerModal from './MaterialViewerModal';
+import { formatDate } from '../utils/dates';
 import { formatFileSize } from '../utils/files';
 import { BookmarkButton } from '@/components/lightswind/bookmark-button';
-
-const formatDate = (dateStr) => {
-  if (!dateStr) return '';
-  return new Date(dateStr).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-};
 
 const MaterialCard = ({ material, onDelete, showActions = true }) => {
   const { user } = useAuth();

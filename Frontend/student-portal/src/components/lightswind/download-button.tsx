@@ -64,7 +64,7 @@ export function DownloadButton({
     >
       <motion.span
         aria-hidden="true"
-        className="absolute inset-y-0 left-0 bg-white/25"
+        className="absolute inset-y-0 left-0 bg-[color-mix(in_srgb,currentColor_22%,transparent)]"
         initial={false}
         animate={{ width: `${phase === "loading" ? progress ?? 0 : 0}%`, opacity: phase === "loading" ? 1 : 0 }}
         transition={{ ease: "linear", duration: 0.12 }}

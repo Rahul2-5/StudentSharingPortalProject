@@ -7,6 +7,8 @@ const SHEETS = {
   OTHER: { label: 'FILE', tone: 'bg-brand-100 text-brand-800', fold: 'bg-brand-300', dark: 'dark:bg-brand-800 dark:text-brand-100', darkFold: 'dark:bg-brand-500' },
 };
 
+const LINES = ['w-full', 'w-11/12', 'w-full', 'w-3/5', 'w-full', 'w-10/12', 'w-2/5'];
+
 /**
  * A small sheet of paper with a folded corner, coloured by file type.
  * size="lg" fills the width it is given.
@@ -23,6 +25,11 @@ const FileSheet = ({ category, alwaysLight = false, size = 'sm', className = '' 
     >
       <span className={`absolute right-0 top-0 h-[var(--fold)] w-[var(--fold)] ${large ? 'rounded-bl-lg' : 'rounded-bl'} ${fold} ${alwaysLight ? '' : darkFold}`} aria-hidden="true" />
       {label}
+      {large && (
+        <span className="absolute inset-x-3 top-[26%] flex h-[60%] flex-col justify-between opacity-15" aria-hidden="true">
+          {LINES.map((width, index) => <span key={index} className={`h-1.5 shrink-0 rounded-full bg-current ${width}`} />)}
+        </span>
+      )}
     </span>
   );
 };
