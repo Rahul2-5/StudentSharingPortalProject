@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { Download, Eye, Star, Trash2 } from 'lucide-react';
+import { Download, Eye, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { recordDownload } from '../hooks/useRecentDownloads';
 import FileSheet from './FileSheet';
+import MaterialRating from './MaterialRating';
 import MaterialViewerModal from './MaterialViewerModal';
 import { formatDate } from '../utils/dates';
 import { formatFileSize } from '../utils/files';
@@ -24,23 +25,8 @@ const MaterialCard = ({ material, onDelete, showActions = true }) => {
   // Bookmarks only ever list approved materials.
   const canBookmark = Boolean(user) && (!material.status || material.status === 'APPROVED');
 
-  const [currentRating, setCurrentRating] = useState(material.averageRating || 0);
-  const [ratingCount, setRatingCount] = useState(material.ratingCount || 0);
-  const [hoverStar, setHoverStar] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
   const [viewerOpen, setViewerOpen] = useState(false);
-
-  const handleRate = async (score) => {
-    if (isOwner) return toast.error("You can't rate your own document");
-    try {
-      const res = await api.post(`/api/materials/${material.id}/rate?score=${score}`);
-      setCurrentRating(res.data.averageRating);
-      setRatingCount(res.data.ratingCount);
-      toast.success('Rating submitted');
-    } catch {
-      toast.error('Rating could not be submitted');
-    }
-  };
 
   const handleDownload = async () => {
     try {
@@ -121,31 +107,7 @@ const MaterialCard = ({ material, onDelete, showActions = true }) => {
           {material.semester && <span>Semester {material.semester}</span>}
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-2">
-          <div className="-ml-1 flex items-center" onMouseLeave={() => setHoverStar(0)}>
-            {[1, 2, 3, 4, 5].map((star) => (
-              <button
-                key={star}
-                type="button"
-                disabled={isOwner}
-                aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
-                onMouseEnter={() => !isOwner && setHoverStar(star)}
-                onClick={() => handleRate(star)}
-                className={`rounded p-1 transition ${isOwner ? 'cursor-default' : 'cursor-pointer hover:scale-110'}`}
-              >
-                <Star
-                  size={16}
-                  className={(hoverStar || Math.round(currentRating)) >= star ? 'fill-amber-400 text-amber-500' : 'fill-none text-slate-300 dark:text-slate-600'}
-                />
-              </button>
-            ))}
-          </div>
-          <span className="text-sm text-slate-500 dark:text-slate-400">
-            {ratingCount ? (
-              <><span className="font-semibold text-slate-800 dark:text-slate-200">{currentRating.toFixed(1)}</span> ({ratingCount})</>
-            ) : 'No ratings yet'}
-          </span>
-        </div>
+        <MaterialRating material={material} className="mt-2" />
 
         {showActions && (
           <div className="mt-4 flex items-center gap-2">

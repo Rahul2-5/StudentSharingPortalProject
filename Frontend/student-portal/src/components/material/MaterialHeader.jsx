@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Clock, Share2, XCircle } from 'lucide-react';
 import FileSheet from '../FileSheet';
@@ -18,6 +18,7 @@ const NOTICES = {
 
 /** The material's folder: its tab names the semester and its sheet stands on the shelf. */
 const MaterialHeader = ({ material, saved, onBookmark, onDownload, onShare }) => {
+  const { state } = useLocation();
   const notice = NOTICES[material.status];
   const NoticeIcon = notice?.icon;
 
@@ -33,7 +34,7 @@ const MaterialHeader = ({ material, saved, onBookmark, onDownload, onShare }) =>
             <span className="absolute bottom-0 left-full h-4 w-4 bg-[radial-gradient(circle_at_100%_0,transparent_15.5px,#312e81_16px)]" aria-hidden="true" />
           </Link>
         ) : <span />}
-        <Link to="/search" className="mb-2.5 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
+        <Link to={`/search${state?.search || ''}`} className="mb-2.5 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
           <ArrowLeft size={16} aria-hidden="true" />
           Back to search
         </Link>
