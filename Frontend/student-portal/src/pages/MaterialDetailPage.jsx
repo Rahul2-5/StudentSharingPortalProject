@@ -19,6 +19,8 @@ import toast from 'react-hot-toast';
 import api from '../api/axios';
 import MaterialCard from '../components/MaterialCard';
 import MainLayout from '../layouts/MainLayout';
+import { AiLoadingState } from '@/components/lightswind/ai-loading-state';
+import VoltRating from '@/components/lightswind/volt-rating';
 
 const BOOKMARKS_KEY = 'dashboard_bookmarks';
 
@@ -57,8 +59,7 @@ const readBookmarks = () => {
   }
 };
 
-const MaterialDetailPage = () => {
-  const { id } = useParams();
+const MaterialDetailView = ({ id }) => {
   const queryClient = useQueryClient();
   const [showSummary, setShowSummary] = useState(false);
   const [rating, setRating] = useState(0);
@@ -96,6 +97,10 @@ const MaterialDetailPage = () => {
   });
 
   const rateMutation = useMutation({
+    onMutate: (score) => {
+      setRating(score);
+      return { previous: rating };
+    },
     mutationFn: async (score) => {
       const response = await api.post(`/api/materials/${id}/rate?score=${score}`);
       return response.data;
@@ -104,8 +109,9 @@ const MaterialDetailPage = () => {
       queryClient.setQueryData(['material-detail', id], (current) => current ? { ...current, averageRating: data.averageRating, ratingCount: data.ratingCount } : current);
       toast.success('Your rating has been saved.');
     },
-    onError: () => {
-      toast.error('Your rating could not be saved.');
+    onError: (error, _score, context) => {
+      setRating(context?.previous ?? 0);
+      toast.error(error.response?.data?.error || 'Your rating could not be saved.');
     },
   });
 
@@ -329,19 +335,21 @@ const MaterialDetailPage = () => {
                   <div>
                     <div className="flex items-center gap-1 text-amber-400">
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <Star key={star} size={16} className={star <= (rating || material.averageRating || 0) ? 'fill-current' : ''} />
+                        <Star key={star} size={16} className={star <= Math.round(material.averageRating || 0) ? 'fill-current' : ''} />
                       ))}
                     </div>
                     <p className="text-sm text-slate-500 dark:text-slate-400">{material.ratingCount || 0} ratings</p>
                   </div>
                 </div>
-                <div className="mt-4 flex items-center gap-2">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button key={star} type="button" aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`} onClick={() => { setRating(star); rateMutation.mutate(star); }} className="text-amber-400 transition hover:scale-110">
-                      <Star size={18} className={star <= rating ? 'fill-current' : ''} />
-                    </button>
-                  ))}
-                </div>
+                <p className="mt-5 text-sm font-medium text-slate-700 dark:text-slate-300">Your rating</p>
+                <VoltRating
+                  className="mt-2"
+                  label="Your rating"
+                  value={rating}
+                  onValueChange={(score) => rateMutation.mutate(score)}
+                  disabled={rateMutation.isPending}
+                  sound={false}
+                />
               </div>
             </div>
           </div>
@@ -369,10 +377,16 @@ const MaterialDetailPage = () => {
           </div>
           <div className="mt-5 rounded-surface border border-ai-100 bg-white p-5 dark:border-ai-900/40 dark:bg-slate-900">
             {summaryMutation.isPending ? (
-              <div className="space-y-3">
-                <div className="h-4 w-full animate-pulse rounded bg-ai-100 dark:bg-ai-950/40" />
-                <div className="h-4 w-5/6 animate-pulse rounded bg-ai-100 dark:bg-ai-950/40" />
-                <div className="h-4 w-4/6 animate-pulse rounded bg-ai-100 dark:bg-ai-950/40" />
+              <div className="space-y-4">
+                <AiLoadingState
+                  label="Reading the document and writing a summary…"
+                  className="max-w-full border-ai-200 bg-ai-50 text-ai-700 dark:border-ai-900 dark:bg-ai-950/40 dark:text-ai-300"
+                />
+                <div className="space-y-3" aria-hidden="true">
+                  <div className="h-4 w-full animate-pulse rounded bg-ai-100 dark:bg-ai-950/40" />
+                  <div className="h-4 w-5/6 animate-pulse rounded bg-ai-100 dark:bg-ai-950/40" />
+                  <div className="h-4 w-4/6 animate-pulse rounded bg-ai-100 dark:bg-ai-950/40" />
+                </div>
               </div>
             ) : material.aiSummary ? (
               <>
@@ -411,6 +425,12 @@ const MaterialDetailPage = () => {
       </div>
     </MainLayout>
   );
+};
+
+// Remount per material so one item's rating and bookmark state never shows on another.
+const MaterialDetailPage = () => {
+  const { id } = useParams();
+  return <MaterialDetailView key={id} id={id} />;
 };
 
 export default MaterialDetailPage;

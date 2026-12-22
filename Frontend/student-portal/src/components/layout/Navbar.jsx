@@ -3,11 +3,16 @@ import { Link } from 'react-router-dom';
 import { Bell, BookOpen, ChevronDown, Menu, Moon, Search, Sun } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { CommandShortcut } from '@/components/lightswind/command-menu';
+import PortalCommandMenu from './PortalCommandMenu';
+
+const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
 
 const Navbar = ({ onMenuClick }) => {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const menuRef = useRef(null);
   const displayName = user?.name || user?.username || 'Student';
@@ -28,6 +33,17 @@ const Navbar = ({ onMenuClick }) => {
   }, []);
 
   useEffect(() => {
+    const handleShortcut = (event) => {
+      if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCommandOpen(true);
+      }
+    };
+    document.addEventListener('keydown', handleShortcut);
+    return () => document.removeEventListener('keydown', handleShortcut);
+  }, []);
+
+  useEffect(() => {
     if (!menuOpen) return undefined;
     const handleClickOutside = (event) => {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -40,35 +56,40 @@ const Navbar = ({ onMenuClick }) => {
 
   return (
     <header className="glass-surface sticky top-0 z-20 border-x-0 border-t-0">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-3 py-3 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           <button
             type="button"
             onClick={onMenuClick}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 md:hidden"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 md:hidden"
             aria-label="Open navigation"
           >
             <Menu size={18} />
           </button>
-          <Link to="/dashboard" className="flex items-center gap-3">
+          <Link to="/dashboard" aria-label="Student Portal dashboard" className="flex shrink-0 items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-card bg-gradient-to-br from-brand-600 to-brand-500 text-white shadow-sm shadow-brand-500/20">
               <BookOpen size={18} />
             </div>
-            <div>
+            <div className="hidden sm:block">
               <p className="text-sm font-semibold text-slate-900 dark:text-white">Student Portal</p>
               <p className="text-xs text-slate-500 dark:text-slate-400">Academic materials hub</p>
             </div>
           </Link>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <Link
-            to="/search"
-            className="glass-control hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-brand-300 hover:text-brand-600 dark:text-slate-300 dark:hover:border-brand-700 dark:hover:text-brand-400 sm:inline-flex"
+        <div className="flex items-center gap-1.5 sm:gap-3">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            aria-label="Search and commands"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Control+K Meta+K"
+            className="glass-control inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full text-sm font-medium text-slate-600 transition hover:border-brand-300 hover:text-brand-600 dark:text-slate-300 dark:hover:border-brand-700 dark:hover:text-brand-400 sm:w-auto sm:px-3"
           >
             <Search size={16} />
-            <span>Search</span>
-          </Link>
+            <span className="hidden sm:inline">Search</span>
+            <CommandShortcut className="hidden md:inline">{shortcutLabel}</CommandShortcut>
+          </button>
 
           <button
             type="button"
@@ -133,6 +154,7 @@ const Navbar = ({ onMenuClick }) => {
           </div>
         </div>
       </div>
+      <PortalCommandMenu open={commandOpen} onOpenChange={setCommandOpen} />
     </header>
   );
 };

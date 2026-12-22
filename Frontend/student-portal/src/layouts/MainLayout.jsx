@@ -14,7 +14,7 @@ const MainLayout = ({ children }) => {
         <div className="flex flex-1">
           <Sidebar isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
 
-          <div className="flex flex-1 flex-col">
+          <div className="flex min-w-0 flex-1 flex-col">
             <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
               <div className="mx-auto max-w-7xl space-y-7">{children}</div>
             </main>
