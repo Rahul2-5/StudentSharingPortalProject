@@ -18,19 +18,13 @@ import toast from 'react-hot-toast';
 import api from '../api/axios';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { recordDownload } from '../hooks/useRecentDownloads';
+import { formatFileSize } from '../utils/files';
 import MaterialCard from '../components/MaterialCard';
 import MainLayout from '../layouts/MainLayout';
 import { AiLoadingState } from '@/components/lightswind/ai-loading-state';
 import { BookmarkButton } from '@/components/lightswind/bookmark-button';
 import { DownloadButton } from '@/components/lightswind/download-button';
 import VoltRating from '@/components/lightswind/volt-rating';
-
-const formatFileSize = (bytes) => {
-  if (!bytes) return 'Unknown size';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-};
 
 const formatDate = (dateStr) => {
   if (!dateStr) return 'Unknown date';
