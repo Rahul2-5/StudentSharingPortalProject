@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { CommandShortcut } from '@/components/lightswind/command-menu';
 import PortalCommandMenu from './PortalCommandMenu';
+import { initialOf } from '../../utils/names';
 
 const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
 
@@ -116,7 +117,7 @@ const Navbar = ({ onMenuClick, menuButtonRef }) => {
               aria-label={`Account menu for ${displayName}`}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-700 font-display text-base font-semibold text-white transition-colors hover:bg-brand-600"
             >
-              {displayName.charAt(0).toUpperCase()}
+              {initialOf(displayName)}
             </button>
 
             {menuOpen && (

@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2, Search as SearchIcon, X } from 'lucide-react';
 import api from '../api/axios';
 import ResultRow from '../components/search/ResultRow';
 import SemesterTabs from '../components/search/SemesterTabs';
+import { useAddressFilters, useVisit } from '../hooks/useAddressFilters';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { ExclusiveTab } from '@/components/lightswind/exclusive-tab';
 
@@ -46,8 +47,7 @@ const SkeletonRows = () => (
 );
 
 const SearchView = () => {
-  // The address holds the search, so Back, a refresh and a shared link all keep it.
-  const [params, setParams] = useSearchParams();
+  const [params, update] = useAddressFilters();
   const { search } = useLocation();
   const query = params.get('q')?.trim() || '';
   const semester = SEMESTERS.includes(params.get('semester')) ? params.get('semester') : '';
@@ -55,13 +55,6 @@ const SearchView = () => {
 
   const [text, setText] = useState(query);
   const { bookmarkIds, toggleBookmark } = useBookmarks();
-
-  const update = useCallback((changes) => {
-    // Start from the live address: `params` is a render behind, so a quick second change would undo the first.
-    const next = new URLSearchParams(window.location.search);
-    Object.entries(changes).forEach(([key, value]) => (value ? next.set(key, value) : next.delete(key)));
-    setParams(next, { replace: true });
-  }, [setParams]);
 
   useEffect(() => {
     const typed = text.trim();
@@ -193,11 +186,13 @@ const SearchView = () => {
         <SemesterTabs options={semesterOptions} value={semester} onChange={(value) => update({ semester: value })} />
         <div className="surface overflow-hidden rounded-3xl" aria-busy={isFetching}>
           <div className="flex min-h-[60px] flex-wrap items-center justify-between gap-x-4 border-b border-[var(--line)] px-4 py-3 sm:px-6">
-            <h2 id="results-heading" role="status" className="min-w-0 break-words text-lg font-semibold text-slate-900 dark:text-white">
-              {isLoading && 'Loading the library…'}
-              {isError && 'Results'}
-              {isPreviousData && 'Searching…'}
-              {!isLoading && !isError && !isPreviousData && `${countLabel(results.length)}${query ? ` for “${query}”` : ''}`}
+            <h2 id="results-heading" className="min-w-0 break-words text-lg font-semibold text-slate-900 dark:text-white">
+              <span role="status">
+                {isLoading && 'Loading the library…'}
+                {isError && 'Results'}
+                {isPreviousData && 'Searching…'}
+                {!isLoading && !isError && !isPreviousData && `${countLabel(results.length)}${query ? ` for “${query}”` : ''}`}
+              </span>
             </h2>
             {(query || semester || category) && (
               <button type="button" onClick={clearAll} className="text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
@@ -212,16 +207,7 @@ const SearchView = () => {
   );
 };
 
-/**
- * Starts over when a link, Back or Forward leads to another search, so the box shows the new words.
- * The page's own changes replace the address and do not count.
- */
-const SearchPage = () => {
-  const { key } = useLocation();
-  const navigationType = useNavigationType();
-  const [visit, setVisit] = useState(key);
-  if (navigationType !== 'REPLACE' && key !== visit) setVisit(key);
-  return <SearchView key={visit} />;
-};
+/** Starts over on another search, so the box shows the new words. */
+const SearchPage = () => <SearchView key={useVisit()} />;
 
 export default SearchPage;

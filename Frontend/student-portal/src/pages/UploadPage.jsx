@@ -11,6 +11,7 @@ import FileSheet from '../components/FileSheet';
 import DropZone from '../components/upload/DropZone';
 import MeteorPanel from '../components/upload/MeteorPanel';
 import { categoryForType, formatFileSize } from '../utils/files';
+import { refreshMaterials } from '../utils/materialQueries';
 import { SmartRadioGroup } from '@/components/lightswind/smart-radio-group';
 import { TagInput } from '@/components/lightswind/tag-input';
 
@@ -26,9 +27,6 @@ const CATEGORIES = [
 ].map((option) => ({ ...option, icon: <FileSheet category={option.value} className="!h-11 !w-9 !p-1 !text-[10px]" /> }));
 
 const SEMESTERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
-
-// Every list that a new upload can appear in.
-const MATERIAL_QUERIES = ['dashboard-materials', 'profile-uploads', 'search-materials', 'admin-materials', 'admin-pending-materials', 'landing-featured-materials'];
 
 const uploadSchema = z.object({
   title: z.string().trim().min(3, 'Title must be at least 3 characters'),
@@ -167,7 +165,7 @@ const UploadPage = () => {
     },
     onSuccess: (data) => {
       setUploaded(data);
-      MATERIAL_QUERIES.forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
+      refreshMaterials(queryClient);
       toast.success('Material uploaded.');
     },
     onError: (error) => {

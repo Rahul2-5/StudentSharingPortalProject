@@ -218,6 +218,12 @@ public class StudyMaterialService {
                 .stream().map(this::toDTO).collect(Collectors.toList());
     }
 
+    /** Every upload, whatever its status. For admins only. */
+    public List<StudyMaterialDTO> getAllMaterials() {
+        return studyMaterialRepository.findAllByOrderByUploadedAtDesc()
+                .stream().map(this::toDTO).collect(Collectors.toList());
+    }
+
     public List<StudyMaterialDTO> getPendingMaterials() {
         return studyMaterialRepository.findByStatusOrderByUploadedAtDesc(StudyMaterial.MaterialStatus.PENDING)
                 .stream().map(this::toDTO).collect(Collectors.toList());

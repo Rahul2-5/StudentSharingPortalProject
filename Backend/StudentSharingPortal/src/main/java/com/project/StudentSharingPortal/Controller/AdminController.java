@@ -22,6 +22,12 @@ public class AdminController {
     @Autowired
     private UserService userService;
 
+    /** Uploads of every status, newest first */
+    @GetMapping
+    public ResponseEntity<List<StudyMaterialDTO>> getAllMaterials() {
+        return ResponseEntity.ok(studyMaterialService.getAllMaterials());
+    }
+
     @GetMapping("/users")
     public ResponseEntity<List<UserProfileDTO>> getUsers() {
         return ResponseEntity.ok(userService.getAllUsers());

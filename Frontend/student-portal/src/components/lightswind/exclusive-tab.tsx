@@ -65,7 +65,7 @@ export const ExclusiveTab = ({ options, value, onChange, label, className }: Exc
               {option.count !== undefined && (
                 <span className={cn("hidden text-xs tabular-nums sm:inline", selected ? "text-brand-700" : "text-brand-200")}>
                   <span className="sr-only">, </span>
-                  {option.count}
+                  {option.count.toLocaleString("en-IN")}
                 </span>
               )}
             </label>

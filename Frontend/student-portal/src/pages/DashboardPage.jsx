@@ -9,9 +9,9 @@ import { useRecentDownloads } from '../hooks/useRecentDownloads';
 import FileSheet from '../components/FileSheet';
 import MaterialCard from '../components/MaterialCard';
 import PillTabs from '../components/PillTabs';
+import StatStrip from '../components/StatStrip';
 import SemesterShelf from '../components/dashboard/SemesterShelf';
 import { useAuth } from '../context/AuthContext';
-import { CountUp } from '@/components/lightswind/count-up';
 
 const CARDS_SHOWN = 6;
 
@@ -245,18 +245,7 @@ const DashboardPage = () => {
         </div>
       </section>
 
-      <dl className="surface grid grid-cols-2 rounded-3xl md:grid-cols-4 md:divide-x md:divide-[var(--line)]" aria-busy={isLoading}>
-        {stats.map((stat) => (
-          <div key={stat.label} className="flex flex-col-reverse justify-end px-6 py-4 md:py-5">
-            <dt className="text-sm text-slate-600 dark:text-slate-400">{stat.label}</dt>
-            <dd className="font-display text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
-              {isLoading || isError || stat.value === null
-                ? <><span aria-hidden="true">–</span><span className="sr-only">Not available yet</span></>
-                : <CountUp value={stat.value} decimals={stat.decimals} />}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <StatStrip stats={stats} pending={isLoading} unavailable={isError} />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-8">
         <section aria-labelledby="library-heading" className="min-w-0">

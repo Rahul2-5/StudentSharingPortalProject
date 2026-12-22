@@ -5,6 +5,18 @@ export const formatFileSize = (bytes) => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
+/** Hands a file to the browser's own download. */
+export const saveFile = (blob, fileName) => {
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', fileName || 'material');
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+};
+
 /** The backend category that fits a file's MIME type. */
 export const categoryForType = (type = '') => {
   if (type.includes('pdf')) return 'PDF';
