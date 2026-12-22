@@ -12,7 +12,9 @@ import HowItWorks from '../components/landing/HowItWorks';
 import LandingHeader from '../components/landing/LandingHeader';
 import Questions from '../components/landing/Questions';
 import SearchResults from '../components/landing/SearchResults';
-import { MaterialGrid, Notice, SkeletonGrid, primaryButton } from '../components/landing/parts';
+import { MaterialGrid, SkeletonGrid } from '../components/landing/parts';
+import { EmptyState } from '../components/ui/StatePanel';
+import { primaryButton } from '../components/ui/buttons';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAddressFilters } from '../hooks/useAddressFilters';
@@ -53,13 +55,13 @@ const DashboardShot = () => {
   return (
     <ContainerScroll
       title="Your semester, one click away"
-      description="The dashboard keeps a folder for every semester, the newest files, and how your own uploads are doing."
+      description="The dashboard keeps a folder for every semester, the newest files, and how your own uploads are doing"
       caption="Shown with example files"
       frame={phone ? 'phone' : 'browser'}
       label="Student Sharing Portal"
       still={reduced || short}
     >
-      <img src={src} alt="The dashboard, with a row of semester folders above the latest files." loading="lazy" className="min-h-0 w-full flex-1 object-cover object-left-top" />
+      <img src={src} alt="The dashboard, with a row of semester folders above the latest files" loading="lazy" className="min-h-0 w-full flex-1 object-cover object-left-top" />
     </ContainerScroll>
   );
 };
@@ -87,14 +89,19 @@ const LandingPage = () => {
 
   // While the first letters are looked up, the shelf stays as it was.
   const matching = Boolean(typed && live.data);
-  let note = 'You can search without an account.';
+  const found = live.data?.length;
+  let note = 'You can search without an account';
   if (typed) {
-    const found = live.data?.length;
     if (live.isError) note = 'The search isn’t working right now. Try again in a moment.';
     else if (!live.data || live.isPreviousData) note = 'Searching…';
     else if (found === 0) note = `Nothing matches “${typed}”. Try a shorter word.`;
-    else note = `${found.toLocaleString('en-IN')} ${found === 1 ? 'file matches' : 'files match'}.`;
+    else note = `${found.toLocaleString('en-IN')} ${found === 1 ? 'file matches' : 'files match'}`;
   }
+
+  // Wisp, at the end of the shelf, searches along.
+  let mood = 'idle';
+  if (text.trim() !== typed || (typed && !live.isError && (!live.data || live.isPreviousData))) mood = 'thinking';
+  else if (typed) mood = found ? 'happy' : 'surprised';
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -118,15 +125,15 @@ const LandingPage = () => {
     latest = <SkeletonGrid count={LATEST} className="lg:grid-cols-4" />;
   } else if (library.isError) {
     latest = (
-      <Notice title="The latest files couldn’t be loaded" action={<button type="button" onClick={() => library.refetch()} className={primaryButton}>Try again</button>}>
-        Check your connection and try again.
-      </Notice>
+      <EmptyState title="The latest files couldn’t be loaded" mood="surprised" className="surface rounded-3xl" action={<button type="button" onClick={() => library.refetch()} className={primaryButton}>Try again</button>}>
+        Check your connection and try again
+      </EmptyState>
     );
   } else if (library.data.length === 0) {
     latest = (
-      <Notice title="The library is empty" action={<Link to={isAuthenticated ? '/upload' : '/register'} className={primaryButton}>{isAuthenticated ? 'Upload material' : 'Create account'}</Link>}>
+      <EmptyState title="The library is empty" className="surface rounded-3xl" action={<Link to={isAuthenticated ? '/upload' : '/register'} className={primaryButton}>{isAuthenticated ? 'Upload material' : 'Create account'}</Link>}>
         Be the first to share something. It appears here once an admin approves it.
-      </Notice>
+      </EmptyState>
     );
   } else {
     latest = (
@@ -145,7 +152,7 @@ const LandingPage = () => {
           onText={setText}
           onSubmit={handleSubmit}
           note={note}
-          shelf={{ items: matching ? live.data : popular, matching, ready: !library.isLoading }}
+          shelf={{ items: matching ? live.data : popular, matching, ready: !library.isLoading, mood }}
         />
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

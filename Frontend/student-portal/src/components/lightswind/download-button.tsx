@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Check, Download, Loader2 } from "lucide-react";
 import { cn } from "@/components/lib/utils";
+import { primaryButton } from "@/components/ui/buttons";
 import { MorphText } from "./morph-text";
 
 type Phase = "idle" | "loading" | "done";
@@ -51,22 +52,21 @@ export function DownloadButton({
   const Icon = icons[phase];
 
   return (
-    <motion.button
+    <button
       type="button"
-      whileTap={phase === "idle" ? { scale: 0.96 } : undefined}
-      transition={{ type: "spring", stiffness: 500, damping: 32 }}
       onClick={start}
       aria-busy={phase === "loading"}
       className={cn(
-        "relative inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-2xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700",
+        primaryButton,
+        "relative select-none overflow-hidden",
         className
       )}
     >
       <motion.span
         aria-hidden="true"
-        className="absolute inset-y-0 left-0 bg-[color-mix(in_srgb,currentColor_22%,transparent)]"
+        className="absolute inset-0 origin-left bg-[color-mix(in_srgb,currentColor_22%,transparent)]"
         initial={false}
-        animate={{ width: `${phase === "loading" ? progress ?? 0 : 0}%`, opacity: phase === "loading" ? 1 : 0 }}
+        animate={{ scaleX: phase === "loading" ? (progress ?? 0) / 100 : 0, opacity: phase === "loading" ? 1 : 0 }}
         transition={{ ease: "linear", duration: 0.12 }}
       />
       <Icon size={16} aria-hidden="true" className={cn("relative shrink-0", phase === "loading" && "animate-spin")} />
@@ -81,7 +81,7 @@ export function DownloadButton({
       <span className="sr-only" role="status">
         {phase === "done" ? doneLabel : ""}
       </span>
-    </motion.button>
+    </button>
   );
 }
 

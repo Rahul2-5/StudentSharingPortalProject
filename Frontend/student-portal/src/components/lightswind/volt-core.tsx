@@ -3,6 +3,7 @@
 // file with the one from `npx lightswind add volt-rating`.
 import React, { useCallback, useMemo, useState } from "react";
 import { cn } from "@/components/lib/utils";
+import { EASE } from "@/utils/motion";
 
 export interface VoltFxProps {
   /** Accepted for API compatibility; this version never plays sound. */
@@ -15,12 +16,14 @@ interface SparkOptions {
   arcs?: number;
 }
 
+const CURVE = `cubic-bezier(${EASE.join(", ")})`;
+
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Quick press animation. */
 export function poke(el: HTMLElement | null) {
   if (!el || prefersReducedMotion()) return;
-  el.animate([{ transform: "scale(0.88)" }, { transform: "scale(1)" }], { duration: 180, easing: "ease-out" });
+  el.animate([{ transform: "scale(0.88)" }, { transform: "scale(1)" }], { duration: 180, easing: CURVE });
 }
 
 function throwSparks(el: HTMLElement | null, { power = 0.5 }: SparkOptions = {}) {
@@ -41,7 +44,7 @@ function throwSparks(el: HTMLElement | null, { power = 0.5 }: SparkOptions = {})
         { transform: "translate(0, 0) scale(1)", opacity: 1 },
         { transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0)`, opacity: 0 },
       ],
-      { duration: 380 + Math.random() * 220, easing: "ease-out", fill: "forwards" }
+      { duration: 380 + Math.random() * 220, easing: CURVE, fill: "forwards" }
     );
     animation.onfinish = () => spark.remove();
     animation.oncancel = () => spark.remove();

@@ -5,15 +5,25 @@ import { Check, ChevronLeft, ChevronRight, ExternalLink, Loader2, X } from 'luci
 import api from '../../api/axios';
 import FilePreview from '../material/FilePreview';
 import StatusPill from '../StatusPill';
+import { button, primaryButton, stepButton, textLink } from '../ui/buttons';
 import { DECISIONS } from './useModeration';
 import useMaterialPreview from '../../hooks/useMaterialPreview';
 import { formatDate } from '../../utils/dates';
 import { describeFile, formatFileSize, saveFile } from '../../utils/files';
 import { Dialog, DialogContent, DialogTitle } from '@/components/lightswind/dialog';
 import { DownloadButton } from '@/components/lightswind/download-button';
+import { Tooltip } from '@/components/lightswind/tooltip';
 
-const step = 'flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--line)] text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-700 aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:border-[var(--line)] aria-disabled:hover:text-slate-700 dark:text-slate-200 dark:hover:border-brand-600 dark:hover:text-white';
-const decide = 'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors aria-disabled:cursor-progress aria-disabled:opacity-60 sm:flex-none';
+const rejectButton = `${button} border border-rose-300 px-5 py-3 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/50`;
+
+const Step = ({ label, icon, disabled, onClick }) => {
+  const Icon = icon;
+  return (
+    <Tooltip content={label}>
+      <button type="button" aria-label={label} aria-disabled={disabled} onClick={onClick} className={stepButton}><Icon size={18} aria-hidden="true" /></button>
+    </Tooltip>
+  );
+};
 
 const Detail = ({ label, children }) => children ? (
   <div>
@@ -37,7 +47,7 @@ const Preview = ({ material }) => {
       });
       saveFile(data, material.fileName);
     } catch (error) {
-      toast.error('The file couldn’t be downloaded.');
+      toast.error('The file couldn’t be downloaded');
       throw error;
     }
   };
@@ -47,6 +57,7 @@ const Preview = ({ material }) => {
       material={material}
       preview={preview}
       download={<DownloadButton onDownload={download} label="Download to check" />}
+      boxClass="lg:min-h-full"
       pdfClass="h-[45vh] lg:h-full"
       imageClass="max-h-[60vh]"
     />
@@ -105,9 +116,9 @@ const ReviewDialog = ({ material, queue, actions, busy, error, last, back, onSho
                 <Detail label="Tags">{material.tags?.join(', ')}</Detail>
                 <Detail label="File">{[material.fileName, describeFile(material), formatFileSize(material.fileSize)].filter(Boolean).join(', ')}</Detail>
               </dl>
-              <Link to={`/materials/${material.id}`} state={{ back }} className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
+              <Link to={`/materials/${material.id}`} state={{ back }} className={`${textLink} inline-flex items-center gap-2`}>
                 Open its page
-                <ExternalLink size={15} aria-hidden="true" />
+                <ExternalLink size={16} aria-hidden="true" />
               </Link>
             </div>
           </div>
@@ -115,14 +126,14 @@ const ReviewDialog = ({ material, queue, actions, busy, error, last, back, onSho
           <div className="border-t border-[var(--line)] px-4 py-3 sm:px-6">
             {error && <p role="alert" className="mb-3 text-sm font-medium text-rose-700 dark:text-rose-300">{error}</p>}
             <div className="flex flex-wrap items-center gap-3">
-              <button type="button" aria-label="Previous upload" aria-disabled={index <= 0} onClick={() => show(index - 1)} className={step}><ChevronLeft size={18} aria-hidden="true" /></button>
-              <button type="button" aria-label="Next upload" aria-disabled={index === -1 || index === queue.length - 1} onClick={() => show(index + 1)} className={step}><ChevronRight size={18} aria-hidden="true" /></button>
+              <Step label="Previous upload" icon={ChevronLeft} disabled={index <= 0} onClick={() => show(index - 1)} />
+              <Step label="Next upload" icon={ChevronRight} disabled={index === -1 || index === queue.length - 1} onClick={() => show(index + 1)} />
               <p className="text-sm tabular-nums text-slate-600 dark:text-slate-400">{index >= 0 && `${index + 1} of ${queue.length}`}</p>
               <p role="status" className="min-w-0 flex-1 basis-40 text-sm text-slate-600 dark:text-slate-400 sm:text-right">
                 {last && (
                   <>
                     <span className="break-words">“{last.title}” {DECISIONS[last.status].done}. </span>
-                    <button type="button" onClick={onUndo} className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">Undo</button>
+                    <button type="button" onClick={onUndo} className={textLink}>Undo</button>
                   </>
                 )}
               </p>
@@ -136,7 +147,7 @@ const ReviewDialog = ({ material, queue, actions, busy, error, last, back, onSho
                       type="button"
                       aria-disabled={Boolean(busy)}
                       onClick={() => !busy && onDecide(status)}
-                      className={`${decide} ${approve ? 'bg-brand-600 text-white hover:bg-brand-700' : 'border border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-300 dark:hover:bg-rose-950/50'}`}
+                      className={`${approve ? primaryButton : rejectButton} flex-1 aria-disabled:cursor-progress aria-disabled:opacity-60 sm:flex-none`}
                     >
                       <Icon size={16} className={busy === status ? 'animate-spin' : ''} aria-hidden="true" />
                       {DECISIONS[status].verb}

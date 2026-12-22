@@ -3,17 +3,18 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, Clock, Share2, XCircle } from 'lucide-react';
 import FileSheet from '../FileSheet';
+import { panelSecondaryButton } from '../ui/buttons';
 import { formatDate } from '../../utils/dates';
 import { BookmarkButton } from '@/components/lightswind/bookmark-button';
 import { DownloadButton } from '@/components/lightswind/download-button';
 
 const StandingSheet = motion.div;
 
-const ON_PANEL = 'rounded-xl border-white/30 bg-transparent text-white hover:border-white/30 hover:bg-white/10 hover:text-white dark:border-white/30 dark:bg-transparent dark:text-white dark:hover:border-white/30 dark:hover:text-white';
+const ON_PANEL = 'border-white/30 bg-transparent text-white hover:border-white/30 hover:bg-white/10 hover:text-white dark:border-white/30 dark:bg-transparent dark:text-white dark:hover:border-white/30 dark:hover:text-white';
 
 const NOTICES = {
   PENDING: { icon: Clock, text: 'Waiting for approval. Other students can’t find it in the library yet.' },
-  REJECTED: { icon: XCircle, text: 'This upload was not approved, so it isn’t in the library.' },
+  REJECTED: { icon: XCircle, text: 'This upload wasn’t approved, so it isn’t in the library' },
 };
 
 /** The material's folder: its tab names the semester and its sheet stands on the shelf. */
@@ -80,10 +81,10 @@ const MaterialHeader = ({ material, saved, onBookmark, onDownload, onShare }) =>
             </p>
           )}
 
-          <div className="mt-6 flex flex-wrap gap-3 [&>button]:focus-visible:!outline-white">
-            <DownloadButton onDownload={onDownload} className="w-full rounded-xl bg-white px-6 text-brand-800 hover:bg-brand-100 min-[420px]:w-auto" />
-            {!notice && <BookmarkButton saved={saved} onChange={onBookmark} className={`flex-1 min-[420px]:flex-none ${saved ? 'rounded-xl' : ON_PANEL}`} />}
-            <button type="button" onClick={onShare} className={`inline-flex flex-1 items-center justify-center gap-2 border px-4 py-3 text-sm font-semibold transition-colors min-[420px]:flex-none ${ON_PANEL}`}>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <DownloadButton onDownload={onDownload} className="w-full bg-white text-brand-800 hover:bg-brand-100 min-[420px]:w-auto" />
+            {!notice && <BookmarkButton saved={saved} onChange={onBookmark} className={`flex-1 min-[420px]:flex-none ${saved ? '' : ON_PANEL}`} />}
+            <button type="button" onClick={onShare} className={`${panelSecondaryButton} flex-1 min-[420px]:flex-none`}>
               <Share2 size={16} aria-hidden="true" />
               Share
             </button>

@@ -10,7 +10,7 @@ const COVERS = {
   OTHER: 'cover-lined [--cover:#e0e7ff] [--rule:#bcc7fd] dark:[--cover:#272462] dark:[--rule:#423e94]',
 };
 
-const RISE = 'transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:-rotate-3 motion-safe:group-hover:-translate-y-2.5 motion-safe:group-hover:rotate-0 motion-safe:group-has-[:focus-visible]:-translate-y-2.5 motion-safe:group-has-[:focus-visible]:rotate-0';
+const RISE = 'transition-transform duration-300 motion-safe:-rotate-3 motion-safe:group-hover:-translate-y-2.5 motion-safe:group-hover:rotate-0 motion-safe:group-has-[:focus-visible]:-translate-y-2.5 motion-safe:group-has-[:focus-visible]:rotate-0';
 
 /**
  * The top half of a material card: its sheet standing in front of matching paper, then what it is.

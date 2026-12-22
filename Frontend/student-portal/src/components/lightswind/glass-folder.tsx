@@ -23,7 +23,7 @@ const SIZES = {
   lg: { folder: "h-56 w-full", back: "rounded-3xl", backTab: "h-6 w-[38%] rounded-t-2xl", front: "h-44", frontPanel: "rounded-3xl p-6", frontTab: "h-6 w-[56%] rounded-t-2xl", blur: "backdrop-blur-[7px]", glass: "bg-brand-600/80" },
 };
 
-const OPEN = "duration-300 ease-out transition-transform motion-reduce:transition-none";
+const OPEN = "duration-300 transition-transform motion-reduce:transition-none";
 
 const SHEET_POSITIONS = [
   "left-[36%] -top-2 motion-safe:group-hover/folder:-translate-y-5 motion-safe:group-focus-visible/folder:-translate-y-5",

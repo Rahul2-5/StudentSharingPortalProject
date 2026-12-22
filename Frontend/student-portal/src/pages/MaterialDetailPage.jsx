@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import MaterialCard from '../components/MaterialCard';
@@ -8,16 +8,15 @@ import MaterialHeader from '../components/material/MaterialHeader';
 import PreviewPanel from '../components/material/PreviewPanel';
 import RatingPanel from '../components/material/RatingPanel';
 import SummaryNote from '../components/material/SummaryNote';
+import { EmptyState } from '../components/ui/StatePanel';
+import { primaryButton, textLink } from '../components/ui/buttons';
 import { useAuth } from '../context/AuthContext';
 import { useBookmarks } from '../hooks/useBookmarks';
-import { recordDownload } from '../hooks/useRecentDownloads';
-import { describeFile, formatFileSize, saveFile } from '../utils/files';
+import useDownload from '../hooks/useDownload';
+import { isMissing, useMaterial } from '../hooks/useMaterials';
+import { describeFile, formatFileSize } from '../utils/files';
 import { findRelated } from '../utils/relatedMaterials';
 import { copyText } from '@/components/lightswind/copy-button';
-
-const isMissing = (error) => error?.response?.status === 404;
-
-const linkButton = 'inline-flex items-center justify-center rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700';
 
 const COLUMNS = 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]';
 
@@ -33,33 +32,25 @@ const LoadingView = () => (
 );
 
 const ProblemView = ({ missing, onRetry }) => (
-  <div className="surface mx-auto max-w-xl rounded-3xl p-8 text-center">
-    <h1 className="text-2xl font-semibold text-slate-900 dark:text-white">{missing ? 'This material isn’t here' : 'This material couldn’t be loaded'}</h1>
-    <p className="mt-2 text-base text-slate-600 dark:text-slate-400">
-      {missing ? 'It may have been deleted, or the link may be wrong.' : 'Check your connection and try again.'}
-    </p>
-    <div className="mt-6">
-      {missing
-        ? <Link to="/search" className={linkButton}>Search the library</Link>
-        : <button type="button" onClick={onRetry} className={linkButton}>Try again</button>}
-    </div>
-  </div>
+  <EmptyState
+    as="h1"
+    className="surface rounded-3xl"
+    mood={missing ? 'idle' : 'surprised'}
+    title={missing ? 'This material isn’t here' : 'This material couldn’t be loaded'}
+    action={missing
+      ? <Link to="/search" className={primaryButton}>Search the library</Link>
+      : <button type="button" onClick={onRetry} className={primaryButton}>Try again</button>}
+  >
+    {missing ? 'It may have been deleted, or the link may be wrong' : 'Check your connection and try again'}
+  </EmptyState>
 );
 
 const MaterialDetailView = ({ id }) => {
-  const queryClient = useQueryClient();
   const { user } = useAuth();
+  const download = useDownload();
   const { bookmarkIds, toggleBookmark } = useBookmarks();
 
-  const { data: material, error, isLoading, isError, refetch } = useQuery({
-    queryKey: ['material-detail', id],
-    queryFn: async () => {
-      const response = await api.get(`/api/materials/${id}`);
-      return response.data;
-    },
-    // Asking again does not bring back a deleted material.
-    retry: (count, failure) => !isMissing(failure) && count < 3,
-  });
+  const { data: material, error, isLoading, isError, refetch } = useMaterial(id);
 
   const { data: library = [] } = useQuery({
     queryKey: ['related-materials'],
@@ -77,23 +68,7 @@ const MaterialDetailView = ({ id }) => {
   // Nothing in common with the rest of the library: still offer somewhere to go next.
   const suggestions = related.length ? related : library.filter((item) => item.id !== material.id).slice(0, 4);
 
-  const handleDownload = async (setProgress) => {
-    try {
-      const response = await api.get(`/api/materials/download/${id}`, {
-        responseType: 'blob',
-        onDownloadProgress: ({ loaded, total }) => {
-          const size = total || material.fileSize;
-          if (size) setProgress((loaded / size) * 100);
-        },
-      });
-      saveFile(new Blob([response.data]), material.fileName);
-      recordDownload(material);
-      queryClient.setQueryData(['material-detail', id], (current) => current && { ...current, downloadCount: (current.downloadCount || 0) + 1 });
-    } catch (failure) {
-      toast.error('Download failed.');
-      throw failure;
-    }
-  };
+  const handleDownload = (setProgress) => download(material, setProgress);
 
   const handleShare = async () => {
     const link = window.location.href;
@@ -106,7 +81,7 @@ const MaterialDetailView = ({ id }) => {
         if (failure.name === 'AbortError') return;
       }
     }
-    if (await copyText(link)) toast.success('Link copied to clipboard.');
+    if (await copyText(link)) toast.success('Link copied');
     else toast.error('Your browser blocked copying. Copy the link from the address bar.', { duration: 8000 });
   };
 
@@ -163,7 +138,7 @@ const MaterialDetailView = ({ id }) => {
             <h2 id="related-heading" className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">
               {related.length ? 'Related materials' : 'More from the library'}
             </h2>
-            <Link to="/search" className="shrink-0 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">View all</Link>
+            <Link to="/search" className={`${textLink} shrink-0`}>View all</Link>
           </div>
           <ul className="-mx-1 mt-4 flex snap-x gap-4 overflow-x-auto px-1 pb-3 [scrollbar-width:thin] xl:grid xl:grid-cols-4 xl:overflow-visible">
             {suggestions.map((item) => (

@@ -19,10 +19,10 @@ const SEMESTERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 const registerSchema = z
   .object({
     name: z.string().trim().min(2, 'Name must be at least 2 characters'),
-    email: z.string().trim().email('Please enter a valid email address'),
+    email: z.string().trim().email('Enter a valid email address'),
     password: z.string().min(8, 'Password must be at least 8 characters'),
-    confirmPassword: z.string().min(1, 'Please confirm your password'),
-    program: z.string().min(1, 'Please select your program'),
+    confirmPassword: z.string().min(1, 'Enter the password again'),
+    program: z.string().min(1, 'Choose your program'),
     otherProgram: z.string().optional(),
     college: z.string().optional(),
     semester: z.string().optional(),
@@ -32,7 +32,7 @@ const registerSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['confirmPassword'],
-        message: 'Passwords do not match',
+        message: 'The passwords don’t match',
       });
     }
 
@@ -40,7 +40,7 @@ const registerSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ['otherProgram'],
-        message: 'Please specify your program',
+        message: 'Enter your program',
       });
     }
   });
@@ -52,7 +52,7 @@ const legendClass = 'mb-4 font-display text-lg font-semibold text-slate-900 dark
 
 const RegisterPage = () => {
   const { state } = useLocation();
-  const { onCardChange } = useOutletContext();
+  const { onCardChange, onRefused } = useOutletContext();
   const { login } = useAuth();
 
   const {
@@ -107,14 +107,15 @@ const RegisterPage = () => {
     // AuthLayout opens the right page as soon as there is a signed-in user.
     onSuccess: (data) => {
       login(data);
-      toast.success(`Account ready, ${data.name || 'student'}!`);
+      toast.success(`Account created for ${data.name || 'a student'}`);
     },
     onError: (error) => {
       const message = error.response?.data?.error;
       if (isEmailTaken(message)) setError('email', { message }, { shouldFocus: true });
+      onRefused();
     },
   });
-  const failure = mutation.isError ? mutation.error.response?.data?.error || 'Registration failed. Please try again.' : null;
+  const failure = mutation.isError ? mutation.error.response?.data?.error || 'Your account couldn’t be created. Try again in a moment.' : null;
 
   return (
     <div className="w-full max-w-lg">
@@ -122,7 +123,7 @@ const RegisterPage = () => {
       <p className="mt-2 text-base text-slate-600 dark:text-slate-400">
         Already have an account?{' '}
         <Link to="/login" state={state} className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
-          Sign in instead
+          Log in instead
         </Link>
       </p>
 
@@ -161,7 +162,7 @@ const RegisterPage = () => {
         </fieldset>
 
         <fieldset className="grid gap-4">
-          <legend className={legendClass}>Sign-in details</legend>
+          <legend className={legendClass}>Login details</legend>
           <FloatingLabelInput id="email" type="email" label="Email address" icon={Mail} autoComplete="email" error={errors.email?.message} {...register('email')} />
 
           <div>
@@ -191,7 +192,7 @@ const RegisterPage = () => {
 
         <div className="space-y-4">
           {failure && !isEmailTaken(failure) && <FormAlert>{failure}</FormAlert>}
-          <SubmitButton pending={mutation.isPending} pendingLabel="Creating account...">Create account</SubmitButton>
+          <SubmitButton pending={mutation.isPending} pendingLabel="Creating account…">Create account</SubmitButton>
         </div>
       </form>
     </div>
