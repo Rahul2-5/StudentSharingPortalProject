@@ -53,6 +53,8 @@ const MaterialCard = ({ material, onDelete, showActions = true, showStatus = fal
     try {
       await api.delete(`/api/materials/${material.id}`);
       toast.success('Material deleted');
+      // The notifications about it are deleted along with it.
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
       onDelete?.(material.id);
     } catch (error) {
       toast.error('This material could not be deleted');

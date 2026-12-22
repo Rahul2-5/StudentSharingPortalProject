@@ -45,6 +45,7 @@ class StudyMaterialServiceDeleteTest {
     @Mock private StudyMaterialRepository studyMaterialRepository;
     @Mock private UserRepository userRepository;
     @Mock private DocumentRatingRepository ratingRepository;
+    @Mock private NotificationService notificationService;
     @Spy private TransactionTemplate transactionTemplate = new TransactionTemplate(TRANSACTIONS);
 
     @InjectMocks
@@ -68,7 +69,7 @@ class StudyMaterialServiceDeleteTest {
     }
 
     @Test
-    void removesRatingsThenMaterialThenFile() {
+    void removesNotificationsThenRatingsThenMaterialThenFile() {
         doAnswer(call -> {
             assertTrue(Files.exists(file), "the file must outlive the database row");
             return null;
@@ -76,7 +77,8 @@ class StudyMaterialServiceDeleteTest {
 
         service.delete(10L, "asha@test.com");
 
-        InOrder order = inOrder(ratingRepository, studyMaterialRepository);
+        InOrder order = inOrder(notificationService, ratingRepository, studyMaterialRepository);
+        order.verify(notificationService).materialDeleted(10L);
         order.verify(ratingRepository).deleteByMaterialId(10L);
         order.verify(studyMaterialRepository).deleteById(10L);
         assertFalse(Files.exists(file));

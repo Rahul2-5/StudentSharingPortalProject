@@ -47,6 +47,9 @@ public class StudyMaterialService {
     private DocumentRatingRepository ratingRepository;
 
     @Autowired
+    private NotificationService notificationService;
+
+    @Autowired
     private TransactionTemplate transactionTemplate;
 
     @Value("${file.upload-dir}")
@@ -197,8 +200,10 @@ public class StudyMaterialService {
             throw new RuntimeException("You are not authorized to delete this material");
         }
 
-        // Ratings point at the material, so they go first. Both are removed together or not at all.
+        // Notifications point at ratings, and both point at the material, so they go in this order.
+        // All are removed together or not at all.
         transactionTemplate.executeWithoutResult(status -> {
+            notificationService.materialDeleted(id);
             ratingRepository.deleteByMaterialId(id);
             studyMaterialRepository.deleteById(id);
         });
@@ -229,11 +234,17 @@ public class StudyMaterialService {
                 .stream().map(this::toDTO).collect(Collectors.toList());
     }
 
-    public StudyMaterialDTO updateStatus(Long id, StudyMaterial.MaterialStatus status) {
+    public StudyMaterialDTO updateStatus(Long id, StudyMaterial.MaterialStatus status, String adminEmail) {
         StudyMaterial material = studyMaterialRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Material not found with id: " + id));
-        material.setStatus(status);
-        return toDTO(studyMaterialRepository.save(material));
+        if (material.getStatus() != status) {
+            transactionTemplate.executeWithoutResult(transaction -> {
+                material.setStatus(status);
+                studyMaterialRepository.save(material);
+                notificationService.statusChanged(material, status, adminEmail);
+            });
+        }
+        return toDTO(material);
     }
 
     public StudyMaterialDTO rateMaterial(Long materialId, String raterEmail, int score) {
@@ -258,8 +269,14 @@ public class StudyMaterialService {
                         .material(material)
                         .rater(rater)
                         .build());
+        boolean isNew = rating.getId() == null;
         rating.setScore(score);
-        ratingRepository.save(rating);
+        transactionTemplate.executeWithoutResult(status -> {
+            DocumentRating saved = ratingRepository.save(rating);
+            if (isNew) {
+                notificationService.rated(saved);
+            }
+        });
 
         return toDTO(material);
     }

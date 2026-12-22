@@ -17,6 +17,7 @@ The people and files in these screenshots are demo data.
 - **Preview** PDFs and images in the browser, and download any file.
 - **AI summaries** of approved materials. A summary is saved, so it is only generated once.
 - **Ratings** from 1 to 5 stars, and bookmarks saved in the browser.
+- **Notifications** when one of your uploads is approved, rejected or rated. Ratings are anonymous.
 - **Profile** with charts of your own uploads, downloads and average rating.
 - **Admin page** to check each file and approve or reject uploads, one at a time or several at once. It also shows library numbers and the registered users.
 - Light and dark mode, phone to desktop layouts, and a Ctrl/Cmd + K menu.
@@ -119,6 +120,10 @@ Send the token from login as `Authorization: Bearer <token>`.
 | POST | `/api/materials/{id}/rate?score=1` | Logged in | Rate from 1 to 5 |
 | POST | `/api/materials/{id}/summarize` | Logged in | Get the AI summary. `regenerate=true` is for the uploader or an admin |
 | DELETE | `/api/materials/{id}` | Uploader or admin | Delete a material |
+| GET | `/api/notifications` | Logged in | Your latest 100 notifications, newest first |
+| PUT | `/api/notifications/{id}/read` | Logged in | Mark one of yours as read |
+| PUT | `/api/notifications/read?upTo={id}` | Logged in | Mark yours as read up to and including this one |
+| DELETE | `/api/notifications/{id}` | Logged in | Delete one of yours |
 | PUT | `/api/users/me` | Logged in | Update your profile |
 | PUT | `/api/users/me/password` | Logged in | Change your password |
 | GET | `/api/admin/materials` | Admin | All uploads of every status, newest first |
@@ -151,7 +156,8 @@ The tests need MySQL running, and Tesseract on macOS or Linux. The frontend has 
 
 ## Known limits
 
-- The Notifications page and the numbers on the landing page are sample content for now.
+- The numbers on the landing page are sample content for now.
+- Notifications cover what happened since that feature was added, not earlier approvals and ratings. The website looks for new ones once a minute.
 - Scanned PDFs can't be summarised, because text is only read from images and from PDFs that contain real text.
 - Images need clear, readable text to be summarised. A diagram with only a few labels may not work.
 - Bookmarks and recent downloads are saved in the browser, so they don't follow you to another device.
