@@ -5,7 +5,6 @@ import {
   AlertCircle,
   ArrowLeft,
   BookOpen,
-  Bookmark,
   Calendar,
   Download,
   Loader2,
@@ -17,10 +16,14 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
+import { useBookmarks } from '../hooks/useBookmarks';
+import { recordDownload } from '../hooks/useRecentDownloads';
 import MaterialCard from '../components/MaterialCard';
 import MainLayout from '../layouts/MainLayout';
-
-const BOOKMARKS_KEY = 'dashboard_bookmarks';
+import { AiLoadingState } from '@/components/lightswind/ai-loading-state';
+import { BookmarkButton } from '@/components/lightswind/bookmark-button';
+import { DownloadButton } from '@/components/lightswind/download-button';
+import VoltRating from '@/components/lightswind/volt-rating';
 
 const formatFileSize = (bytes) => {
   if (!bytes) return 'Unknown size';
@@ -49,20 +52,11 @@ const getPreview = (material) => {
   return 'generic';
 };
 
-const readBookmarks = () => {
-  try {
-    return JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || '[]');
-  } catch {
-    return [];
-  }
-};
-
-const MaterialDetailPage = () => {
-  const { id } = useParams();
+const MaterialDetailView = ({ id }) => {
   const queryClient = useQueryClient();
   const [showSummary, setShowSummary] = useState(false);
   const [rating, setRating] = useState(0);
-  const [bookmarked, setBookmarked] = useState(() => readBookmarks().includes(Number(id)));
+  const { bookmarkIds, toggleBookmark } = useBookmarks();
 
   const { data: material, isLoading, isError, refetch } = useQuery({
     queryKey: ['material-detail', id],
@@ -96,6 +90,10 @@ const MaterialDetailPage = () => {
   });
 
   const rateMutation = useMutation({
+    onMutate: (score) => {
+      setRating(score);
+      return { previous: rating };
+    },
     mutationFn: async (score) => {
       const response = await api.post(`/api/materials/${id}/rate?score=${score}`);
       return response.data;
@@ -104,8 +102,9 @@ const MaterialDetailPage = () => {
       queryClient.setQueryData(['material-detail', id], (current) => current ? { ...current, averageRating: data.averageRating, ratingCount: data.ratingCount } : current);
       toast.success('Your rating has been saved.');
     },
-    onError: () => {
-      toast.error('Your rating could not be saved.');
+    onError: (error, _score, context) => {
+      setRating(context?.previous ?? 0);
+      toast.error(error.response?.data?.error || 'Your rating could not be saved.');
     },
   });
 
@@ -136,9 +135,15 @@ const MaterialDetailPage = () => {
     return () => window.URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
 
-  const handleDownload = async () => {
+  const handleDownload = async (setProgress) => {
     try {
-      const response = await api.get(`/api/materials/download/${id}`, { responseType: 'blob' });
+      const response = await api.get(`/api/materials/download/${id}`, {
+        responseType: 'blob',
+        onDownloadProgress: ({ loaded, total }) => {
+          const size = total || material?.fileSize;
+          if (size) setProgress((loaded / size) * 100);
+        },
+      });
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
@@ -147,9 +152,10 @@ const MaterialDetailPage = () => {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-      toast.success('Download started.');
-    } catch {
+      if (material) recordDownload(material);
+    } catch (error) {
       toast.error('Download failed.');
+      throw error;
     }
   };
 
@@ -167,15 +173,9 @@ const MaterialDetailPage = () => {
     navigator.clipboard?.writeText(window.location.href).then(() => toast.success('Link copied to clipboard.'));
   };
 
-  const toggleBookmark = () => {
-    const numericId = Number(id);
-    const current = readBookmarks();
-    const next = current.includes(numericId)
-      ? current.filter((bookmarkId) => bookmarkId !== numericId)
-      : [...current, numericId];
-    localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
-    setBookmarked(next.includes(numericId));
-    toast.success(next.includes(numericId) ? 'Bookmarked' : 'Removed from bookmarks');
+  const handleBookmark = (saved) => {
+    toggleBookmark(id);
+    toast.success(saved ? 'Bookmarked' : 'Removed from bookmarks');
   };
 
   if (isLoading) {
@@ -240,6 +240,20 @@ const MaterialDetailPage = () => {
                 {material.semester ? <span className="rounded-full bg-slate-100 px-3 py-1 dark:bg-slate-800">Semester {material.semester}</span> : null}
                 {material.fileType ? <span className="rounded-full bg-slate-100 px-3 py-1 dark:bg-slate-800">{material.fileType}</span> : null}
               </div>
+              {material.tags?.length ? (
+                <ul aria-label="Tags" className="mt-3 flex flex-wrap gap-2 text-sm">
+                  {material.tags.map((tag) => (
+                    <li key={tag} className="max-w-full">
+                      <Link
+                        to={`/search?q=${encodeURIComponent(tag)}`}
+                        className="block truncate rounded-full bg-brand-50 px-3 py-1 font-medium text-brand-700 transition hover:bg-brand-100 dark:bg-brand-950/40 dark:text-brand-300 dark:hover:bg-brand-950/80"
+                      >
+                        #{tag}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
 
             <div className="rounded-surface border border-slate-200 bg-slate-50 p-5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
@@ -262,10 +276,7 @@ const MaterialDetailPage = () => {
                   <div className="flex min-h-[240px] flex-col items-center justify-center px-4 text-center text-slate-500 dark:text-slate-400">
                     <Monitor className="h-12 w-12" />
                     <p className="mt-3 text-sm">Inline preview isn&apos;t available for this file type.</p>
-                    <button type="button" onClick={handleDownload} className="mt-4 inline-flex items-center rounded-control bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700">
-                      <Download size={15} className="mr-2" />
-                      Download to view
-                    </button>
+                    <DownloadButton onDownload={handleDownload} label="Download to view" className="mt-4" />
                   </div>
                 ) : previewLoading ? (
                   <div className="flex min-h-[240px] flex-col items-center justify-center text-slate-500 dark:text-slate-400">
@@ -298,24 +309,10 @@ const MaterialDetailPage = () => {
             <div className="space-y-4">
             <div className="glass-card rounded-surface p-5">
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-white">Actions</h2>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <button type="button" onClick={handleDownload} className="inline-flex items-center justify-center rounded-2xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-brand-700">
-                    <Download size={16} className="mr-2" />
-                    Download
-                  </button>
-                  <button
-                    type="button"
-                    onClick={toggleBookmark}
-                    className={`inline-flex items-center justify-center rounded-2xl border px-4 py-3 text-sm font-semibold transition ${
-                      bookmarked
-                        ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-400'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-brand-200 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-800 dark:hover:text-brand-400'
-                    }`}
-                  >
-                    <Bookmark size={16} className="mr-2" fill={bookmarked ? 'currentColor' : 'none'} />
-                    {bookmarked ? 'Bookmarked' : 'Bookmark'}
-                  </button>
-                  <button type="button" onClick={handleShare} className="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-800 dark:hover:text-brand-400 sm:col-span-2">
+                <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-3">
+                  <DownloadButton onDownload={handleDownload} className="col-span-full" />
+                  <BookmarkButton saved={bookmarkIds.includes(Number(id))} onChange={handleBookmark} />
+                  <button type="button" onClick={handleShare} className="inline-flex items-center justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-800 dark:hover:text-brand-400">
                     <Share2 size={16} className="mr-2" />
                     Share
                   </button>
@@ -329,19 +326,21 @@ const MaterialDetailPage = () => {
                   <div>
                     <div className="flex items-center gap-1 text-amber-400">
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <Star key={star} size={16} className={star <= (rating || material.averageRating || 0) ? 'fill-current' : ''} />
+                        <Star key={star} size={16} className={star <= Math.round(material.averageRating || 0) ? 'fill-current' : ''} />
                       ))}
                     </div>
                     <p className="text-sm text-slate-500 dark:text-slate-400">{material.ratingCount || 0} ratings</p>
                   </div>
                 </div>
-                <div className="mt-4 flex items-center gap-2">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button key={star} type="button" aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`} onClick={() => { setRating(star); rateMutation.mutate(star); }} className="text-amber-400 transition hover:scale-110">
-                      <Star size={18} className={star <= rating ? 'fill-current' : ''} />
-                    </button>
-                  ))}
-                </div>
+                <p className="mt-5 text-sm font-medium text-slate-700 dark:text-slate-300">Your rating</p>
+                <VoltRating
+                  className="mt-2"
+                  label="Your rating"
+                  value={rating}
+                  onValueChange={(score) => rateMutation.mutate(score)}
+                  disabled={rateMutation.isPending}
+                  sound={false}
+                />
               </div>
             </div>
           </div>
@@ -369,10 +368,16 @@ const MaterialDetailPage = () => {
           </div>
           <div className="mt-5 rounded-surface border border-ai-100 bg-white p-5 dark:border-ai-900/40 dark:bg-slate-900">
             {summaryMutation.isPending ? (
-              <div className="space-y-3">
-                <div className="h-4 w-full animate-pulse rounded bg-ai-100 dark:bg-ai-950/40" />
-                <div className="h-4 w-5/6 animate-pulse rounded bg-ai-100 dark:bg-ai-950/40" />
-                <div className="h-4 w-4/6 animate-pulse rounded bg-ai-100 dark:bg-ai-950/40" />
+              <div className="space-y-4">
+                <AiLoadingState
+                  label="Reading the document and writing a summary…"
+                  className="max-w-full border-ai-200 bg-ai-50 text-ai-700 dark:border-ai-900 dark:bg-ai-950/40 dark:text-ai-300"
+                />
+                <div className="space-y-3" aria-hidden="true">
+                  <div className="h-4 w-full animate-pulse rounded bg-ai-100 dark:bg-ai-950/40" />
+                  <div className="h-4 w-5/6 animate-pulse rounded bg-ai-100 dark:bg-ai-950/40" />
+                  <div className="h-4 w-4/6 animate-pulse rounded bg-ai-100 dark:bg-ai-950/40" />
+                </div>
               </div>
             ) : material.aiSummary ? (
               <>
@@ -411,6 +416,12 @@ const MaterialDetailPage = () => {
       </div>
     </MainLayout>
   );
+};
+
+// Remount per material so one item's rating and bookmark state never shows on another.
+const MaterialDetailPage = () => {
+  const { id } = useParams();
+  return <MaterialDetailView key={id} id={id} />;
 };
 
 export default MaterialDetailPage;

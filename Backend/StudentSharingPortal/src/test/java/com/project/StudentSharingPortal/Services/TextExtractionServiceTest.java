@@ -13,6 +13,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -49,6 +50,19 @@ class TextExtractionServiceTest {
 
         assertTrue(result.toLowerCase().contains("test extraction content"),
                 "expected extracted text to contain the sample sentence, got: " + result);
+    }
+
+    @Test
+    void extractsTextFromOtherFilesByFileType(@org.junit.jupiter.api.io.TempDir Path tempDir) throws Exception {
+        Path textPath = Files.writeString(tempDir.resolve("notes.txt"), "plain text notes");
+
+        StudyMaterial material = StudyMaterial.builder()
+                .category(StudyMaterial.Category.OTHER)
+                .fileType("text/plain")
+                .filePath(textPath.toString())
+                .build();
+
+        assertTrue(service.extractText(material).contains("plain text notes"));
     }
 
     @Test

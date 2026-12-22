@@ -1,9 +1,11 @@
 package com.project.StudentSharingPortal.Config;
 
 import com.project.StudentSharingPortal.JWT.JwtFilter;
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -35,11 +37,18 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .cors(cors -> cors.configure(http))
             .authorizeHttpRequests(auth -> auth
+                // Spring forwards failed requests to /error without the user's login. Blocking that
+                // forward would turn every server error into a 401, which the frontend treats as signed out.
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/materials/download/**").permitAll()
-                .requestMatchers("/api/materials/preview/**").permitAll()
-                .requestMatchers("/api/materials").permitAll()
-                .requestMatchers("/api/materials/{id}").permitAll()
+                // "/api/materials/{id}" also matches /my, so that rule has to come first. The public
+                // rules are GET only, which keeps upload and delete behind a login.
+                .requestMatchers("/api/materials/my").authenticated()
+                .requestMatchers(HttpMethod.GET,
+                        "/api/materials",
+                        "/api/materials/{id}",
+                        "/api/materials/download/**",
+                        "/api/materials/preview/**").permitAll()
                 .requestMatchers("/api/admin/**").hasAuthority("ROLE_ADMIN")
                 .anyRequest().authenticated()
             )

@@ -18,7 +18,11 @@ Student Sharing Portal: a study-material sharing platform with a Spring Boot RES
 ./mvnw package                                 # build the jar
 ```
 
-Requires a local MySQL instance (`student_portal` DB, see `src/main/resources/application.properties` for credentials/URL). `spring.jpa.hibernate.ddl-auto=update` means schema is auto-migrated from entities — no separate migration step. `GEMINI_API_KEY` env var is required for AI summarization to actually call Gemini (falls back to empty key otherwise).
+On Windows use `mvnw.cmd` instead of `./mvnw`.
+
+Two tests depend on the machine, so a failure there is not always a bug: `StudentSharingPortalApplicationTests` needs MySQL running, and `TextExtractionServiceTest#extractsTextFromImageViaOcr` needs the native Tesseract library.
+
+Requires a local MySQL instance (`student_portal` DB, see `src/main/resources/application.properties` for credentials/URL). `spring.jpa.hibernate.ddl-auto=update` means new tables and columns are added from the entities automatically, but existing columns are not changed. MySQL stores enum fields as `ENUM` columns, so adding an enum value (e.g. to `StudyMaterial.Category`) also needs a manual `ALTER TABLE` on existing databases. `GEMINI_API_KEY` env var is required for AI summarization to actually call Gemini (falls back to empty key otherwise).
 
 ### Frontend (`Frontend/student-portal`)
 
@@ -29,6 +33,8 @@ npm run lint        # eslint
 npm run preview     # preview production build
 ```
 
+There are no frontend tests. `npm run lint` skips `.ts`/`.tsx` files and does not catch a component that is used but not imported, so also run the build and open the changed pages in a browser.
+
 ## Architecture
 
 ### Backend — layered Spring Boot app
@@ -37,14 +43,18 @@ Package root: `com.project.StudentSharingPortal`
 
 - **Controller** → **Services** → **Repository** → **Entity**, with **DTO**s used for all controller-facing request/response shapes (entities are never returned directly).
 - `Config/SecurityConfig.java` defines the auth rules: `/api/auth/**`, material listing/detail/download are public; everything under `/api/admin/**` requires `ROLE_ADMIN`; all other endpoints require authentication. Auth is stateless JWT (`JWT/JwtFilter.java`, `JWT/JwtUtil.java`) — no sessions.
-- **AI summarization pipeline** (`Services/AiSummaryService.java`): orchestrates `TextExtractionService` (Apache Tika + Tess4J/OpenCV OCR fallback for scanned docs) → `GeminiSummaryService` (calls Gemini 2.5 Flash) → caches the result on the `StudyMaterial` entity (`aiSummary`, `aiSummaryGeneratedAt`) so repeat requests are free unless `regenerate=true` is passed, in which case the caller must be the uploader or an admin.
+- **AI summarization pipeline** (`Services/AiSummaryService.java`): orchestrates `TextExtractionService` (Tess4J/OpenCV OCR for images, Apache Tika for everything else; there is no OCR fallback for scanned PDFs) → `GeminiSummaryService` (calls the Gemini model set in `gemini.model`, currently `gemini-flash-latest`) → caches the result on the `StudyMaterial` entity (`aiSummary`, `aiSummaryGeneratedAt`) so repeat requests are free unless `regenerate=true` is passed, in which case the caller must be the uploader or an admin.
 - Only `APPROVED` materials can be summarized — moderation status gates this feature.
 - File uploads are stored on disk under `file.upload-dir` (`./uploads`), not in the DB; the DB stores metadata/paths.
-- Tesseract OCR language data lives in `tessdata/` (`tesseract.datapath`) and is required at runtime for `TextExtractionService`'s OCR fallback.
+- Tesseract OCR language data lives in `tessdata/` (`tesseract.datapath`) and is required at runtime for `TextExtractionService`'s image OCR.
+- There is no global exception handler. Controllers catch expected errors and return `{"error": "..."}` with a fitting 4xx status. Use 401 only for a missing or invalid login, because the frontend logs the user out on any 401 (`api/axios.js`).
 
 ### Frontend — React 19 + Vite, client-side routed SPA
 
-- Routing in `src/App.jsx`: public routes (`/login`, `/register`) vs. protected routes wrapped in `ProtectedRoute` (`/`, `/upload`, `/profile`, `/admin`).
+- Routing in `src/routes/AppRoutes.jsx` (`src/App.jsx` only sets up the providers): public routes (`/` landing page, `/login`, `/register`, `/forbidden`), routes behind `ProtectedRoute` (`/dashboard`, `/search`, `/materials/:id`, `/upload`, `/profile`, `/notifications`), and `/admin` behind `AdminRoute`. Both guards live in `src/routes/`.
 - Global state via React Context: `context/AuthContext.jsx` (auth/JWT/user) and `context/ThemeContext.jsx` (theme), both wrapping the whole app.
 - `api/axios.js` is the single HTTP client entry point to the backend.
-- `pages/` holds route-level screens; `components/` holds shared UI (`Navbar`, `MaterialCard`, `ProtectedRoute`).
+- `pages/` holds route-level screens; `components/` holds shared UI (`MaterialCard`, `layout/Navbar`).
+- Lightswind UI components live in `src/components/lightswind/` as `.tsx`; import them through the `@/` alias (`@/` = `src/`). Do not run Lightswind's `init`.
+- UI rules: keep the brand indigo/violet, DM Sans and Space Grotesk, and both light and dark mode. Keep keyboard access and respect `prefers-reduced-motion`. Show real data only, never sample names or numbers.
+- `design.md` is an early plan and its endpoint list is out of date. Trust `Controller/*.java` for what the backend offers.

@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { AlertCircle, Download, FileText, Loader2, Maximize2, Minimize2, Sparkles, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
+import { recordDownload } from '../hooks/useRecentDownloads';
 
 const getViewType = (material) => {
   const type = (material?.fileType || '').toLowerCase();
@@ -87,6 +88,7 @@ const MaterialViewerModal = ({ material, onClose }) => {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
+      recordDownload(material);
     } catch {
       toast.error('Download failed');
     }
