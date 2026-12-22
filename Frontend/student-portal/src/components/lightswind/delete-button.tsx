@@ -14,13 +14,11 @@ export interface DeleteButtonProps {
   /** Resolves once it is deleted. If it rejects, the button goes back to the bin. */
   onConfirm: () => Promise<void>;
   question?: string;
-  /** Shown in place of the question when this item cannot be deleted. */
-  blockedReason?: string;
 }
 
 const answer = "h-8 shrink-0 rounded-lg px-3 text-sm font-semibold transition-colors";
 
-export const DeleteButton = ({ label, onConfirm, question = "Delete for good?", blockedReason }: DeleteButtonProps) => {
+export const DeleteButton = ({ label, onConfirm, question = "Delete for good?" }: DeleteButtonProps) => {
   const [phase, setPhase] = useState<Phase>("idle");
   const root = useRef<HTMLDivElement>(null);
   const bin = useRef<HTMLButtonElement>(null);
@@ -82,7 +80,7 @@ export const DeleteButton = ({ label, onConfirm, question = "Delete for good?", 
         {open ? (
           <div role="group" aria-labelledby={textId} className="flex w-full min-w-0 items-center gap-1 pl-3 pr-1">
             <p id={textId} className="min-w-0 flex-1 text-sm font-medium leading-tight text-slate-900 dark:text-white">
-              {blockedReason || question}
+              {question}
             </p>
             <button
               ref={safe}
@@ -91,25 +89,23 @@ export const DeleteButton = ({ label, onConfirm, question = "Delete for good?", 
               disabled={phase === "deleting"}
               className={cn(answer, "text-slate-700 hover:bg-slate-100 disabled:opacity-50 dark:text-slate-200 dark:hover:bg-slate-800")}
             >
-              {blockedReason ? "OK" : "Keep"}
+              Keep
             </button>
-            {!blockedReason && (
-              <button
-                type="button"
-                onClick={confirm}
-                disabled={phase === "deleting"}
-                className={cn(answer, "inline-flex min-w-[68px] items-center justify-center bg-rose-600 text-white hover:bg-rose-700 disabled:cursor-progress")}
-              >
-                {phase === "deleting" ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                    <span className="sr-only">Deleting…</span>
-                  </>
-                ) : (
-                  "Delete"
-                )}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={confirm}
+              disabled={phase === "deleting"}
+              className={cn(answer, "inline-flex min-w-[68px] items-center justify-center bg-rose-600 text-white hover:bg-rose-700 disabled:cursor-progress")}
+            >
+              {phase === "deleting" ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                  <span className="sr-only">Deleting…</span>
+                </>
+              ) : (
+                "Delete"
+              )}
+            </button>
           </div>
         ) : (
           <button

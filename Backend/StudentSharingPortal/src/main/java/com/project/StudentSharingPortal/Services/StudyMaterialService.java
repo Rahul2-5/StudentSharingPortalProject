@@ -7,11 +7,14 @@ import com.project.StudentSharingPortal.Entity.User;
 import com.project.StudentSharingPortal.Repository.DocumentRatingRepository;
 import com.project.StudentSharingPortal.Repository.StudyMaterialRepository;
 import com.project.StudentSharingPortal.Repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -28,6 +31,8 @@ import java.util.stream.Collectors;
 @Service
 public class StudyMaterialService {
 
+    private static final Logger log = LoggerFactory.getLogger(StudyMaterialService.class);
+
     static final int MAX_TAGS = 10;
     static final int MAX_TAG_LENGTH = 40;
     static final int MAX_DEPARTMENT_LENGTH = 100;
@@ -40,6 +45,9 @@ public class StudyMaterialService {
 
     @Autowired
     private DocumentRatingRepository ratingRepository;
+
+    @Autowired
+    private TransactionTemplate transactionTemplate;
 
     @Value("${file.upload-dir}")
     private String uploadDir;
@@ -189,14 +197,18 @@ public class StudyMaterialService {
             throw new RuntimeException("You are not authorized to delete this material");
         }
 
-        // Delete the physical file
+        // Ratings point at the material, so they go first. Both are removed together or not at all.
+        transactionTemplate.executeWithoutResult(status -> {
+            ratingRepository.deleteByMaterialId(id);
+            studyMaterialRepository.deleteById(id);
+        });
+
+        // The file cannot be restored, so it goes only once the database has let go of the material.
         try {
             Files.deleteIfExists(Paths.get(material.getFilePath()));
         } catch (IOException e) {
-            // Log but do not fail if file deletion fails
+            log.warn("Material {} was deleted, but its file {} could not be removed", id, material.getFilePath(), e);
         }
-
-        studyMaterialRepository.deleteById(id);
     }
 
     public List<StudyMaterialDTO> getMyUploads(String email) {

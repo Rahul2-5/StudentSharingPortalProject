@@ -128,13 +128,7 @@ const MaterialCard = ({ material, onDelete, showActions = true, showStatus = fal
               Download
             </button>
             {canDelete && (
-              <DeleteButton
-                label={`Delete ${material.title}`}
-                onConfirm={handleDelete}
-                // The backend removes the file first, then refuses to remove a rated material.
-                // Until that is fixed, asking for it would leave a material without its file.
-                blockedReason={material.ratingCount > 0 ? 'Rated files can’t be deleted yet' : undefined}
-              />
+              <DeleteButton label={`Delete ${material.title}`} onConfirm={handleDelete} />
             )}
           </div>
         )}
