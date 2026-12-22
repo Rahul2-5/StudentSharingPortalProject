@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Filter, Search as SearchIcon, X } from 'lucide-react';
 import api from '../api/axios';
@@ -16,9 +17,9 @@ const buildQueryParams = (filters) => {
   return params;
 };
 
-const SearchPage = () => {
-  const [keyword, setKeyword] = useState('');
-  const [debouncedKeyword, setDebouncedKeyword] = useState('');
+const SearchView = ({ initialKeyword }) => {
+  const [keyword, setKeyword] = useState(initialKeyword);
+  const [debouncedKeyword, setDebouncedKeyword] = useState(initialKeyword);
   const [filters, setFilters] = useState({
     semester: 'All Semesters',
     category: 'All Categories',
@@ -202,6 +203,13 @@ const SearchPage = () => {
       </div>
     </MainLayout>
   );
+};
+
+// Remount on navigation so a new /search?q= from the command menu replaces the current search.
+const SearchPage = () => {
+  const { key } = useLocation();
+  const [searchParams] = useSearchParams();
+  return <SearchView key={key} initialKeyword={searchParams.get('q') || ''} />;
 };
 
 export default SearchPage;

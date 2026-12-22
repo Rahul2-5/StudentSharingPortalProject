@@ -13,6 +13,7 @@
     --line: #e3e8f0;
     --ink: #172033;
     --ink-muted: #667085;
+    --primary: #4f46e5;
   }
   .dark {
     color-scheme: dark;
@@ -22,6 +23,7 @@
     --line: #273449;
     --ink: #f8fafc;
     --ink-muted: #94a3b8;
+    --primary: #a5b4fc;
   }
   html { scroll-behavior: smooth; }
   body {

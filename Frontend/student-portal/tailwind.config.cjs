@@ -1,3 +1,6 @@
+// Lets theme variables work with opacity modifiers such as bg-primary/10.
+const themeColor = (name) => `color-mix(in srgb, var(${name}) calc(<alpha-value> * 100%), transparent)`;
+
 module.exports = {
   darkMode: 'class',
   content: [
@@ -15,7 +18,13 @@ module.exports = {
         page: 'var(--page)',
         line: 'var(--line)',
         ink: 'var(--ink)',
-        muted: 'var(--ink-muted)',
+        // Names used by Lightswind components, mapped to the portal's palette.
+        background: themeColor('--page'),
+        foreground: themeColor('--ink'),
+        border: themeColor('--line'),
+        primary: themeColor('--primary'),
+        muted: { DEFAULT: themeColor('--surface-muted'), foreground: themeColor('--ink-muted') },
+        popover: { DEFAULT: themeColor('--surface'), foreground: themeColor('--ink') },
         brand: {
           50: '#eef2ff',
           100: '#e0e7ff',
