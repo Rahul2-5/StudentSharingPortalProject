@@ -25,7 +25,7 @@ export interface FocusCardsProps {
   className?: string;
 }
 
-const EASE = "duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none";
+const MOVE = "duration-500 motion-reduce:transition-none";
 
 export const FocusCards = ({ items, className }: FocusCardsProps) => {
   const [active, setActive] = useState(0);
@@ -35,7 +35,7 @@ export const FocusCards = ({ items, className }: FocusCardsProps) => {
       {items.map((item, index) => {
         const open = index === active;
         return (
-          <li key={item.id} className={cn("relative min-w-0 lg:basis-0 lg:transition-[flex-grow]", EASE)} style={{ flexGrow: open ? 4 : 1 }}>
+          <li key={item.id} className={cn("relative min-w-0 lg:basis-0 lg:transition-[flex-grow]", MOVE)} style={{ flexGrow: open ? 4 : 1 }}>
             <Link
               to={item.to}
               onMouseEnter={() => setActive(index)}
@@ -53,9 +53,9 @@ export const FocusCards = ({ items, className }: FocusCardsProps) => {
 
               <span className="hidden h-full lg:block">
                 <span aria-hidden="true" className="absolute inset-x-0 top-10 flex justify-center">{item.art(open)}</span>
-                <span className={cn("absolute inset-x-0 bottom-0 block p-5 transition-transform xl:p-7", EASE, !open && "translate-y-[92px]")}>
+                <span className={cn("absolute inset-x-0 bottom-0 block p-5 transition-transform xl:p-7", MOVE, !open && "translate-y-[92px]")}>
                   <span className="block whitespace-nowrap font-display text-xl font-semibold xl:text-2xl">{item.title}</span>
-                  <span className={cn("block h-[92px] w-[300px] pt-1.5 transition-opacity", EASE, open ? "opacity-100" : "opacity-0")}>
+                  <span className={cn("block h-[92px] w-[300px] pt-1.5 transition-opacity", MOVE, open ? "opacity-100" : "opacity-0")}>
                     <span className="block text-base leading-snug">{item.description}</span>
                     {item.meta && <span className="mt-2 block text-sm font-semibold">{item.meta}</span>}
                   </span>

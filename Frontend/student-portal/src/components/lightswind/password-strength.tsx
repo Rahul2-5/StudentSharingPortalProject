@@ -12,7 +12,7 @@ const requirements = [
 ];
 
 const levels = [
-  { label: "Weak", bar: "bg-rose-500", text: "text-rose-600 dark:text-rose-400" },
+  { label: "Weak", bar: "bg-rose-500", text: "text-rose-700 dark:text-rose-400" },
   { label: "Fair", bar: "bg-amber-500", text: "text-amber-700 dark:text-amber-400" },
   { label: "Good", bar: "bg-sky-500", text: "text-sky-700 dark:text-sky-400" },
   { label: "Strong", bar: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-400" },
@@ -53,7 +53,7 @@ export function PasswordStrength({ value, id, className }: PasswordStrengthProps
       <ul id={id} className="grid grid-cols-1 gap-1 text-xs min-[380px]:grid-cols-2">
         {results.map(({ label, met: done }) => (
           <li key={label} className={cn("flex items-center gap-1.5", done ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground")}>
-            {done ? <Check size={12} aria-hidden="true" /> : <Circle size={12} aria-hidden="true" />}
+            {done ? <Check size={14} className="[stroke-width:2.5]" aria-hidden="true" /> : <Circle size={14} aria-hidden="true" />}
             {label}
             {done && <span className="sr-only"> (met)</span>}
           </li>

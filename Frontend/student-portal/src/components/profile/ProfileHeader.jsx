@@ -1,11 +1,9 @@
 import React from 'react';
 import { KeyRound, LogOut, PencilLine } from 'lucide-react';
 import SemesterStrip from '../SemesterStrip';
+import { panelButton, panelSecondaryButton } from '../ui/buttons';
 import { formatDate } from '../../utils/dates';
 import { initialOf } from '../../utils/names';
-
-const actionClass = 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-3 text-sm font-semibold transition-colors';
-const outlined = 'border border-white/30 text-white hover:bg-white/10';
 
 /** The student's index card, standing on the shelf. While the profile is edited it shows the new details. */
 const ProfileHeader = ({ user, preview, openForm, onToggleForm, onLogout, detailsRef, passwordRef }) => {
@@ -40,7 +38,7 @@ const ProfileHeader = ({ user, preview, openForm, onToggleForm, onLogout, detail
             type="button"
             aria-expanded={openForm === 'details'}
             onClick={() => onToggleForm('details')}
-            className={`${actionClass} col-span-2 bg-white text-brand-800 hover:bg-brand-100`}
+            className={`${panelButton} col-span-2 whitespace-nowrap`}
           >
             <PencilLine size={16} aria-hidden="true" />
             Edit profile
@@ -50,12 +48,12 @@ const ProfileHeader = ({ user, preview, openForm, onToggleForm, onLogout, detail
             type="button"
             aria-expanded={openForm === 'password'}
             onClick={() => onToggleForm('password')}
-            className={`${actionClass} ${outlined}`}
+            className={panelSecondaryButton}
           >
             <KeyRound size={16} aria-hidden="true" />
             Password
           </button>
-          <button type="button" onClick={onLogout} className={`${actionClass} ${outlined}`}>
+          <button type="button" onClick={onLogout} className={`${panelSecondaryButton} whitespace-nowrap`}>
             <LogOut size={16} aria-hidden="true" />
             Log out
           </button>

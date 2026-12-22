@@ -5,3 +5,6 @@ export const initialOf = (name) => {
   const [first] = 'Segmenter' in Intl ? [...new Intl.Segmenter().segment(text)].map((part) => part.segment) : [...text];
   return first.toUpperCase();
 };
+
+/** The line under someone's name in the menus. */
+export const describeUser = (user) => (user?.role === 'ADMIN' ? 'Admin' : user?.program || user?.email);

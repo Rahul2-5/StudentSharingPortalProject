@@ -52,11 +52,8 @@ module.exports = {
           950: '#2e1065',
         },
       },
-      borderRadius: {
-        control: '0.75rem',
-        card: '1rem',
-        surface: '1.25rem',
-      },
+      // One curve for every transition, whether or not a class names one.
+      transitionTimingFunction: { DEFAULT: 'var(--ease)', out: 'var(--ease)' },
     },
   },
   plugins: [],

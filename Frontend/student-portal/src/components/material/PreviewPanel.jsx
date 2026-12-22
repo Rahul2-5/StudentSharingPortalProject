@@ -14,7 +14,7 @@ const PreviewPanel = ({ material, onDownload }) => {
         {preview.url && (
           <a href={preview.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
             Open in a new tab
-            <ExternalLink size={15} aria-hidden="true" />
+            <ExternalLink size={16} aria-hidden="true" />
           </a>
         )}
       </div>

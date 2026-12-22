@@ -5,7 +5,9 @@ import FileSheet from '../FileSheet';
 import BulkBar from './BulkBar';
 import ReviewDialog from './ReviewDialog';
 import { DECISIONS } from './useModeration';
-import { fieldClass, linkButton, primaryButton } from './styles';
+import { fieldClass } from './styles';
+import { EmptyState } from '../ui/StatePanel';
+import { button, linkButton, primaryButton } from '../ui/buttons';
 import { formatDate } from '../../utils/dates';
 import { formatFileSize } from '../../utils/files';
 import { focusAfterRemoval } from '../../utils/focus';
@@ -24,9 +26,9 @@ const ACTIONS = { PENDING: ['APPROVED', 'REJECTED'], APPROVED: ['REJECTED'], REJ
 const TITLES = { PENDING: 'waiting', APPROVED: 'approved', REJECTED: 'rejected' };
 const TAB_NAMES = { PENDING: 'Pending', APPROVED: 'Approved', REJECTED: 'Rejected' };
 const EMPTY = {
-  PENDING: ['All caught up', 'New uploads wait here until you approve or reject them.'],
-  APPROVED: ['Nothing is approved yet', 'Uploads you approve are listed here and in the library.'],
-  REJECTED: ['Nothing is rejected', 'Uploads you reject are listed here, so you can still change your mind.'],
+  PENDING: ['All caught up', 'New uploads wait here until you approve or reject them'],
+  APPROVED: ['Nothing is approved yet', 'Uploads you approve are listed here and in the library'],
+  REJECTED: ['Nothing is rejected', 'Uploads you reject are listed here, so you can still change your mind'],
 };
 // The queue is fair: whoever waits longest comes first. The other lists start with the newest.
 const FIRST_SORT = { PENDING: { key: 'uploadedAt', desc: false }, APPROVED: { key: 'uploadedAt', desc: true }, REJECTED: { key: 'uploadedAt', desc: true } };
@@ -49,7 +51,7 @@ const DecisionButton = ({ status, material, busy, onClick }) => {
       aria-label={`${DECISIONS[status].verb} ${material.title}`}
       aria-disabled={busy}
       onClick={() => !busy && onClick()}
-      className={`inline-flex h-10 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition-colors aria-disabled:cursor-progress aria-disabled:opacity-60 ${
+      className={`${button} h-10 border px-3 aria-disabled:cursor-progress aria-disabled:opacity-60 ${
         approve
           ? 'border-emerald-300 text-emerald-800 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300 dark:hover:bg-emerald-950/60'
           : 'border-rose-200 text-rose-700 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950/60'
@@ -69,14 +71,6 @@ const SkeletonRows = () => (
         <div className="h-4 w-1/2 rounded bg-slate-200 dark:bg-slate-700" />
       </div>
     ))}
-  </div>
-);
-
-const Message = ({ title, children, action }) => (
-  <div className="px-6 py-14 text-center">
-    <h3 className="break-words text-xl font-semibold text-slate-900 dark:text-white">{title}</h3>
-    <p className="mx-auto mt-2 max-w-md text-base text-slate-600 dark:text-slate-400">{children}</p>
-    {action && <div className="mt-6 flex flex-wrap justify-center gap-3">{action}</div>}
   </div>
 );
 
@@ -204,13 +198,13 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
   const undo = async (material, from) => {
     const { failed } = await moderate([material], from);
     if (failed.length) toast.error(`“${material.title}” couldn’t be moved back. ${failed[0].reason}`);
-    else toast.success(`“${material.title}” is back in ${TAB_NAMES[from]}.`);
+    else toast.success(`“${material.title}” is back in ${TAB_NAMES[from]}`);
     return failed.length === 0;
   };
 
   const announce = (material, next, from) => toast.success((item) => (
     <span className="flex items-center gap-3">
-      <span className="min-w-0 flex-1 break-words">“{material.title}” {DECISIONS[next].done}.</span>
+      <span className="min-w-0 flex-1 break-words">“{material.title}” {DECISIONS[next].done}</span>
       <button
         type="button"
         onClick={() => {
@@ -278,7 +272,7 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
   const runBulk = async (materials, next) => {
     setReport(null);
     const { saved, failed } = await moderate(materials, next);
-    if (saved.length) toast.success(`${plural(saved.length)} ${DECISIONS[next].done}.`);
+    if (saved.length) toast.success(`${plural(saved.length)} ${DECISIONS[next].done}`);
     // What failed stays selected, ready for another try.
     setPicked(new Set(failed.map(({ material }) => material.id)));
     setReport(failed.length ? { status: next, failed, total: materials.length } : null);
@@ -305,9 +299,9 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
     body = <SkeletonRows />;
   } else if (query.isError) {
     body = (
-      <Message title="The uploads couldn’t be loaded" action={<button type="button" onClick={() => query.refetch()} className={primaryButton}>Try again</button>}>
-        Check your connection and try again.
-      </Message>
+      <EmptyState mood="surprised" title="The uploads couldn’t be loaded" action={<button type="button" onClick={() => query.refetch()} className={primaryButton}>Try again</button>}>
+        Check your connection and try again
+      </EmptyState>
     );
   } else if (rows.length > 0) {
     body = (
@@ -336,7 +330,7 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
     );
   } else if (filtered) {
     body = (
-      <Message
+      <EmptyState
         title={`Nothing ${TITLES[status]} matches`}
         action={(
           <>
@@ -349,11 +343,11 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
           </>
         )}
       >
-        {elsewhere.length ? 'There are matches under another status.' : 'Try fewer words or another file type or semester.'}
-      </Message>
+        {elsewhere.length ? 'There are matches under another status' : 'Try fewer words, or another file type or semester'}
+      </EmptyState>
     );
   } else {
-    body = <Message title={EMPTY[status][0]}>{EMPTY[status][1]}</Message>;
+    body = <EmptyState mood={status === 'PENDING' ? 'happy' : 'idle'} title={EMPTY[status][0]}>{EMPTY[status][1]}</EmptyState>;
   }
 
   return (
@@ -369,7 +363,7 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
           </h2>
           <div className="flex flex-wrap gap-2 sm:flex-nowrap">
             <div className="relative w-full sm:min-w-0 sm:flex-1 lg:w-56 lg:flex-none xl:w-64">
-              <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+              <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden="true" />
               <input
                 type="search"
                 autoComplete="off"

@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { fieldClass, primaryButton } from './styles';
+import { fieldClass } from './styles';
+import { EmptyState } from '../ui/StatePanel';
+import { primaryButton } from '../ui/buttons';
 import { formatDate } from '../../utils/dates';
 import { initialOf } from '../../utils/names';
 import { EntityGrid, sortRows } from '@/components/lightswind/entity-grid';
@@ -103,17 +105,15 @@ const Accounts = ({ query, uploads }) => {
     body = <div className="h-48 animate-pulse bg-[var(--surface-muted)]" aria-hidden="true" />;
   } else if (query.isError) {
     body = (
-      <div className="px-6 py-14 text-center">
-        <h3 className="text-xl font-semibold text-slate-900 dark:text-white">The accounts couldn’t be loaded</h3>
-        <button type="button" onClick={() => query.refetch()} className={`${primaryButton} mt-6`}>Try again</button>
-      </div>
+      <EmptyState mood="surprised" title="The accounts couldn’t be loaded" action={<button type="button" onClick={() => query.refetch()} className={primaryButton}>Try again</button>}>
+        Check your connection and try again
+      </EmptyState>
     );
   } else if (rows.length === 0) {
     body = (
-      <div className="px-6 py-14 text-center">
-        <h3 className="text-xl font-semibold text-slate-900 dark:text-white">No account matches</h3>
-        <button type="button" onClick={() => { setText(''); setRole(''); }} className={`${primaryButton} mt-6`}>Clear filters</button>
-      </div>
+      <EmptyState title="No account matches" action={<button type="button" onClick={() => { setText(''); setRole(''); }} className={primaryButton}>Clear filters</button>}>
+        Try fewer words or another role
+      </EmptyState>
     );
   } else {
     body = (
@@ -139,7 +139,7 @@ const Accounts = ({ query, uploads }) => {
           </h2>
           <div className="flex flex-wrap gap-2 sm:flex-nowrap">
             <div className="relative w-full sm:min-w-0 sm:flex-1 lg:w-64 lg:flex-none">
-              <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+              <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden="true" />
               <input
                 type="search"
                 autoComplete="off"

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Download, Eye } from 'lucide-react';
@@ -6,11 +6,12 @@ import toast from 'react-hot-toast';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { useBookmarks } from '../hooks/useBookmarks';
-import { recordDownload } from '../hooks/useRecentDownloads';
+import useDownload from '../hooks/useDownload';
 import MaterialFace, { cardClass } from './MaterialFace';
 import MaterialRating from './MaterialRating';
 import StatusPill from './StatusPill';
 import MaterialViewerModal from './MaterialViewerModal';
+import { cardButton } from './ui/buttons';
 import { formatFileSize } from '../utils/files';
 import { BookmarkButton } from '@/components/lightswind/bookmark-button';
 import { DeleteButton } from '@/components/lightswind/delete-button';
@@ -28,41 +29,30 @@ const MaterialCard = ({ material, onDelete, showActions = true, showStatus = fal
   // Bookmarks only ever list approved materials.
   const canBookmark = Boolean(user) && (!material.status || material.status === 'APPROVED');
 
+  const download = useDownload();
+  const viewButton = useRef(null);
   const [viewerOpen, setViewerOpen] = useState(false);
 
-  const handleDownload = async () => {
-    try {
-      const response = await api.get(`/api/materials/download/${material.id}`, { responseType: 'blob' });
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', material.fileName);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
-      recordDownload(material);
-      queryClient.invalidateQueries(['dashboard-materials']);
-      toast.success(`Downloading "${material.title}"`);
-    } catch {
-      toast.error('Download failed');
-    }
-  };
+  const handleDownload = () => download(material)
+    .then(() => toast.success(`Downloaded “${material.title}”`))
+    // The student has been told what went wrong.
+    .catch(() => undefined);
 
   const handleDelete = async () => {
     try {
       await api.delete(`/api/materials/${material.id}`);
-      toast.success('Material deleted');
+      toast.success('Upload deleted');
       // The notifications about it are deleted along with it.
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       onDelete?.(material.id);
     } catch (error) {
-      toast.error('This material could not be deleted');
+      toast.error('This upload couldn’t be deleted');
       throw error;
     }
   };
 
   return (
+    <>
     <InteractiveCard as="article" className={`${cardClass} hover:border-brand-300 dark:hover:border-brand-600`}>
       <MaterialFace
         material={material}
@@ -91,7 +81,7 @@ const MaterialCard = ({ material, onDelete, showActions = true, showStatus = fal
           <MaterialRating material={material} className="relative z-10" />
           <p className="flex items-center gap-x-4">
             <span className="inline-flex items-center gap-1.5">
-              <Download size={14} aria-hidden="true" />
+              <Download size={16} aria-hidden="true" />
               {(material.downloadCount || 0).toLocaleString('en-IN')}
               <span className="sr-only">downloads</span>
             </span>
@@ -102,19 +92,21 @@ const MaterialCard = ({ material, onDelete, showActions = true, showStatus = fal
         {showActions && (
           <div className="relative z-10 mt-4 flex items-center gap-2">
             <button
+              ref={viewButton}
               type="button"
+              aria-haspopup="dialog"
               onClick={() => setViewerOpen(true)}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-100 px-2 py-2.5 text-sm font-semibold text-brand-800 transition hover:bg-brand-200 dark:bg-brand-900 dark:text-brand-100 dark:hover:bg-brand-800"
+              className={`${cardButton} border border-transparent bg-brand-100 text-brand-800 hover:bg-brand-200 dark:bg-brand-900 dark:text-brand-100 dark:hover:bg-brand-800`}
             >
-              <Eye size={15} aria-hidden="true" />
+              <Eye size={16} aria-hidden="true" />
               View
             </button>
             <button
               type="button"
               onClick={handleDownload}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-2 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-brand-300 hover:text-brand-600 dark:border-slate-700 dark:text-slate-300 dark:hover:border-brand-700 dark:hover:text-brand-400"
+              className={`${cardButton} border border-slate-200 text-slate-700 hover:border-brand-400 hover:text-brand-700 dark:border-slate-700 dark:text-slate-200 dark:hover:border-brand-500 dark:hover:text-white`}
             >
-              <Download size={15} aria-hidden="true" />
+              <Download size={16} aria-hidden="true" />
               Download
             </button>
             {canDelete && (
@@ -123,9 +115,10 @@ const MaterialCard = ({ material, onDelete, showActions = true, showStatus = fal
           </div>
         )}
       </div>
-
-      {viewerOpen && <MaterialViewerModal material={material} onClose={() => setViewerOpen(false)} />}
     </InteractiveCard>
+    {/* Outside the card, so the card does not lean while the pointer is over the dialog. */}
+    {showActions && <MaterialViewerModal material={material} open={viewerOpen} onOpenChange={setViewerOpen} opener={viewButton} />}
+    </>
   );
 };
 

@@ -66,5 +66,12 @@ Package root: `com.project.StudentSharingPortal`
 - Messages: call `toast.success` or `toast.error` from react-hot-toast. `lightswind/stacked-toasts.tsx` draws them, so do not add its `Toaster` again.
 - A button that shows only an icon needs an `aria-label` and the `Tooltip` from `lightswind/tooltip.tsx`.
 - `components/MaterialFace.jsx` draws the top of a material card (`MaterialCard`, the upload preview) and holds the shared grid and loading shape. The dark panels at the top of pages use the `.squared` class in `index.css`.
+- Use the shared pieces before writing new ones: the class names in `components/ui/buttons.js` for every button and text link (change one with `cn()`, so the later class wins), `EmptyState` from `components/ui/StatePanel.jsx` for empty lists and failed requests, `components/Stars.jsx` for ratings, and the hooks `useMaterials`, `useMaterial` and `useDownload`.
+- Wisp, the mascot (`lightswind/wisp-mascot.tsx`), appears on the landing page, `/login`, `/register`, `/forbidden`, the upload panel, the AI summary and in every `EmptyState`. Show one at a time and give it a `mood`: `idle` when nothing is there, `sleepy` when nothing has happened yet, `happy` when the work is done, `thinking` while it is busy, `surprised` when something went wrong, `shy` at a password or a closed page. Screen readers skip it, so the words beside it must say the same thing.
+- Wisp is a paid Lightswind component. Its licence allows it in this app's public repository, but not in a component library or a template. Never commit the Lightswind Pro key.
 - UI rules: keep the brand indigo/violet, DM Sans and Space Grotesk, and both light and dark mode. Keep keyboard access and respect `prefers-reduced-motion`. Show real data only, never sample names or numbers.
+- Motion: one easing curve everywhere. It is Tailwind's default, `var(--ease)` in CSS and `EASE` from `utils/motion.js` in framer-motion. Loop only what is live or loading.
+- Icons come from lucide-react at 16 or 18px. `index.css` sets their stroke outside `@layer`, because Tailwind drops a layered rule when it can't find the class name in the source.
+- The focus ring is `--focus`, which is white inside `.squared`, `.ledge` and `.panel-dark`. Put one of these on every new indigo panel.
+- Copy: sentence case, no exclamation marks, and no period after a label or a single sentence. Write "Log in", not "Sign in".
 - `design.md` is an early plan and its endpoint list is out of date. Trust `Controller/*.java` for what the backend offers.

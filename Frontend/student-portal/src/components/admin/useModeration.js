@@ -16,9 +16,9 @@ const AT_ONCE = 4;
 
 const reasonFor = (error, material, current) => {
   if (current && !current.some((item) => item.id === material.id)) return 'It has been deleted in the meantime.';
-  if (!error.response) return 'The server could not be reached.';
-  if (error.response.status === 403) return 'Your account is not allowed to do this.';
-  return 'The server could not save the change.';
+  if (!error.response) return 'The server couldn’t be reached.';
+  if (error.response.status === 403) return 'Your account isn’t allowed to do this.';
+  return 'The server couldn’t save the change.';
 };
 
 /** Changes the status of one or more uploads and reports each one that could not be changed. */

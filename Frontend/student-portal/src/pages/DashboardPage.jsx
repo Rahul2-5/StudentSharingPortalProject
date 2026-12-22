@@ -13,7 +13,10 @@ import PillTabs from '../components/PillTabs';
 import StatStrip from '../components/StatStrip';
 import TopDownloads from '../components/TopDownloads';
 import SemesterShelf from '../components/dashboard/SemesterShelf';
+import { EmptyState } from '../components/ui/StatePanel';
+import { panelButton, panelSecondaryButton, primaryButton, textLink } from '../components/ui/buttons';
 import { useAuth } from '../context/AuthContext';
+import { ratingSummary } from '../utils/uploadStats';
 
 const CARDS_SHOWN = 6;
 const SUBJECTS_SHOWN = 8;
@@ -23,8 +26,6 @@ const TABS = [
   { key: 'forYou', label: 'For you' },
   { key: 'saved', label: 'Saved' },
 ];
-
-const primaryButton = 'inline-flex items-center justify-center rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700';
 
 /** Materials for the student's semester or program, best rated first. Leaves out their own uploads. */
 const recommend = (materials, user) => {
@@ -42,13 +43,7 @@ const recommend = (materials, user) => {
     .sort((a, b) => Number(b.averageRating || 0) - Number(a.averageRating || 0));
 };
 
-const EmptyState = ({ title, children, action }) => (
-  <div className="rounded-3xl border border-dashed border-slate-300 px-6 py-10 text-center dark:border-slate-700 col-span-full">
-    <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
-    <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">{children}</p>
-    {action && <div className="mt-5">{action}</div>}
-  </div>
-);
+const Message = (props) => <EmptyState className="surface col-span-full rounded-3xl" {...props} />;
 
 const DateTile = ({ value }) => {
   const date = new Date(value);
@@ -67,7 +62,7 @@ const RecentDownloads = ({ materials }) => {
     <section className="surface rounded-3xl p-6" aria-labelledby="downloads-heading">
       <h2 id="downloads-heading" className="text-lg font-semibold text-slate-900 dark:text-white">Recent downloads</h2>
       {downloads.length === 0 ? (
-        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Files you download show up here, so you can find them again.</p>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Files you download show up here, so you can find them again</p>
       ) : (
         <ul className="mt-4 space-y-1">
           {downloads.map((item) => (
@@ -100,11 +95,11 @@ const YourUploads = () => {
   if (isLoading) {
     body = <div className="mt-4 h-20 animate-pulse rounded-xl bg-brand-100 dark:bg-brand-900/60" aria-hidden="true" />;
   } else if (isError) {
-    body = <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Your uploads couldn&apos;t be loaded. Refresh the page to try again.</p>;
+    body = <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Your uploads couldn’t be loaded. Refresh the page to try again.</p>;
   } else if (uploads.length === 0) {
     body = (
       <>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">You haven&apos;t shared anything yet. Notes that helped you will help someone else.</p>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">You haven’t shared anything yet. Notes that helped you will help someone else.</p>
         <Link to="/upload" className={`${primaryButton} mt-4`}>Upload your first file</Link>
       </>
     );
@@ -126,7 +121,7 @@ const YourUploads = () => {
             );
           })}
         </dl>
-        <Link to="/profile" className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">See your uploads</Link>
+        <Link to="/profile" className={`${textLink} mt-4 inline-block`}>See your uploads</Link>
       </>
     );
   }
@@ -154,7 +149,7 @@ const Subjects = ({ materials }) => {
   if (subjects.length === 0) return null;
 
   return (
-    <section className="min-w-0 px-6 py-2 xl:px-1" aria-labelledby="subjects-heading">
+    <section className="min-w-0 py-2" aria-labelledby="subjects-heading">
       <h2 id="subjects-heading" className="text-lg font-semibold text-slate-900 dark:text-white">Subjects</h2>
       <ul className="mt-4 flex flex-wrap gap-2">
         {subjects.map(({ name, count }) => (
@@ -185,16 +180,12 @@ const DashboardPage = () => {
   const forYou = useMemo(() => recommend(sorted, user), [sorted, user]);
 
   const totalDownloads = sorted.reduce((sum, material) => sum + Number(material.downloadCount || 0), 0);
-  const rated = sorted.filter((material) => Number(material.ratingCount) > 0);
-  const averageRating = rated.length
-    ? rated.reduce((sum, material) => sum + Number(material.averageRating || 0), 0) / rated.length
-    : null;
 
   const stats = [
     { label: 'Materials shared', value: sorted.length },
     { label: 'Total downloads', value: totalDownloads },
     { label: 'Saved by you', value: saved.length },
-    { label: 'Average rating', value: averageRating, decimals: 1 },
+    { label: 'Average rating', value: ratingSummary(sorted).average, decimals: 1 },
   ];
 
   const handleDelete = () => {
@@ -205,23 +196,21 @@ const DashboardPage = () => {
   const hasStudyDetails = Boolean(user?.semester || user?.program);
   const emptyStates = {
     latest: (
-      <EmptyState title="The library is empty" action={<Link to="/upload" className={primaryButton}>Upload material</Link>}>
+      <Message title="The library is empty" action={<Link to="/upload" className={primaryButton}>Upload material</Link>}>
         Share the first set of notes. It appears here once an admin approves it.
-      </EmptyState>
+      </Message>
     ),
     forYou: hasStudyDetails ? (
-      <EmptyState title="Nothing for your course yet" action={<Link to="/search" className={primaryButton}>Browse materials</Link>}>
-        Materials that match your semester or program will show up here as other students share them.
-      </EmptyState>
+      <Message title="Nothing for your course yet" action={<Link to="/search" className={primaryButton}>Browse materials</Link>}>
+        Materials that match your semester or program will show up here as other students share them
+      </Message>
     ) : (
-      <EmptyState title="Tell us what you study" action={<Link to="/profile" className={primaryButton}>Update your profile</Link>}>
-        Add your semester and program to your profile to see materials that match.
-      </EmptyState>
+      <Message title="Tell us what you study" action={<Link to="/profile" className={primaryButton}>Update your profile</Link>}>
+        Add your semester and program to your profile to see materials that match
+      </Message>
     ),
     saved: (
-      <EmptyState title="Nothing saved yet">
-        Use the bookmark on any material to keep it here for later.
-      </EmptyState>
+      <Message title="Nothing saved yet">Use the bookmark on any material to keep it here for later</Message>
     ),
   };
 
@@ -233,9 +222,9 @@ const DashboardPage = () => {
     library = Array.from({ length: 4 }).map((_, index) => <MaterialSkeleton key={index} />);
   } else if (isError) {
     library = (
-      <EmptyState title="Materials couldn't be loaded" action={<button type="button" onClick={() => refetch()} className={primaryButton}>Try again</button>}>
-        Check your connection. If it keeps happening, the server may be down.
-      </EmptyState>
+      <Message mood="surprised" title="The library couldn’t be loaded" action={<button type="button" onClick={() => refetch()} className={primaryButton}>Try again</button>}>
+        Check your connection and try again
+      </Message>
     );
   } else if (visible.length === 0) {
     library = emptyStates[activeTab];
@@ -245,26 +234,26 @@ const DashboardPage = () => {
 
   return (
     <>
-      <section className="squared overflow-hidden rounded-3xl text-white" aria-labelledby="welcome-heading">
+      <section className="squared overflow-hidden rounded-3xl text-white" aria-labelledby="folders-heading">
         <div className="flex flex-col gap-5 px-6 pt-7 md:px-8 md:pt-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
-            <h1 id="welcome-heading" className="break-words text-3xl font-semibold tracking-tight sm:text-4xl">Welcome back, {user?.name || 'student'}</h1>
-            <p className="mt-2 text-base text-brand-100">Open a semester to see what students have shared.</p>
+            <h1 id="folders-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">Semester folders</h1>
+            <p className="mt-2 text-base text-brand-100">Open one to see what students have shared</p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
-            <Link to="/upload" className="inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-xl bg-white px-4 py-3 text-sm font-semibold text-brand-800 transition hover:bg-brand-100 sm:flex-none">
-              <Upload size={16} className="mr-2" aria-hidden="true" />
+            <Link to="/upload" className={`${panelButton} flex-1 whitespace-nowrap sm:flex-none`}>
+              <Upload size={16} aria-hidden="true" />
               Upload material
             </Link>
-            <Link to="/search" className="inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-xl border border-white/30 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 sm:flex-none">
-              <Search size={16} className="mr-2" aria-hidden="true" />
+            <Link to="/search" className={`${panelSecondaryButton} flex-1 whitespace-nowrap sm:flex-none`}>
+              <Search size={16} aria-hidden="true" />
               Browse materials
             </Link>
           </div>
         </div>
         <div className="mt-2">
           {isError
-            ? <p className="px-6 pb-8 pt-4 text-sm text-brand-100 md:px-8">Folders will appear here once materials load.</p>
+            ? <p className="px-6 pb-8 pt-4 text-sm text-brand-100 md:px-8">The folders appear here once the library loads</p>
             : <SemesterShelf materials={sorted} userSemester={user?.semester} isLoading={isLoading} />}
         </div>
       </section>
@@ -287,7 +276,7 @@ const DashboardPage = () => {
             {library}
           </div>
           {activeTab === 'latest' && sorted.length > CARDS_SHOWN && (
-            <Link to="/search" className="mt-5 inline-block text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">
+            <Link to="/search" className={`${textLink} mt-5 inline-block`}>
               See all {sorted.length} materials
             </Link>
           )}

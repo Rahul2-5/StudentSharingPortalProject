@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useOutletContext } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,12 +13,13 @@ import { useAuth } from '../context/AuthContext';
 import { FloatingLabelInput } from '@/components/lightswind/floating-label-input';
 
 const loginSchema = z.object({
-  email: z.string().trim().email('Please enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
+  email: z.string().trim().email('Enter a valid email address'),
+  password: z.string().min(1, 'Enter your password'),
 });
 
 const LoginPage = () => {
   const { state } = useLocation();
+  const { onRefused } = useOutletContext();
   const { login } = useAuth();
 
   const {
@@ -42,14 +43,17 @@ const LoginPage = () => {
     // AuthLayout opens the right page as soon as there is a signed-in user.
     onSuccess: (data) => {
       login(data);
-      toast.success(`Welcome back, ${data.name || 'student'}!`);
+      toast.success(`Logged in as ${data.name || 'a student'}`);
     },
-    onError: () => setFocus('password', { shouldSelect: true }),
+    onError: () => {
+      setFocus('password', { shouldSelect: true });
+      onRefused();
+    },
   });
 
   return (
     <div className="w-full max-w-md">
-      <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Sign in</h1>
+      <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Log in</h1>
       <p className="mt-2 text-base text-slate-600 dark:text-slate-400">
         New here?{' '}
         <Link to="/register" state={state} className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
@@ -59,7 +63,7 @@ const LoginPage = () => {
 
       <form className="mt-8 space-y-5" onSubmit={handleSubmit((values) => mutation.mutate(values))} noValidate>
         {mutation.isError && (
-          <FormAlert>{mutation.error.response?.data?.error || 'Unable to sign in right now. Check your connection and try again.'}</FormAlert>
+          <FormAlert>{mutation.error.response?.data?.error || 'You couldn’t be logged in. Check your connection and try again.'}</FormAlert>
         )}
 
         <FloatingLabelInput
@@ -82,7 +86,7 @@ const LoginPage = () => {
           {...register('password')}
         />
 
-        <SubmitButton pending={mutation.isPending} pendingLabel="Signing in...">Sign in</SubmitButton>
+        <SubmitButton pending={mutation.isPending} pendingLabel="Logging in…">Log in</SubmitButton>
       </form>
     </div>
   );

@@ -5,9 +5,13 @@ import { Loader2, Search as SearchIcon, X } from 'lucide-react';
 import api from '../api/axios';
 import ResultRow from '../components/search/ResultRow';
 import SemesterTabs from '../components/search/SemesterTabs';
+import { EmptyState as Message } from '../components/ui/StatePanel';
+import { iconButton, primaryButton, textLink } from '../components/ui/buttons';
 import { useAddressFilters, useVisit } from '../hooks/useAddressFilters';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { ExclusiveTab } from '@/components/lightswind/exclusive-tab';
+import { Tooltip } from '@/components/lightswind/tooltip';
+import { cn } from '@/components/lib/utils';
 
 const SEMESTERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 const CATEGORIES = [
@@ -20,17 +24,7 @@ const CATEGORIES = [
 // "No PDFs in semester 5"
 const PLURALS = { PDF: 'PDFs', IMAGE: 'images', PPT: 'slides', OTHER: 'other files' };
 
-const primaryButton = 'inline-flex items-center justify-center rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700';
-
 const countLabel = (count) => `${count} ${count === 1 ? 'result' : 'results'}`;
-
-const Message = ({ title, children, action }) => (
-  <div className="px-6 py-14 text-center">
-    <h3 className="break-words text-xl font-semibold text-slate-900 dark:text-white">{title}</h3>
-    <p className="mx-auto mt-2 max-w-md text-base text-slate-600 dark:text-slate-400">{children}</p>
-    <div className="mt-6">{action}</div>
-  </div>
-);
 
 const SkeletonRows = () => (
   <div className="divide-y divide-[var(--line)]" aria-hidden="true">
@@ -104,8 +98,8 @@ const SearchView = () => {
     body = <SkeletonRows />;
   } else if (isError) {
     body = (
-      <Message title="The library couldn’t be loaded" action={<button type="button" onClick={() => refetch()} className={primaryButton}>Try again</button>}>
-        Check your connection and try again.
+      <Message mood="surprised" title="The library couldn’t be loaded" action={<button type="button" onClick={() => refetch()} className={primaryButton}>Try again</button>}>
+        Check your connection and try again
       </Message>
     );
   } else if (results.length > 0) {
@@ -129,7 +123,7 @@ const SearchView = () => {
         title={`No ${category ? PLURALS[category] : 'materials'}${semester ? ` in semester ${semester}` : ''}${query ? ` for “${query}”` : ''}`}
         action={<button type="button" onClick={() => update({ semester: '', category: '' })} className={primaryButton}>Show {found.length === 1 ? 'the 1 result' : `all ${countLabel(found.length)}`}</button>}
       >
-        {found.length === 1 ? 'There is 1 result' : `There are ${countLabel(found.length)}`} outside these filters.
+        {found.length === 1 ? 'There is 1 result' : `There are ${countLabel(found.length)}`} outside these filters
       </Message>
     );
   } else if (query) {
@@ -141,7 +135,7 @@ const SearchView = () => {
   } else {
     body = (
       <Message title="The library is empty" action={<Link to="/upload" className={primaryButton}>Upload material</Link>}>
-        Uploads show up here once an admin approves them.
+        Uploads show up here once an admin approves them
       </Message>
     );
   }
@@ -158,7 +152,7 @@ const SearchView = () => {
             update({ q: text.trim() });
           }}
         >
-          <SearchIcon size={22} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+          <SearchIcon size={18} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
           <input
             type="text"
             inputMode="search"
@@ -168,15 +162,19 @@ const SearchView = () => {
             placeholder="Title, subject, tag or department"
             value={text}
             onChange={(event) => setText(event.target.value)}
-            className={`h-14 w-full text-ellipsis rounded-2xl bg-white pl-12 text-base text-slate-900 sm:h-16 sm:pl-14 sm:text-lg ${text ? 'pr-14' : 'pr-5'} placeholder:text-slate-500 focus-visible:!outline-brand-300 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400`}
+            className={`h-14 w-full text-ellipsis rounded-2xl bg-white pl-12 text-base text-slate-900 sm:h-16 sm:pl-14 sm:text-lg ${text ? 'pr-14' : 'pr-5'} placeholder:text-slate-500 focus-visible:!outline-offset-2 focus-visible:!outline-brand-300`}
           />
           {isFetching && !isLoading && (
-            <Loader2 size={18} className={`absolute top-1/2 -mt-[9px] animate-spin text-brand-600 dark:text-brand-300 ${text ? 'right-14' : 'right-5'}`} aria-hidden="true" />
+            <Loader2 size={18} className={`absolute top-1/2 -mt-[9px] animate-spin text-brand-600 ${text ? 'right-14' : 'right-5'}`} aria-hidden="true" />
           )}
           {text && (
-            <button type="button" onClick={clearSearch} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
-              <X size={18} aria-hidden="true" />
-            </button>
+            <span className="absolute inset-y-0 right-3 flex items-center">
+              <Tooltip content="Clear search">
+                <button type="button" onClick={clearSearch} aria-label="Clear search" className={cn(iconButton, 'hover:bg-slate-100 dark:text-slate-600 dark:hover:text-slate-900 [--focus:theme(colors.brand.600)]')}>
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </Tooltip>
+            </span>
           )}
         </form>
         <ExclusiveTab label="File type" options={categoryOptions} value={category} onChange={(value) => update({ category: value })} className="mt-4 max-w-xl" />
@@ -195,7 +193,7 @@ const SearchView = () => {
               </span>
             </h2>
             {(query || semester || category) && (
-              <button type="button" onClick={clearAll} className="text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
+              <button type="button" onClick={clearAll} className={textLink}>
                 Clear all
               </button>
             )}

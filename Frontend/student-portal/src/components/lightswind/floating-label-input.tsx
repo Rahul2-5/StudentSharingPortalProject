@@ -4,6 +4,8 @@
 import React, { useId, useState } from "react";
 import { ChevronDown, Eye, EyeOff, type LucideIcon } from "lucide-react";
 import { cn } from "@/components/lib/utils";
+import { iconButton } from "@/components/ui/buttons";
+import { Tooltip } from "./tooltip";
 
 interface FieldProps {
   label: string;
@@ -20,17 +22,17 @@ const fieldClass = (icon: boolean, error: boolean) =>
 
 const labelClass = (icon: boolean) =>
   cn(
-    "pointer-events-none absolute top-[1.125rem] origin-[0] -translate-y-2.5 scale-75 text-sm text-muted-foreground transition-transform duration-200 peer-focus:text-primary motion-reduce:transition-none",
+    "pointer-events-none absolute top-[1.125rem] origin-[0] -translate-y-3 scale-[0.857] text-sm text-muted-foreground transition-transform duration-200 peer-focus:text-primary motion-reduce:transition-none",
     icon ? "left-11" : "left-4"
   );
 
 const FieldIcon = ({ icon: Icon }: { icon: LucideIcon }) => (
-  <Icon className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+  <Icon size={18} className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-slate-500 dark:text-slate-400" aria-hidden="true" />
 );
 
 const FieldError = ({ id, error }: { id: string; error?: string }) =>
   error ? (
-    <p id={id} role="alert" className="mt-2 text-sm text-rose-600 dark:text-rose-400">
+    <p id={id} role="alert" className="mt-2 text-sm text-rose-700 dark:text-rose-400">
       {error}
     </p>
   ) : null;
@@ -60,26 +62,25 @@ export const FloatingLabelInput = React.forwardRef<HTMLInputElement, FloatingLab
             aria-describedby={describedBy(describedby, error && errorId)}
             // The label relies on :placeholder-shown, which needs a non-empty placeholder.
             placeholder=" "
-            className={cn(fieldClass(Boolean(icon), Boolean(error)), isPassword && "pr-12", className)}
+            className={cn(fieldClass(Boolean(icon), Boolean(error)), isPassword && "pr-14", className)}
           />
           <label
             htmlFor={inputId}
             className={cn(
               labelClass(Boolean(icon)),
-              "peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-autofill:-translate-y-2.5 peer-autofill:scale-75 peer-focus:-translate-y-2.5 peer-focus:scale-75"
+              "peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-autofill:-translate-y-3 peer-autofill:scale-[0.857] peer-focus:-translate-y-3 peer-focus:scale-[0.857]"
             )}
           >
             {label}
           </label>
           {isPassword && (
-            <button
-              type="button"
-              onClick={() => setRevealed((value) => !value)}
-              aria-label={`${revealed ? "Hide" : "Show"} ${label.toLowerCase()}`}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-200"
-            >
-              {revealed ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
+            <span className="absolute inset-y-0 right-2 flex items-center">
+              <Tooltip content={revealed ? "Hide" : "Show"}>
+                <button type="button" onClick={() => setRevealed((value) => !value)} aria-label={`${revealed ? "Hide" : "Show"} ${label.toLowerCase()}`} className={iconButton}>
+                  {revealed ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </button>
+              </Tooltip>
+            </span>
           )}
         </div>
         <FieldError id={errorId} error={error} />

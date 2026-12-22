@@ -16,7 +16,7 @@ const schema = z.object({
   confirmPassword: z.string().min(1, 'Type the new password again'),
 }).refine((values) => values.newPassword === values.confirmPassword, {
   path: ['confirmPassword'],
-  message: 'New passwords do not match',
+  message: 'The new passwords don’t match',
 });
 
 /** The backend's messages start with the name of the field they are about. */
@@ -53,8 +53,8 @@ const PasswordForm = ({ email, onSaved, onCancel }) => {
     <FormPanel
       id="password"
       title="Change your password"
-      hint="You stay signed in on this device."
-      failure={mutation.isError && !fieldFor(reason) && (reason || 'Your password could not be changed. Please try again.')}
+      hint="You stay logged in on this device"
+      failure={mutation.isError && !fieldFor(reason) && (reason || 'Your password couldn’t be changed. Try again in a moment.')}
       pending={mutation.isLoading}
       submitLabel="Change password"
       pendingLabel="Changing…"
