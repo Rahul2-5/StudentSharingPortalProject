@@ -107,7 +107,7 @@ export const FloatingLabelSelect = React.forwardRef<HTMLSelectElement, FloatingL
             id={selectId}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            className={cn(fieldClass(Boolean(icon), Boolean(error)), "cursor-pointer pr-10", className)}
+            className={cn(fieldClass(Boolean(icon), Boolean(error)), "cursor-pointer pr-10 [&::picker-icon]:hidden", className)}
           >
             {children}
           </select>

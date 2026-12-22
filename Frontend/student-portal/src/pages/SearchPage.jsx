@@ -148,7 +148,7 @@ const SearchView = () => {
 
   return (
     <>
-      <section className="rounded-3xl bg-brand-900 p-5 text-white sm:p-8" aria-labelledby="search-heading">
+      <section className="squared rounded-3xl p-5 text-white sm:p-8" aria-labelledby="search-heading">
         <h1 id="search-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">Search the library</h1>
         <form
           role="search"

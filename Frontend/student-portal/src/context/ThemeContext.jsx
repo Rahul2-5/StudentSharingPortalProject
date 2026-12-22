@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useState, useLayoutEffect, useContext } from 'react';
 
 const ThemeContext = createContext(null);
 
@@ -11,7 +11,8 @@ export const ThemeProvider = ({ children }) => {
     }
   });
 
-  useEffect(() => {
+  // Before the browser paints, so a dark page never flashes light.
+  useLayoutEffect(() => {
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {

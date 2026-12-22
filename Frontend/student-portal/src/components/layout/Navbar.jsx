@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Menu, Moon, Search, Sun } from 'lucide-react';
+import { BookOpen, Menu, Search } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { CommandShortcut } from '@/components/lightswind/command-menu';
+import { ToggleTheme } from '@/components/lightswind/toggle-theme';
 import PortalCommandMenu from './PortalCommandMenu';
 import NotificationBell from '../notifications/NotificationBell';
 import { initialOf } from '../../utils/names';
@@ -71,14 +72,7 @@ const Navbar = ({ onMenuClick, menuButtonRef }) => {
         </div>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-          >
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
+          <ToggleTheme dark={theme === 'dark'} onToggle={toggleTheme} />
 
           <NotificationBell />
 
