@@ -8,6 +8,8 @@ import { CommandDialog, CommandGroup, CommandInput, CommandItem, CommandList } f
 
 const MAX_MATERIALS = 6;
 
+const searchTerms = (item) => [item.subject, item.department, ...(item.tags || [])].filter(Boolean);
+
 const pages = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutGrid, keywords: ['home'] },
   { label: 'Browse materials', to: '/search', icon: Search, keywords: ['search', 'library'] },
@@ -33,7 +35,7 @@ const PortalCommandMenu = ({ open, onOpenChange }) => {
     if (!term) return [];
     const needle = term.toLowerCase();
     return materials
-      .filter((item) => `${item.title} ${item.subject || ''}`.toLowerCase().includes(needle))
+      .filter((item) => [item.title, ...searchTerms(item)].join(' ').toLowerCase().includes(needle))
       .slice(0, MAX_MATERIALS);
   }, [materials, term]);
 
@@ -59,7 +61,7 @@ const PortalCommandMenu = ({ open, onOpenChange }) => {
       <CommandList aria-label="Results">
         <CommandGroup heading="Materials">
           {matches.map((item) => (
-            <CommandItem key={item.id} value={item.title} keywords={[item.subject || '']} onSelect={run(() => navigate(`/materials/${item.id}`))}>
+            <CommandItem key={item.id} value={item.title} keywords={searchTerms(item)} onSelect={run(() => navigate(`/materials/${item.id}`))}>
               <FileText size={16} className="shrink-0" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">{item.title}</span>
               {item.subject ? <span className="max-w-[40%] truncate text-xs text-muted-foreground">{item.subject}</span> : null}

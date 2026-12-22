@@ -20,7 +20,8 @@ public interface StudyMaterialRepository extends JpaRepository<StudyMaterial, Lo
     List<StudyMaterial> findByStatusOrderByUploadedAtDesc(StudyMaterial.MaterialStatus status);
 
     @Query("SELECT s FROM StudyMaterial s WHERE s.status = 'APPROVED' AND " +
-           "(:keyword IS NULL OR LOWER(s.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(s.subject) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND " +
+           "(:keyword IS NULL OR LOWER(s.title) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(s.subject) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+           "OR LOWER(s.department) LIKE LOWER(CONCAT('%', :keyword, '%')) OR LOWER(s.tags) LIKE LOWER(CONCAT('%', :keyword, '%'))) AND " +
            "(:semester IS NULL OR s.semester = :semester) AND " +
            "(:category IS NULL OR s.category = :category) " +
            "ORDER BY s.uploadedAt DESC")

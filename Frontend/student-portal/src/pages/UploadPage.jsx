@@ -246,7 +246,7 @@ const UploadPage = () => {
 
                 <div>
                   <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300" htmlFor="department">Department</label>
-                  <input id="department" placeholder="Computer Science" className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" {...register('department')} />
+                  <input id="department" maxLength={100} placeholder="Computer Science" className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-white" {...register('department')} />
                 </div>
 
                 <div>

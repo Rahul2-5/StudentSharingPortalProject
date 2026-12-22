@@ -119,6 +119,13 @@ const MaterialCard = ({ material, onDelete, showActions = true, onDownload }) =>
         <span className="ml-auto text-xs text-slate-400 dark:text-slate-500">{formatFileSize(material.fileSize)}</span>
       </div>
 
+      {material.tags?.length > 0 && (
+        <p className="truncate text-xs text-slate-500 dark:text-slate-400" title={material.tags.join(', ')}>
+          <span className="sr-only">Tags: </span>
+          {material.tags.map((tag) => `#${tag}`).join('  ')}
+        </p>
+      )}
+
       <div className="flex items-center gap-2">
         <div className="flex items-center gap-0.5" onMouseLeave={() => setHoverStar(0)}>
           {[1, 2, 3, 4, 5].map((star) => (

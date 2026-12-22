@@ -17,12 +17,20 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.*;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 public class StudyMaterialService {
+
+    static final int MAX_TAGS = 10;
+    static final int MAX_TAG_LENGTH = 40;
+    static final int MAX_DEPARTMENT_LENGTH = 100;
 
     @Autowired
     private StudyMaterialRepository studyMaterialRepository;
@@ -41,8 +49,17 @@ public class StudyMaterialService {
                                    String description,
                                    String category,
                                    String subject,
+                                   String department,
                                    Integer semester,
+                                   List<String> tags,
                                    String uploaderEmail) throws IOException {
+
+        // Validate before anything is written to disk
+        String storedTags = joinTags(tags);
+        String storedDepartment = department == null || department.isBlank() ? null : department.trim();
+        if (storedDepartment != null && storedDepartment.length() > MAX_DEPARTMENT_LENGTH) {
+            throw new IllegalArgumentException("Department must be " + MAX_DEPARTMENT_LENGTH + " characters or fewer");
+        }
 
         User uploader = userRepository.findByEmail(uploaderEmail)
                 .orElseThrow(() -> new RuntimeException("Uploader not found"));
@@ -72,12 +89,41 @@ public class StudyMaterialService {
                 .fileSize(file.getSize())
                 .category(StudyMaterial.Category.valueOf(category))
                 .subject(subject)
+                .department(storedDepartment)
+                .tags(storedTags)
                 .semester(semester)
                 .downloadCount(0)
                 .uploader(uploader)
                 .build();
 
         return toDTO(studyMaterialRepository.save(material));
+    }
+
+    /** Trims tags and drops blanks and case-insensitive duplicates, keeping the order they were entered. */
+    private static String joinTags(List<String> tags) {
+        if (tags == null) {
+            return null;
+        }
+        Map<String, String> unique = new LinkedHashMap<>();
+        for (String entry : tags) {
+            for (String tag : splitTags(entry)) {
+                if (tag.length() > MAX_TAG_LENGTH) {
+                    throw new IllegalArgumentException("Each tag must be " + MAX_TAG_LENGTH + " characters or fewer");
+                }
+                unique.putIfAbsent(tag.toLowerCase(Locale.ROOT), tag);
+            }
+        }
+        if (unique.size() > MAX_TAGS) {
+            throw new IllegalArgumentException("You can add up to " + MAX_TAGS + " tags");
+        }
+        return unique.isEmpty() ? null : String.join(", ", unique.values());
+    }
+
+    private static List<String> splitTags(String tags) {
+        if (tags == null) {
+            return List.of();
+        }
+        return Arrays.stream(tags.split(",")).map(String::trim).filter(tag -> !tag.isEmpty()).toList();
     }
 
     public List<StudyMaterialDTO> getAll() {
@@ -218,6 +264,8 @@ public class StudyMaterialService {
                 .category(m.getCategory())
                 .status(m.getStatus())
                 .subject(m.getSubject())
+                .department(m.getDepartment())
+                .tags(splitTags(m.getTags()))
                 .semester(m.getSemester())
                 .downloadCount(m.getDownloadCount())
                 .uploadedAt(m.getUploadedAt())

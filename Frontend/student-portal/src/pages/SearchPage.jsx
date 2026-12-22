@@ -75,7 +75,7 @@ const SearchView = ({ initialKeyword }) => {
                   type="text"
                   value={keyword}
                   onChange={(event) => setKeyword(event.target.value)}
-                  placeholder="Search by title, subject, or keyword"
+                  placeholder="Search by title, subject, department, or tag"
                   className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
                 />
                 {keyword ? (
