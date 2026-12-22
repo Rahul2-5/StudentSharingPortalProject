@@ -18,7 +18,7 @@ Student Sharing Portal: a study-material sharing platform with a Spring Boot RES
 ./mvnw package                                 # build the jar
 ```
 
-Requires a local MySQL instance (`student_portal` DB, see `src/main/resources/application.properties` for credentials/URL). `spring.jpa.hibernate.ddl-auto=update` means schema is auto-migrated from entities — no separate migration step. `GEMINI_API_KEY` env var is required for AI summarization to actually call Gemini (falls back to empty key otherwise).
+Requires a local MySQL instance (`student_portal` DB, see `src/main/resources/application.properties` for credentials/URL). `spring.jpa.hibernate.ddl-auto=update` means new tables and columns are added from the entities automatically, but existing columns are not changed. MySQL stores enum fields as `ENUM` columns, so adding an enum value (e.g. to `StudyMaterial.Category`) also needs a manual `ALTER TABLE` on existing databases. `GEMINI_API_KEY` env var is required for AI summarization to actually call Gemini (falls back to empty key otherwise).
 
 ### Frontend (`Frontend/student-portal`)
 
@@ -37,14 +37,14 @@ Package root: `com.project.StudentSharingPortal`
 
 - **Controller** → **Services** → **Repository** → **Entity**, with **DTO**s used for all controller-facing request/response shapes (entities are never returned directly).
 - `Config/SecurityConfig.java` defines the auth rules: `/api/auth/**`, material listing/detail/download are public; everything under `/api/admin/**` requires `ROLE_ADMIN`; all other endpoints require authentication. Auth is stateless JWT (`JWT/JwtFilter.java`, `JWT/JwtUtil.java`) — no sessions.
-- **AI summarization pipeline** (`Services/AiSummaryService.java`): orchestrates `TextExtractionService` (Apache Tika + Tess4J/OpenCV OCR fallback for scanned docs) → `GeminiSummaryService` (calls Gemini 2.5 Flash) → caches the result on the `StudyMaterial` entity (`aiSummary`, `aiSummaryGeneratedAt`) so repeat requests are free unless `regenerate=true` is passed, in which case the caller must be the uploader or an admin.
+- **AI summarization pipeline** (`Services/AiSummaryService.java`): orchestrates `TextExtractionService` (Apache Tika + Tess4J/OpenCV OCR fallback for scanned docs) → `GeminiSummaryService` (calls the Gemini model set in `gemini.model`, currently `gemini-flash-latest`) → caches the result on the `StudyMaterial` entity (`aiSummary`, `aiSummaryGeneratedAt`) so repeat requests are free unless `regenerate=true` is passed, in which case the caller must be the uploader or an admin.
 - Only `APPROVED` materials can be summarized — moderation status gates this feature.
 - File uploads are stored on disk under `file.upload-dir` (`./uploads`), not in the DB; the DB stores metadata/paths.
 - Tesseract OCR language data lives in `tessdata/` (`tesseract.datapath`) and is required at runtime for `TextExtractionService`'s OCR fallback.
 
 ### Frontend — React 19 + Vite, client-side routed SPA
 
-- Routing in `src/App.jsx`: public routes (`/login`, `/register`) vs. protected routes wrapped in `ProtectedRoute` (`/`, `/upload`, `/profile`, `/admin`).
+- Routing in `src/routes/AppRoutes.jsx` (`src/App.jsx` only sets up the providers): public routes (`/` landing page, `/login`, `/register`, `/forbidden`), routes behind `ProtectedRoute` (`/dashboard`, `/search`, `/materials/:id`, `/upload`, `/profile`, `/notifications`), and `/admin` behind `AdminRoute`. Both guards live in `src/routes/`.
 - Global state via React Context: `context/AuthContext.jsx` (auth/JWT/user) and `context/ThemeContext.jsx` (theme), both wrapping the whole app.
 - `api/axios.js` is the single HTTP client entry point to the backend.
-- `pages/` holds route-level screens; `components/` holds shared UI (`Navbar`, `MaterialCard`, `ProtectedRoute`).
+- `pages/` holds route-level screens; `components/` holds shared UI (`MaterialCard`, `layout/Navbar`).
