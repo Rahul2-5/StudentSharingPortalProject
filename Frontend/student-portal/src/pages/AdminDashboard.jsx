@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
-import MainLayout from '../layouts/MainLayout';
 import MaterialCard from '../components/MaterialCard';
 import { useAuth } from '../context/AuthContext';
 
@@ -150,7 +149,7 @@ const AdminDashboard = () => {
   }
 
   return (
-    <MainLayout>
+    <>
       <div className="space-y-6">
         <section className="rounded-surface border border-slate-800 bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 p-6 text-white shadow-sm sm:p-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -278,7 +277,7 @@ const AdminDashboard = () => {
               <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Material management</p>
               <h2 className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">All uploaded materials</h2>
             </div>
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-800">
                 <Search size={16} className="text-slate-400" />
                 <input value={materialSearch} onChange={(event) => setMaterialSearch(event.target.value)} placeholder="Search materials" className="w-40 bg-transparent text-sm text-slate-900 outline-none dark:text-white" />
@@ -338,7 +337,7 @@ const AdminDashboard = () => {
               <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">User management</p>
               <h2 className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">Community members</h2>
             </div>
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-800">
                 <Search size={16} className="text-slate-400" />
                 <input value={userSearch} onChange={(event) => setUserSearch(event.target.value)} placeholder="Search users" className="w-40 bg-transparent text-sm text-slate-900 outline-none dark:text-white" />
@@ -392,7 +391,7 @@ const AdminDashboard = () => {
           </div>
         </section>
       </div>
-    </MainLayout>
+    </>
   );
 };
 
