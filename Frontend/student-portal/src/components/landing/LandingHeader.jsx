@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Moon, Sun } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { DynamicNavigation } from '@/components/lightswind/dynamic-navigation';
+import { ToggleTheme } from '@/components/lightswind/toggle-theme';
 
 const LINKS = [
   { id: 'browse', label: 'Browse' },
@@ -47,14 +48,7 @@ const LandingHeader = () => {
 
         <DynamicNavigation links={LINKS} active={current} label="On this page" className="mr-4 hidden lg:block" />
 
-        <button
-          type="button"
-          onClick={toggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-[var(--surface-muted)] dark:text-slate-300"
-        >
-          {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-        </button>
+        <ToggleTheme dark={theme === 'dark'} onToggle={toggleTheme} className="hover:bg-[var(--surface-muted)] dark:hover:bg-[var(--surface-muted)]" />
         {isAuthenticated ? (
           <Link to="/dashboard" className="flex h-10 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-700">Dashboard</Link>
         ) : (

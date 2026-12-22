@@ -24,7 +24,7 @@ const StampedSheet = ({ item, index }) => (
 );
 
 const NoticesHeader = ({ items, unread, show, onShow, onMarkAll, ready, failed }) => (
-  <header className="ledge overflow-hidden rounded-3xl bg-brand-900 pb-3 text-white">
+  <header className="ledge squared overflow-hidden rounded-3xl pb-3 text-white">
     <div className="flex items-end justify-between gap-10 px-5 sm:px-8">
       <div className="min-w-0 flex-1 pb-5 pt-6 sm:pb-7 sm:pt-8">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Notifications</h1>

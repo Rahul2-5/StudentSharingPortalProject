@@ -40,7 +40,7 @@ const MaterialHeader = ({ material, saved, onBookmark, onDownload, onShare }) =>
         </Link>
       </div>
 
-      <div className={`ledge flex gap-8 overflow-hidden rounded-3xl bg-brand-900 px-6 pb-3 text-white md:px-8 ${material.semester ? 'rounded-tl-none' : ''}`}>
+      <div className={`ledge squared flex gap-8 overflow-hidden rounded-3xl px-6 pb-3 text-white md:px-8 ${material.semester ? 'rounded-tl-none' : ''}`}>
         <StandingSheet
           initial={{ y: 60, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}

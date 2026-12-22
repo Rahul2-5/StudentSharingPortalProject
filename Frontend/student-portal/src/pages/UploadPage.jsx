@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -8,10 +8,13 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import FileSheet from '../components/FileSheet';
+import MaterialFace, { cardClass } from '../components/MaterialFace';
 import DropZone from '../components/upload/DropZone';
 import MeteorPanel from '../components/upload/MeteorPanel';
 import { categoryForType, formatFileSize } from '../utils/files';
+import { useAuth } from '../context/AuthContext';
 import { refreshMaterials } from '../utils/materialQueries';
+import { InteractiveCard } from '@/components/lightswind/interactive-card';
 import { SmartRadioGroup } from '@/components/lightswind/smart-radio-group';
 import { TagInput } from '@/components/lightswind/tag-input';
 
@@ -61,6 +64,21 @@ const Preview = ({ file, url }) => {
     return <iframe title={`Preview of ${file.name}`} src={url} className="h-[520px] w-full rounded-xl border border-[var(--line)] bg-white" />;
   }
   return <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">This file type can&apos;t be previewed here. Other students can download it once it is approved.</p>;
+};
+
+/** The card other students will see, filled in as the form is. Screen readers have the form itself. */
+const CardPreview = ({ control }) => {
+  const { user } = useAuth();
+  const values = useWatch({ control });
+  const name = values.title?.trim();
+  return (
+    <InteractiveCard className={`${cardClass} max-w-[340px] pb-6`} aria-hidden="true">
+      <MaterialFace
+        material={{ ...values, uploaderName: user?.name }}
+        title={<span className={`line-clamp-2 break-words ${name ? 'text-slate-900 dark:text-white' : 'text-slate-500 dark:text-slate-400'}`}>{name || 'Your title'}</span>}
+      />
+    </InteractiveCard>
+  );
 };
 
 const NEXT_STEPS = [
@@ -348,6 +366,10 @@ const UploadPage = () => {
             </form>
 
             <aside aria-labelledby="aside-heading" className="min-w-0 xl:px-2 xl:pt-7">
+              <div className="mb-10 hidden xl:block">
+                <h2 className="mb-5 text-xl font-semibold text-slate-900 dark:text-white">In the library</h2>
+                <CardPreview control={control} />
+              </div>
               <h2 id="aside-heading" className="mb-5 text-xl font-semibold text-slate-900 dark:text-white">{file ? 'Preview' : 'What happens next'}</h2>
               {file ? <Preview file={file} url={previewUrl} /> : <NextSteps />}
             </aside>

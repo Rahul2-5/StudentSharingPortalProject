@@ -1,4 +1,5 @@
 import React from 'react';
+import { MaterialSkeleton } from '../MaterialFace';
 
 export const primaryButton = 'inline-flex items-center justify-center rounded-xl bg-brand-600 px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-brand-700';
 
@@ -11,11 +12,7 @@ export const SkeletonGrid = ({ count, className }) => (
     <span className="sr-only">Loading materials…</span>
     <MaterialGrid className={className}>
       {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="surface h-64 animate-pulse rounded-3xl p-5" aria-hidden="true">
-          <div className="h-14 w-11 rounded-md bg-slate-200 dark:bg-slate-700" />
-          <div className="mt-5 h-5 w-3/4 rounded bg-slate-200 dark:bg-slate-700" />
-          <div className="mt-3 h-4 w-1/2 rounded bg-slate-100 dark:bg-slate-800" />
-        </div>
+        <MaterialSkeleton key={index} />
       ))}
     </MaterialGrid>
   </div>

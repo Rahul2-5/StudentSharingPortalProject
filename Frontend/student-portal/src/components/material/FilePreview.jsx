@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { Lens } from '@/components/lightswind/lens';
 
 /** Shows the result of useMaterialPreview. `download` is the button offered for files browsers can't show. */
 const FilePreview = ({ material, preview, download, pdfClass, imageClass }) => {
@@ -32,7 +33,7 @@ const FilePreview = ({ material, preview, download, pdfClass, imageClass }) => {
   }
   return (
     <div className="flex min-h-[260px] items-center justify-center bg-slate-100 p-4 dark:bg-slate-950">
-      <img src={url} onError={() => setBrokenUrl(url)} alt={`Preview of ${material.title}`} className={`w-auto max-w-full rounded-lg object-contain ${imageClass}`} />
+      <Lens src={url} onError={() => setBrokenUrl(url)} alt={`Preview of ${material.title}`} className={`w-auto max-w-full object-contain ${imageClass}`} />
     </div>
   );
 };

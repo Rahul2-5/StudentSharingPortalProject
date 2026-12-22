@@ -9,6 +9,7 @@ import { useNotificationActions, useNotifications } from '../../hooks/useNotific
 import { refreshMaterials } from '../../utils/materialQueries';
 import { AnimatedNotification } from '@/components/lightswind/animated-notification';
 import { NotificationDrawer } from '@/components/lightswind/notification-drawer';
+import { Tooltip } from '@/components/lightswind/tooltip';
 
 const IN_DRAWER = 20;
 const MAX_CARDS = 3;
@@ -108,21 +109,23 @@ const NotificationBell = () => {
 
   return (
     <>
-      <button
-        ref={bell}
-        type="button"
-        onClick={openDrawer}
-        aria-haspopup="dialog"
-        aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
-        className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
-      >
-        <Bell key={arrivals.round} size={18} className={arrivals.round > 0 ? 'bell-ring' : ''} aria-hidden="true" />
-        {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-semibold tabular-nums text-white" aria-hidden="true">
-            {unread > 99 ? '99+' : unread}
-          </span>
-        )}
-      </button>
+      <Tooltip content="Notifications">
+        <button
+          ref={bell}
+          type="button"
+          onClick={openDrawer}
+          aria-haspopup="dialog"
+          aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+          className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
+        >
+          <Bell key={arrivals.round} size={18} className={arrivals.round > 0 ? 'bell-ring' : ''} aria-hidden="true" />
+          {unread > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-semibold tabular-nums text-white" aria-hidden="true">
+              {unread > 99 ? '99+' : unread}
+            </span>
+          )}
+        </button>
+      </Tooltip>
 
       <NotificationDrawer
         open={open}

@@ -3,6 +3,7 @@ import React, { useId } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/components/lib/utils";
 import { MorphText } from "./morph-text";
+import { Tooltip } from "./tooltip";
 
 export interface BookmarkButtonProps {
   saved: boolean;
@@ -20,7 +21,7 @@ export function BookmarkButton({ saved, onChange, label = "Bookmark", savedLabel
   const reduce = useReducedMotion();
   const clip = useId();
 
-  return (
+  const button = (
     <motion.button
       type="button"
       whileTap={{ scale: 0.95 }}
@@ -67,6 +68,8 @@ export function BookmarkButton({ saved, onChange, label = "Bookmark", savedLabel
       {!iconOnly && <MorphText text={saved ? savedLabel : label} />}
     </motion.button>
   );
+
+  return iconOnly ? <Tooltip content={saved ? "Remove bookmark" : "Bookmark"}>{button}</Tooltip> : button;
 }
 
 export default BookmarkButton;

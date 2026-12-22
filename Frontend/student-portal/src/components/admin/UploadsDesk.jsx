@@ -209,15 +209,15 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
   };
 
   const announce = (material, next, from) => toast.success((item) => (
-    <span className="flex items-center gap-4">
-      <span className="min-w-0 break-words">“{material.title}” {DECISIONS[next].done}.</span>
+    <span className="flex items-center gap-3">
+      <span className="min-w-0 flex-1 break-words">“{material.title}” {DECISIONS[next].done}.</span>
       <button
         type="button"
         onClick={() => {
           toast.dismiss(item.id);
           undo(material, from);
         }}
-        className="shrink-0 rounded-lg px-2 py-1 font-semibold text-brand-700 hover:bg-brand-50"
+        className="shrink-0 rounded-lg bg-brand-100 px-2.5 py-1 font-semibold text-brand-800 transition-colors hover:bg-brand-200 dark:bg-brand-900 dark:text-brand-100 dark:hover:bg-brand-800"
       >
         Undo
       </button>
