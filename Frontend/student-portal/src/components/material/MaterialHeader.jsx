@@ -34,9 +34,9 @@ const MaterialHeader = ({ material, saved, onBookmark, onDownload, onShare }) =>
             <span className="absolute bottom-0 left-full h-4 w-4 bg-[radial-gradient(circle_at_100%_0,transparent_15.5px,#312e81_16px)]" aria-hidden="true" />
           </Link>
         ) : <span />}
-        <Link to={`/search${state?.search || ''}`} className="mb-2.5 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
+        <Link to={state?.back?.to || `/search${state?.search || ''}`} className="mb-2.5 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
           <ArrowLeft size={16} aria-hidden="true" />
-          Back to search
+          {state?.back?.label || 'Back to search'}
         </Link>
       </div>
 

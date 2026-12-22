@@ -18,7 +18,7 @@ The people and files in these screenshots are demo data.
 - **AI summaries** of approved materials. A summary is saved, so it is only generated once.
 - **Ratings** from 1 to 5 stars, and bookmarks saved in the browser.
 - **Profile** with charts of your own uploads, downloads and average rating.
-- **Admin page** to approve or reject uploads and see the registered users.
+- **Admin page** to check each file and approve or reject uploads, one at a time or several at once. It also shows library numbers and the registered users.
 - Light and dark mode, phone to desktop layouts, and a Ctrl/Cmd + K menu.
 
 ## Built with
@@ -121,6 +121,7 @@ Send the token from login as `Authorization: Bearer <token>`.
 | DELETE | `/api/materials/{id}` | Uploader or admin | Delete a material |
 | PUT | `/api/users/me` | Logged in | Update your profile |
 | PUT | `/api/users/me/password` | Logged in | Change your password |
+| GET | `/api/admin/materials` | Admin | All uploads of every status, newest first |
 | GET | `/api/admin/materials/pending` | Admin | Uploads waiting for approval |
 | PUT | `/api/admin/materials/{id}/status?status=APPROVED` | Admin | Set `APPROVED`, `REJECTED` or `PENDING` |
 | GET | `/api/admin/materials/users` | Admin | List the users |

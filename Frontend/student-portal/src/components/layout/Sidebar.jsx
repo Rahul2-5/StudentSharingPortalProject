@@ -5,6 +5,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Bell, BookOpen, ChevronLeft, LayoutGrid, LogOut, Search, ShieldCheck, Upload, UserCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { initialOf } from '../../utils/names';
 
 const LINKS = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutGrid },
@@ -101,7 +102,7 @@ export const SidebarContent = ({ collapsed = false, inDrawer = false, onNavigate
 
       <div className={`flex shrink-0 gap-3 border-t border-brand-900/10 py-4 dark:border-white/10 ${collapsed ? 'flex-col items-center px-0' : 'items-center pl-[18px] pr-3'}`}>
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-700 font-display text-base font-semibold text-white" aria-hidden="true">
-          {name.charAt(0).toUpperCase()}
+          {initialOf(name)}
         </span>
         <div className={collapsed ? 'sr-only' : 'min-w-0 flex-1'}>
           <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{name}</p>

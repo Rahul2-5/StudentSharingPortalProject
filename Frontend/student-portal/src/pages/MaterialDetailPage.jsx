@@ -11,7 +11,7 @@ import SummaryNote from '../components/material/SummaryNote';
 import { useAuth } from '../context/AuthContext';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { recordDownload } from '../hooks/useRecentDownloads';
-import { describeFile, formatFileSize } from '../utils/files';
+import { describeFile, formatFileSize, saveFile } from '../utils/files';
 import { findRelated } from '../utils/relatedMaterials';
 import { copyText } from '@/components/lightswind/copy-button';
 
@@ -86,14 +86,7 @@ const MaterialDetailView = ({ id }) => {
           if (size) setProgress((loaded / size) * 100);
         },
       });
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', material.fileName || 'material');
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
+      saveFile(new Blob([response.data]), material.fileName);
       recordDownload(material);
       queryClient.setQueryData(['material-detail', id], (current) => current && { ...current, downloadCount: (current.downloadCount || 0) + 1 });
     } catch (failure) {

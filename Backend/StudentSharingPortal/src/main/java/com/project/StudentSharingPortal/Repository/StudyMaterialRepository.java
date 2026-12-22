@@ -17,6 +17,8 @@ public interface StudyMaterialRepository extends JpaRepository<StudyMaterial, Lo
     @Query("SELECT s FROM StudyMaterial s WHERE s.status = 'APPROVED'")
     List<StudyMaterial> findAllApproved();
 
+    List<StudyMaterial> findAllByOrderByUploadedAtDesc();
+
     List<StudyMaterial> findByStatusOrderByUploadedAtDesc(StudyMaterial.MaterialStatus status);
 
     @Query("SELECT s FROM StudyMaterial s WHERE s.status = 'APPROVED' AND " +
