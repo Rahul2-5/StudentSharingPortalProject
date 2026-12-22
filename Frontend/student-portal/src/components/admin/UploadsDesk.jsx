@@ -8,6 +8,7 @@ import { DECISIONS } from './useModeration';
 import { fieldClass, linkButton, primaryButton } from './styles';
 import { formatDate } from '../../utils/dates';
 import { formatFileSize } from '../../utils/files';
+import { focusAfterRemoval } from '../../utils/focus';
 import { EntityGrid, sortRows } from '@/components/lightswind/entity-grid';
 
 const TYPES = [
@@ -196,8 +197,7 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
   const chosen = rows.filter((item) => picked.has(item.id));
   const back = { to: `/admin${window.location.search}`, label: 'Back to Admin' };
 
-  const focusUpload = (id) => window.requestAnimationFrame(() => {
-    if (document.activeElement && document.activeElement !== document.body) return;
+  const focusUpload = (id) => focusAfterRemoval(() => {
     (document.getElementById(`upload-${id}`) || heading.current)?.focus({ preventScroll: true });
   });
 

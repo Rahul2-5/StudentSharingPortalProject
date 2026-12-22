@@ -55,6 +55,9 @@ Package root: `com.project.StudentSharingPortal`
 - Routing in `src/routes/AppRoutes.jsx` (`src/App.jsx` only sets up the providers): public routes (`/` landing page, `/login`, `/register`, `/forbidden`), routes behind `ProtectedRoute` (`/dashboard`, `/search`, `/materials/:id`, `/upload`, `/profile`, `/notifications`), and `/admin` behind `AdminRoute`. Both guards live in `src/routes/`.
 - `layouts/MainLayout.jsx` (sidebar, top bar, footer) is a layout route around every signed-in page, so it stays mounted during navigation. Pages return only their own content; do not wrap them in it again.
 - `layouts/AuthLayout.jsx` is the split screen around `/login` and `/register`. It also decides where a signed-in user goes next: the page they first asked for, else `/admin` for admins and `/dashboard` for students. The login and register forms only call `login()`.
+- The landing page is public and has its own menu (`components/landing/LandingHeader.jsx`). Do not put `layout/Navbar` on it: the bell calls a private endpoint, and the 401 sends visitors to `/login`. Its dashboard pictures are in `assets/landing/`; retake them when the dashboard changes.
+- `GET /api/materials` returns the oldest first, so sort by `uploadedAt` before showing "latest".
+- When a button removes itself from the page, use `focusAfterRemoval` (`utils/focus.js`) to move the keyboard focus on.
 - `hooks/useNotifications.js` is the only place that loads or changes notifications. The bell in the top bar checks for new ones every minute.
 - Global state via React Context: `context/AuthContext.jsx` (auth/JWT/user) and `context/ThemeContext.jsx` (theme), both wrapping the whole app.
 - `api/axios.js` is the single HTTP client entry point to the backend.

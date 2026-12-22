@@ -156,7 +156,6 @@ The tests need MySQL running, and Tesseract on macOS or Linux. The frontend has 
 
 ## Known limits
 
-- The numbers on the landing page are sample content for now.
 - Notifications cover what happened since that feature was added, not earlier approvals and ratings. The website looks for new ones once a minute.
 - Scanned PDFs can't be summarised, because text is only read from images and from PDFs that contain real text.
 - Images need clear, readable text to be summarised. A diagram with only a few labels may not work.

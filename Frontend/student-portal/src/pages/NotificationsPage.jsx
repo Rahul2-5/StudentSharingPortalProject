@@ -6,6 +6,7 @@ import { useAddressFilters } from '../hooks/useAddressFilters';
 import { useNotificationActions, useNotifications } from '../hooks/useNotifications';
 import useNow from '../hooks/useNow';
 import { daysAgo } from '../utils/dates';
+import { focusAfterRemoval } from '../utils/focus';
 
 // The backend sends no more than this.
 const LIMIT = 100;
@@ -88,7 +89,10 @@ const NotificationsPage = () => {
         unread={unread}
         show={show}
         onShow={(value) => update({ show: value === 'all' ? '' : value })}
-        onMarkAll={() => markAllRead(data[0].id).then(() => document.activeElement === document.body && lists.current?.focus())}
+        onMarkAll={(event) => {
+          focusAfterRemoval(() => lists.current?.focus(), event.currentTarget);
+          markAllRead(data[0].id);
+        }}
         ready={Boolean(data)}
         failed={isError}
       />

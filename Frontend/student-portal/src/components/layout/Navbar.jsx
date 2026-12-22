@@ -7,8 +7,9 @@ import { CommandShortcut } from '@/components/lightswind/command-menu';
 import PortalCommandMenu from './PortalCommandMenu';
 import NotificationBell from '../notifications/NotificationBell';
 import { initialOf } from '../../utils/names';
+import { isMac } from '../../utils/platform';
 
-const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
+const shortcutLabel = isMac ? '⌘K' : 'Ctrl K';
 
 const Navbar = ({ onMenuClick, menuButtonRef }) => {
   const { user, logout } = useAuth();

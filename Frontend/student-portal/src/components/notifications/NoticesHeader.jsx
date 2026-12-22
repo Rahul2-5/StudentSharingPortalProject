@@ -1,39 +1,27 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Star } from 'lucide-react';
 import FileSheet from '../FileSheet';
-import { KINDS } from './kinds';
+import Stamp from '../Stamp';
 import { ExclusiveTab } from '@/components/lightswind/exclusive-tab';
 
 const Sheet = motion.div;
-const Stamp = motion.span;
 const SHEETS = 3;
 const TILT = [-11, 7, -5];
 
 /** The latest uploads stand on the shelf, each with the stamp it was given. */
-const StampedSheet = ({ item, index }) => {
-  const { stamp, ink } = KINDS[item.type];
-  return (
-    <Sheet
-      layout="position"
-      initial={{ y: 60, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      exit={{ y: 60, opacity: 0, transition: { duration: 0.2, ease: [0.23, 1, 0.32, 1] } }}
-      transition={{ type: 'spring', stiffness: 190, damping: 23, delay: index * 0.05 }}
-      className={`relative w-28 lg:w-32 ${index === SHEETS - 1 ? 'hidden lg:block' : ''}`}
-    >
-      <FileSheet category={item.materialCategory} alwaysLight size="lg" className="!rounded-b-none" />
-      <Stamp
-        initial={{ scale: 1.5, opacity: 0, rotate: TILT[index] }}
-        animate={{ scale: 1, opacity: 1, rotate: TILT[index] }}
-        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1], delay: 0.35 + index * 0.12 }}
-        className={`absolute inset-x-0 top-[44%] mx-auto flex w-max items-center gap-1 rounded-lg border-[3px] bg-white/75 px-2 py-0.5 font-display text-lg font-bold ${ink}`}
-      >
-        {stamp || <>{item.score}<Star size={17} className="fill-current" /></>}
-      </Stamp>
-    </Sheet>
-  );
-};
+const StampedSheet = ({ item, index }) => (
+  <Sheet
+    layout="position"
+    initial={{ y: 60, opacity: 0 }}
+    animate={{ y: 0, opacity: 1 }}
+    exit={{ y: 60, opacity: 0, transition: { duration: 0.2, ease: [0.23, 1, 0.32, 1] } }}
+    transition={{ type: 'spring', stiffness: 190, damping: 23, delay: index * 0.05 }}
+    className={`relative w-28 lg:w-32 ${index === SHEETS - 1 ? 'hidden lg:block' : ''}`}
+  >
+    <FileSheet category={item.materialCategory} alwaysLight size="lg" className="!rounded-b-none" />
+    <Stamp type={item.type} score={item.score} tilt={TILT[index]} delay={0.35 + index * 0.12} />
+  </Sheet>
+);
 
 const NoticesHeader = ({ items, unread, show, onShow, onMarkAll, ready, failed }) => (
   <header className="ledge overflow-hidden rounded-3xl bg-brand-900 pb-3 text-white">
