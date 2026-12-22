@@ -60,7 +60,7 @@ class StudyMaterialServiceUploadTest {
 
     private StudyMaterialDTO upload(String department, List<String> tags) throws IOException {
         MockMultipartFile file = new MockMultipartFile("file", "notes.pdf", "application/pdf", new byte[]{1});
-        return studyMaterialService.upload(file, "Notes", null, "PDF", "OS", department, 3, tags, EMAIL);
+        return studyMaterialService.upload(file, "Notes", null, StudyMaterial.Category.OTHER, "OS", department, 3, tags, EMAIL);
     }
 
     private long storedFiles() throws IOException {

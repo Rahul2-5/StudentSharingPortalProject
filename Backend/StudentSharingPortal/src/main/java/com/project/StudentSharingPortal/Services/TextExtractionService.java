@@ -34,18 +34,20 @@ public class TextExtractionService {
         Path filePath = Paths.get(material.getFilePath());
 
         String text;
-        if (category == StudyMaterial.Category.PDF || category == StudyMaterial.Category.PPT) {
-            text = extractWithTika(filePath);
-        } else if (category == StudyMaterial.Category.IMAGE) {
+        if (category == StudyMaterial.Category.IMAGE || (category == StudyMaterial.Category.OTHER && isImage(material))) {
             text = extractWithOcr(filePath);
         } else {
-            throw new RuntimeException("Unsupported category for text extraction: " + category);
+            text = extractWithTika(filePath);
         }
 
         if (text == null || text.isBlank()) {
             throw new RuntimeException("Could not extract readable text from this file");
         }
         return text;
+    }
+
+    private static boolean isImage(StudyMaterial material) {
+        return material.getFileType() != null && material.getFileType().startsWith("image/");
     }
 
     private String extractWithTika(Path filePath) {
