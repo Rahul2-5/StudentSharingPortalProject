@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
@@ -23,11 +23,13 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
+import { useBookmarks } from '../hooks/useBookmarks';
+import { useMaterials } from '../hooks/useMaterials';
 import MaterialCard from '../components/MaterialCard';
 import MainLayout from '../layouts/MainLayout';
 import { useAuth } from '../context/AuthContext';
+import { CountUp } from '@/components/lightswind/count-up';
 
-const BOOKMARKS_KEY = 'dashboard_bookmarks';
 const RECENT_DOWNLOADS_KEY = 'dashboard_recent_downloads';
 
 const statusStyles = {
@@ -67,13 +69,9 @@ const ProfilePage = () => {
     semester: user?.semester || '',
   });
   const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
-  const [bookmarks, setBookmarks] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  });
+  const { bookmarkIds, toggleBookmark } = useBookmarks();
+  const { data: materials = [], isLoading: materialsLoading, isError: materialsError, refetch: refetchMaterials } = useMaterials();
+  const bookmarks = useMemo(() => materials.filter((material) => bookmarkIds.includes(material.id)), [materials, bookmarkIds]);
   const [recentDownloads] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(RECENT_DOWNLOADS_KEY) || '[]');
@@ -105,7 +103,7 @@ const ProfilePage = () => {
       uploads: uploads.length,
       downloads: totalDownloads,
       bookmarks: bookmarks.length,
-      rating: averageRating.toFixed(1),
+      rating: averageRating,
     };
   }, [uploads, bookmarks.length]);
 
@@ -114,9 +112,7 @@ const ProfilePage = () => {
   };
 
   const removeBookmark = (materialId) => {
-    const next = bookmarks.filter((item) => item.id !== materialId);
-    setBookmarks(next);
-    localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+    toggleBookmark(materialId);
     toast.success('Bookmark removed');
   };
 
@@ -254,6 +250,18 @@ const ProfilePage = () => {
       );
     }
 
+    if (materialsLoading) return <SkeletonCard />;
+
+    if (materialsError) {
+      return (
+        <EmptyState
+          title="Unable to load"
+          subtitle="Your bookmarks could not be loaded right now."
+          action={<button type="button" onClick={() => refetchMaterials()} className="mt-4 rounded-2xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Try again</button>}
+        />
+      );
+    }
+
     if (!bookmarks.length) {
       return <EmptyState title="No bookmarks yet" subtitle="Save useful materials to revisit them later." />;
     }
@@ -264,10 +272,10 @@ const ProfilePage = () => {
           <div key={material.id} className="rounded-surface border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-semibold text-slate-900 dark:text-white">{material.title}</p>
+                <Link to={`/materials/${material.id}`} className="font-semibold text-slate-900 hover:text-brand-600 dark:text-white dark:hover:text-brand-400">{material.title}</Link>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{material.subject || 'Saved material'}</p>
               </div>
-              <button onClick={() => removeBookmark(material.id)} className="rounded-full p-2 text-rose-500 transition hover:bg-rose-50 dark:hover:bg-rose-950/30">
+              <button type="button" aria-label={`Remove ${material.title} from bookmarks`} onClick={() => removeBookmark(material.id)} className="rounded-full p-2 text-rose-500 transition hover:bg-rose-50 dark:hover:bg-rose-950/30">
                 <Trash2 size={16} />
               </button>
             </div>
@@ -406,7 +414,7 @@ const ProfilePage = () => {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Uploads</p>
-                <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">{stats.uploads}</p>
+                <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white"><CountUp value={stats.uploads} /></p>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Shared by you</p>
               </div>
               <div className="rounded-2xl bg-brand-100 p-3 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300"><Upload size={18} /></div>
@@ -416,7 +424,7 @@ const ProfilePage = () => {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Downloads</p>
-                <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">{stats.downloads}</p>
+                <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white"><CountUp value={stats.downloads} /></p>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Across your uploads</p>
               </div>
               <div className="rounded-2xl bg-emerald-100 p-3 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"><Download size={18} /></div>
@@ -426,7 +434,7 @@ const ProfilePage = () => {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Bookmarks</p>
-                <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">{stats.bookmarks}</p>
+                <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white"><CountUp value={stats.bookmarks} /></p>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Saved for later</p>
               </div>
               <div className="rounded-2xl bg-amber-100 p-3 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300"><BookMarked size={18} /></div>
@@ -436,7 +444,7 @@ const ProfilePage = () => {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Average Rating</p>
-                <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">{stats.rating}</p>
+                <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white"><CountUp value={stats.rating} decimals={1} /></p>
                 <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Your shared work</p>
               </div>
               <div className="rounded-2xl bg-rose-100 p-3 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"><Star size={18} /></div>
