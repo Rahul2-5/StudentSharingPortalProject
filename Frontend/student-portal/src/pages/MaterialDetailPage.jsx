@@ -17,6 +17,7 @@ import {
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import { useBookmarks } from '../hooks/useBookmarks';
+import { recordDownload } from '../hooks/useRecentDownloads';
 import MaterialCard from '../components/MaterialCard';
 import MainLayout from '../layouts/MainLayout';
 import { AiLoadingState } from '@/components/lightswind/ai-loading-state';
@@ -151,6 +152,7 @@ const MaterialDetailView = ({ id }) => {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
+      if (material) recordDownload(material);
     } catch (error) {
       toast.error('Download failed.');
       throw error;

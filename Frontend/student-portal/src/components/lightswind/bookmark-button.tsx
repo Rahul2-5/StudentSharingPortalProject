@@ -9,12 +9,14 @@ export interface BookmarkButtonProps {
   onChange: (saved: boolean) => void;
   label?: string;
   savedLabel?: string;
+  /** Hide the text; the label is still read out. */
+  iconOnly?: boolean;
   className?: string;
 }
 
 const RIBBON = "M7 3.5h10a1 1 0 0 1 1 1V20l-6-4-6 4V4.5a1 1 0 0 1 1-1Z";
 
-export function BookmarkButton({ saved, onChange, label = "Bookmark", savedLabel = "Bookmarked", className }: BookmarkButtonProps) {
+export function BookmarkButton({ saved, onChange, label = "Bookmark", savedLabel = "Bookmarked", iconOnly = false, className }: BookmarkButtonProps) {
   const reduce = useReducedMotion();
   const clip = useId();
 
@@ -28,7 +30,8 @@ export function BookmarkButton({ saved, onChange, label = "Bookmark", savedLabel
       aria-label={label}
       aria-pressed={saved}
       className={cn(
-        "inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-2xl border px-4 py-3 text-sm font-semibold transition-colors",
+        "inline-flex select-none items-center justify-center gap-2 overflow-hidden border text-sm font-semibold transition-colors",
+        iconOnly ? "h-9 w-9 shrink-0 rounded-xl" : "rounded-2xl px-4 py-3",
         saved
           ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-400"
           : "border-slate-200 bg-white text-slate-700 hover:border-brand-200 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-brand-800 dark:hover:text-brand-400",
@@ -61,7 +64,7 @@ export function BookmarkButton({ saved, onChange, label = "Bookmark", savedLabel
         </g>
         <path d={RIBBON} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
       </motion.svg>
-      <MorphText text={saved ? savedLabel : label} />
+      {!iconOnly && <MorphText text={saved ? savedLabel : label} />}
     </motion.button>
   );
 }

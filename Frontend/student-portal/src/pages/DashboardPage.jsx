@@ -1,333 +1,356 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  BookMarked,
-  Bookmark,
-  Clock3,
-  Download,
-  MessageCircle,
-  Search,
-  Sparkles,
-  Star,
-  Upload,
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Search, Upload } from 'lucide-react';
+import api from '../api/axios';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useMaterials } from '../hooks/useMaterials';
+import { useRecentDownloads } from '../hooks/useRecentDownloads';
+import FileSheet from '../components/FileSheet';
 import MaterialCard from '../components/MaterialCard';
+import SemesterShelf from '../components/dashboard/SemesterShelf';
 import MainLayout from '../layouts/MainLayout';
 import { useAuth } from '../context/AuthContext';
 import { CountUp } from '@/components/lightswind/count-up';
 
-const RECENT_DOWNLOADS_KEY = 'dashboard_recent_downloads';
+const CARDS_SHOWN = 6;
 
-const formatDate = (value) => {
-  if (!value) return 'Recently added';
-  return new Date(value).toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+const TABS = [
+  { key: 'latest', label: 'Latest' },
+  { key: 'forYou', label: 'For you' },
+  { key: 'saved', label: 'Saved' },
+];
+
+const primaryButton = 'inline-flex items-center justify-center rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700';
+
+/** Materials for the student's semester or program, best rated first. Leaves out their own uploads. */
+const recommend = (materials, user) => {
+  const program = user?.program?.trim().toLowerCase() || '';
+  const matchesProgram = (value) => {
+    const text = value?.trim().toLowerCase() || '';
+    return Boolean(program && text) && (text.includes(program) || program.includes(text));
+  };
+
+  return materials
+    .filter((material) => material.uploaderId !== user?.userId)
+    .filter((material) => (user?.semester && String(material.semester) === String(user.semester))
+      || matchesProgram(material.department)
+      || matchesProgram(material.subject))
+    .sort((a, b) => Number(b.averageRating || 0) - Number(a.averageRating || 0));
 };
 
-const EmptyState = ({ title, subtitle, action }) => (
-  <div className="rounded-surface border border-dashed border-slate-300 bg-slate-50 p-6 text-center dark:border-slate-700 dark:bg-slate-800/60">
-    <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-400 dark:text-slate-500">{title}</p>
-    <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>
-    {action}
+const EmptyState = ({ title, children, action }) => (
+  <div className="rounded-3xl border border-dashed border-slate-300 px-6 py-10 text-center dark:border-slate-700 lg:col-span-2">
+    <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
+    <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400">{children}</p>
+    {action && <div className="mt-5">{action}</div>}
   </div>
 );
 
 const SkeletonCard = () => (
-  <div className="rounded-surface border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-    <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200 dark:bg-slate-700" />
-    <div className="mt-3 h-3 w-full animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
-    <div className="mt-2 h-3 w-5/6 animate-pulse rounded bg-slate-100 dark:bg-slate-800" />
-    <div className="mt-4 h-10 w-full animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+  <div className="surface animate-pulse rounded-3xl p-5" aria-hidden="true">
+    <div className="h-14 w-11 rounded-md bg-slate-200 dark:bg-slate-700" />
+    <div className="mt-4 h-5 w-3/4 rounded bg-slate-200 dark:bg-slate-700" />
+    <div className="mt-2 h-4 w-1/2 rounded bg-slate-100 dark:bg-slate-800" />
+    <div className="mt-8 h-4 w-2/3 rounded bg-slate-100 dark:bg-slate-800" />
+    <div className="mt-6 h-10 rounded-xl bg-slate-100 dark:bg-slate-800" />
   </div>
 );
 
-const DashboardPage = () => {
-  const { user } = useAuth();
-  const { bookmarkIds, toggleBookmark } = useBookmarks();
-  const [recentDownloads, setRecentDownloads] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(RECENT_DOWNLOADS_KEY) || '[]');
-    } catch {
-      return [];
-    }
-  });
+const LibraryTabs = ({ active, onChange, savedCount }) => {
+  const refs = useRef([]);
 
-  const { data: materials = [], isLoading, isError, error, refetch } = useMaterials();
-
-  const sortedMaterials = useMemo(() => {
-    return [...materials].sort((a, b) => new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0));
-  }, [materials]);
-
-  const recentUploads = useMemo(() => sortedMaterials.slice(0, 4), [sortedMaterials]);
-
-  const bookmarkedMaterials = useMemo(() => {
-    return sortedMaterials.filter((material) => bookmarkIds.includes(material.id));
-  }, [bookmarkIds, sortedMaterials]);
-
-  const stats = useMemo(() => {
-    const totalUploads = materials.length;
-    const totalDownloads = materials.reduce((sum, material) => sum + Number(material.downloadCount || 0), 0);
-    const averageRating = materials.length
-      ? materials.reduce((sum, material) => sum + Number(material.averageRating || 0), 0) / materials.length
-      : 0;
-
-    return [
-      { title: 'Total Uploads', value: totalUploads, hint: 'Shared by the community', icon: Upload, tone: 'bg-brand-100 text-brand-700' },
-      { title: 'Total Downloads', value: totalDownloads, hint: 'Across available resources', icon: Download, tone: 'bg-emerald-100 text-emerald-700' },
-      { title: 'Bookmarks', value: bookmarkedMaterials.length, hint: 'Saved for later', icon: BookMarked, tone: 'bg-amber-100 text-amber-700' },
-      { title: 'Average Rating', value: averageRating, decimals: 1, hint: 'Across visible materials', icon: Star, tone: 'bg-rose-100 text-rose-700' },
-    ];
-  }, [bookmarkedMaterials.length, materials]);
-
-  const recentActivity = useMemo(() => {
-    const items = sortedMaterials.slice(0, 8).flatMap((material) => [
-      { type: 'upload', title: `Uploaded ${material.title}`, time: material.uploadedAt || new Date().toISOString(), icon: Upload },
-      ...(Number(material.downloadCount) > 0 ? [{ type: 'download', title: `${material.downloadCount} download${material.downloadCount === 1 ? '' : 's'} for ${material.title}`, time: material.uploadedAt || new Date().toISOString(), icon: Download }] : []),
-      ...(Number(material.averageRating) > 0 ? [{ type: 'rating', title: `Rated ${Number(material.averageRating).toFixed(1)} ★ for ${material.title}`, time: material.uploadedAt || new Date().toISOString(), icon: Star }] : []),
-      ...(material.description ? [{ type: 'comment', title: `Added context for ${material.title}`, time: material.uploadedAt || new Date().toISOString(), icon: MessageCircle }] : []),
-    ]);
-
-    return items.sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 8);
-  }, [sortedMaterials]);
-
-  const userSemester = user?.semester;
-  const userDepartment = user?.department?.toLowerCase() || '';
-
-  const recommendedMaterials = useMemo(() => {
-    const preferred = sortedMaterials.filter((material) => {
-      if (!userSemester && !userDepartment) return true;
-      const semesterMatch = userSemester ? String(material.semester) === String(userSemester) : false;
-      const departmentMatch = userDepartment
-        ? `${material.subject || ''} ${material.department || ''}`.toLowerCase().includes(userDepartment)
-        : false;
-      return semesterMatch || departmentMatch;
-    });
-    return preferred.length ? preferred.slice(0, 4) : sortedMaterials.slice(0, 4);
-  }, [sortedMaterials, userDepartment, userSemester]);
-
-  const recordDownload = (material) => {
-    const next = [
-      { id: material.id, title: material.title, subject: material.subject, uploadedAt: material.uploadedAt || new Date().toISOString() },
-      ...recentDownloads.filter((item) => item.id !== material.id),
-    ].slice(0, 6);
-    setRecentDownloads(next);
-    localStorage.setItem(RECENT_DOWNLOADS_KEY, JSON.stringify(next));
+  const handleKeyDown = (event, index) => {
+    const last = TABS.length - 1;
+    const next = {
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    onChange(TABS[next].key);
+    refs.current[next]?.focus();
   };
 
   return (
-    <MainLayout>
-      <div className="space-y-6">
-        <section className="rounded-surface border border-brand-800 bg-gradient-to-br from-brand-700 to-brand-900 p-6 text-white shadow-sm sm:p-8">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.3em] text-brand-200">Student dashboard</p>
-              <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Welcome back, {user?.name || 'student'}</h1>
-              <p className="mt-3 max-w-2xl text-sm text-brand-100 sm:text-base">
-                Stay on top of your study resources, discover what peers are sharing, and keep your favorite materials close at hand.
-              </p>
-            </div>
-            <div className="rounded-surface border border-white/15 bg-white/10 px-4 py-3 backdrop-blur">
-              <p className="text-sm text-brand-200">Today</p>
-              <p className="mt-1 text-lg font-semibold">{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
-            </div>
-          </div>
+    <div role="tablist" aria-label="Library" className="flex rounded-xl border border-[var(--line)] bg-[var(--surface-muted)] p-1">
+      {TABS.map((tab, index) => {
+        const selected = tab.key === active;
+        return (
+          <button
+            key={tab.key}
+            ref={(node) => { refs.current[index] = node; }}
+            type="button"
+            role="tab"
+            id={`library-tab-${tab.key}`}
+            aria-selected={selected}
+            aria-controls="library-panel"
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onChange(tab.key)}
+            onKeyDown={(event) => handleKeyDown(event, index)}
+            className={`relative flex-1 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+              selected ? 'text-brand-700 dark:text-white' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+            }`}
+          >
+            {selected && (
+              <TabPill
+                layoutId="library-tab"
+                // Slide on a tab change only, not when content above moves the tabs.
+                layoutDependency={active}
+                transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+                className="absolute inset-0 rounded-lg bg-white shadow-sm dark:bg-brand-700"
+              />
+            )}
+            <span className="relative">
+              {tab.label}
+              {tab.key === 'saved' && savedCount > 0 && ` (${savedCount})`}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link to="/upload" className="inline-flex items-center justify-center rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50">
-              <Upload size={16} className="mr-2" />
-              Upload material
-            </Link>
-            <Link to="/search" className="inline-flex items-center justify-center rounded-2xl border border-white/30 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20">
-              <Search size={16} className="mr-2" />
-              Browse materials
-            </Link>
-          </div>
-        </section>
+const TabPill = motion.span;
 
-        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {stats.map((stat) => {
-            const Icon = stat.icon;
+const DateTile = ({ value }) => {
+  const date = new Date(value);
+  return (
+    <span className="flex h-12 w-11 shrink-0 flex-col items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface-muted)]">
+      <span className="text-xs leading-none text-slate-500 dark:text-slate-400">{date.toLocaleDateString('en-IN', { month: 'short' })}</span>
+      <span className="mt-1 font-display text-base font-semibold leading-none text-slate-900 dark:text-white">{date.getDate()}</span>
+    </span>
+  );
+};
+
+const RecentDownloads = ({ materials }) => {
+  const downloads = useRecentDownloads();
+  const categoryOf = (item) => item.category || materials.find((material) => material.id === item.id)?.category;
+  return (
+    <section className="surface rounded-3xl p-6" aria-labelledby="downloads-heading">
+      <h2 id="downloads-heading" className="text-lg font-semibold text-slate-900 dark:text-white">Recent downloads</h2>
+      {downloads.length === 0 ? (
+        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Files you download show up here, so you can find them again.</p>
+      ) : (
+        <ul className="mt-4 space-y-1">
+          {downloads.map((item) => (
+            <li key={item.id}>
+              <Link to={`/materials/${item.id}`} className="-mx-2 flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-[var(--surface-muted)]">
+                {item.downloadedAt ? <DateTile value={item.downloadedAt} /> : <FileSheet category={categoryOf(item)} className="!h-12" />}
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">{item.title}</span>
+                  {item.subject && <span className="block truncate text-sm text-slate-500 dark:text-slate-400">{item.subject}</span>}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+};
+
+const UPLOAD_STATUSES = [
+  { key: 'APPROVED', label: 'Live in the library', dot: 'bg-emerald-500' },
+  { key: 'PENDING', label: 'Waiting for approval', dot: 'bg-amber-500' },
+  { key: 'REJECTED', label: 'Not approved', dot: 'bg-rose-500' },
+];
+
+const YourUploads = () => {
+  // Same cache entry as the Profile page.
+  const { data: uploads = [], isLoading, isError } = useQuery({
+    queryKey: ['profile-uploads'],
+    queryFn: async () => {
+      const res = await api.get('/api/materials/my');
+      return Array.isArray(res.data) ? res.data : [];
+    },
+  });
+
+  let body;
+  if (isLoading) {
+    body = <div className="mt-4 h-20 animate-pulse rounded-xl bg-brand-100 dark:bg-brand-900/60" aria-hidden="true" />;
+  } else if (isError) {
+    body = <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">Your uploads couldn&apos;t be loaded. Refresh the page to try again.</p>;
+  } else if (uploads.length === 0) {
+    body = (
+      <>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">You haven&apos;t shared anything yet. Notes that helped you will help someone else.</p>
+        <Link to="/upload" className={`${primaryButton} mt-4`}>Upload your first file</Link>
+      </>
+    );
+  } else {
+    body = (
+      <>
+        <dl className="mt-4 space-y-2.5">
+          {UPLOAD_STATUSES.map(({ key, label, dot }) => {
+            const count = uploads.filter((item) => (item.status || 'PENDING') === key).length;
+            if (key === 'REJECTED' && count === 0) return null;
             return (
-              <div key={stat.title} className="glass-card rounded-surface p-4 transition hover:-translate-y-0.5 sm:p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.title}</p>
-                    <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white"><CountUp value={stat.value} decimals={stat.decimals} /></p>
-                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{stat.hint}</p>
-                  </div>
-                  <div className={`rounded-2xl p-3 ${stat.tone}`}>
-                    <Icon size={18} />
-                  </div>
-                </div>
+              <div key={key} className="flex items-center justify-between gap-3 text-sm">
+                <dt className="flex items-center gap-2.5 text-slate-700 dark:text-slate-200">
+                  <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
+                  {label}
+                </dt>
+                <dd className="font-display text-base font-semibold tabular-nums text-slate-900 dark:text-white">{count}</dd>
               </div>
             );
           })}
-        </section>
+        </dl>
+        <Link to="/profile" className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">See your uploads</Link>
+      </>
+    );
+  }
 
-        <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-          <section className="glass-surface rounded-surface p-5 sm:p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Recent uploads</p>
-                <h2 className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">Fresh materials from your community</h2>
-              </div>
-              <Link to="/search" className="inline-flex items-center text-sm font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300">
-                Explore all <ArrowRight size={16} className="ml-1" />
-              </Link>
-            </div>
+  return (
+    <section className="rounded-3xl border border-brand-200 bg-brand-50 p-6 dark:border-brand-800 dark:bg-brand-950/60" aria-labelledby="uploads-heading">
+      <h2 id="uploads-heading" className="text-lg font-semibold text-slate-900 dark:text-white">Your uploads</h2>
+      {body}
+    </section>
+  );
+};
 
-            <div className="mt-5 grid gap-4 lg:grid-cols-2">
-              {isLoading ? (
-                Array.from({ length: 4 }).map((_, index) => <SkeletonCard key={index} />)
-              ) : isError ? (
-                <div className="lg:col-span-2">
-                  <EmptyState title="Unable to load" subtitle={error?.message || 'The dashboard could not fetch your study materials right now.'} action={<button onClick={() => refetch()} className="mt-4 rounded-2xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Try again</button>} />
-                </div>
-              ) : recentUploads.length === 0 ? (
-                <div className="lg:col-span-2">
-                  <EmptyState title="No uploads yet" subtitle="Be the first to share a useful resource with your peers." action={<Link to="/upload" className="mt-4 inline-flex rounded-2xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white">Upload one</Link>} />
-                </div>
-              ) : (
-                recentUploads.map((material) => (
-                  <MaterialCard key={material.id} material={material} onDelete={() => refetch()} onDownload={recordDownload} />
-                ))
-              )}
-            </div>
-          </section>
+const DashboardPage = () => {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { bookmarkIds } = useBookmarks();
+  const [activeTab, setActiveTab] = useState('latest');
+  const { data: materials, isLoading, isError, refetch } = useMaterials();
 
-          <section className="space-y-6">
-            <div className="glass-surface rounded-surface p-5 sm:p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Recent downloads</p>
-                  <h2 className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">What you picked up lately</h2>
-                </div>
-              </div>
+  const sorted = useMemo(
+    () => [...(materials || [])].sort((a, b) => new Date(b.uploadedAt || 0) - new Date(a.uploadedAt || 0)),
+    [materials],
+  );
+  const saved = useMemo(() => sorted.filter((material) => bookmarkIds.includes(material.id)), [sorted, bookmarkIds]);
+  const forYou = useMemo(() => recommend(sorted, user), [sorted, user]);
 
-              <div className="mt-5 space-y-3">
-                {recentDownloads.length === 0 ? (
-                  <EmptyState title="No downloads yet" subtitle="Download a material to build your personal history here." />
-                ) : recentDownloads.map((item) => (
-                  <div key={item.id} className="flex items-center justify-between rounded-card border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/60">
-                    <div>
-                      <p className="font-medium text-slate-900 dark:text-white">{item.title}</p>
-                      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{item.subject || 'Recently downloaded'}</p>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-                      <Clock3 size={14} />
-                      {formatDate(item.uploadedAt)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+  const totalDownloads = sorted.reduce((sum, material) => sum + Number(material.downloadCount || 0), 0);
+  const rated = sorted.filter((material) => Number(material.ratingCount) > 0);
+  const averageRating = rated.length
+    ? rated.reduce((sum, material) => sum + Number(material.averageRating || 0), 0) / rated.length
+    : null;
 
-            <div className="glass-surface rounded-surface p-5 sm:p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Bookmarked materials</p>
-                  <h2 className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">Saved for later</h2>
-                </div>
-              </div>
+  const stats = [
+    { label: 'Materials shared', value: sorted.length },
+    { label: 'Total downloads', value: totalDownloads },
+    { label: 'Saved by you', value: saved.length },
+    { label: 'Average rating', value: averageRating, decimals: 1 },
+  ];
 
-              <div className="mt-5 flex gap-3 overflow-x-auto pb-2 lg:grid lg:grid-cols-2 lg:overflow-visible">
-                {bookmarkedMaterials.length === 0 ? (
-                  <div className="w-full lg:col-span-2">
-                    <EmptyState title="No bookmarks yet" subtitle="Bookmark helpful materials to revisit them quickly." />
-                  </div>
-                ) : bookmarkedMaterials.map((material) => (
-                  <div key={material.id} className="min-w-[220px] flex-1 rounded-card border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/60 lg:min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-semibold text-slate-900 dark:text-white">{material.title}</p>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{material.subject || 'Shared material'}</p>
-                      </div>
-                      <button type="button" aria-label={`Remove ${material.title} from bookmarks`} onClick={() => toggleBookmark(material.id)} className="rounded-full p-2 text-amber-600 transition hover:bg-amber-100 dark:hover:bg-amber-950/40">
-                        <Bookmark size={16} fill="currentColor" />
-                      </button>
-                    </div>
-                    <div className="mt-4 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
-                      <span>{material.category || 'Resource'}</span>
-                      <span>{formatDate(material.uploadedAt)}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
+  const handleDelete = () => {
+    refetch();
+    queryClient.invalidateQueries(['profile-uploads']);
+  };
+
+  const hasStudyDetails = Boolean(user?.semester || user?.program);
+  const emptyStates = {
+    latest: (
+      <EmptyState title="The library is empty" action={<Link to="/upload" className={primaryButton}>Upload material</Link>}>
+        Share the first set of notes. It appears here once an admin approves it.
+      </EmptyState>
+    ),
+    forYou: hasStudyDetails ? (
+      <EmptyState title="Nothing for your course yet" action={<Link to="/search" className={primaryButton}>Browse materials</Link>}>
+        Materials that match your semester or program will show up here as other students share them.
+      </EmptyState>
+    ) : (
+      <EmptyState title="Tell us what you study" action={<Link to="/profile" className={primaryButton}>Update your profile</Link>}>
+        Add your semester and program to your profile to see materials that match.
+      </EmptyState>
+    ),
+    saved: (
+      <EmptyState title="Nothing saved yet">
+        Use the bookmark on any material to keep it here for later.
+      </EmptyState>
+    ),
+  };
+
+  const lists = { latest: sorted.slice(0, CARDS_SHOWN), forYou: forYou.slice(0, CARDS_SHOWN), saved };
+  const visible = lists[activeTab];
+
+  let library;
+  if (isLoading) {
+    library = Array.from({ length: 4 }).map((_, index) => <SkeletonCard key={index} />);
+  } else if (isError) {
+    library = (
+      <EmptyState title="Materials couldn't be loaded" action={<button type="button" onClick={() => refetch()} className={primaryButton}>Try again</button>}>
+        Check your connection. If it keeps happening, the server may be down.
+      </EmptyState>
+    );
+  } else if (visible.length === 0) {
+    library = emptyStates[activeTab];
+  } else {
+    library = visible.map((material) => <MaterialCard key={material.id} material={material} onDelete={handleDelete} />);
+  }
+
+  return (
+    <MainLayout>
+      <section className="overflow-hidden rounded-3xl bg-brand-900 text-white" aria-labelledby="welcome-heading">
+        <div className="flex flex-col gap-5 px-6 pt-7 md:px-8 md:pt-8 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <h1 id="welcome-heading" className="break-words text-3xl font-semibold tracking-tight sm:text-4xl">Welcome back, {user?.name || 'student'}</h1>
+            <p className="mt-2 text-base text-brand-100">Open a semester to see what students have shared.</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link to="/upload" className="inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-xl bg-white px-4 py-3 text-sm font-semibold text-brand-800 transition hover:bg-brand-100 sm:flex-none">
+              <Upload size={16} className="mr-2" aria-hidden="true" />
+              Upload material
+            </Link>
+            <Link to="/search" className="inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-xl border border-white/30 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/10 sm:flex-none">
+              <Search size={16} className="mr-2" aria-hidden="true" />
+              Browse materials
+            </Link>
+          </div>
         </div>
+        <div className="mt-2">
+          {isError
+            ? <p className="px-6 pb-8 pt-4 text-sm text-brand-100 md:px-8">Folders will appear here once materials load.</p>
+            : <SemesterShelf materials={sorted} userSemester={user?.semester} isLoading={isLoading} />}
+        </div>
+      </section>
 
-        <section className="grid gap-6 xl:grid-cols-[1fr_1fr]">
-          <div className="glass-surface rounded-surface p-5 sm:p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Recent activity</p>
-                <h2 className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">Your learning feed</h2>
-              </div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-2 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                <Sparkles size={14} />
-                Based on your materials
-              </div>
-            </div>
-
-            <div className="mt-5 space-y-4">
-              {recentActivity.length === 0 ? (
-                <EmptyState title="No activity yet" subtitle="The latest uploads and interactions will appear here soon." />
-              ) : recentActivity.map((item, index) => (
-                <div key={`${item.type}-${index}`} className="flex gap-3 rounded-card border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/60">
-                  <div className={`mt-0.5 rounded-2xl p-2 ${item.type === 'upload' ? 'bg-brand-100 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300' : item.type === 'download' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300' : item.type === 'rating' ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300' : 'bg-violet-100 text-violet-700 dark:bg-violet-950/40 dark:text-violet-300'}`}>
-                    <item.icon size={16} />
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-medium text-slate-900 dark:text-white">{item.title}</p>
-                    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{formatDate(item.time)}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+      <dl className="surface grid grid-cols-2 rounded-3xl md:grid-cols-4 md:divide-x md:divide-[var(--line)]" aria-busy={isLoading}>
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex flex-col-reverse justify-end px-6 py-4 md:py-5">
+            <dt className="text-sm text-slate-600 dark:text-slate-400">{stat.label}</dt>
+            <dd className="font-display text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+              {isLoading || isError || stat.value === null
+                ? <><span aria-hidden="true">–</span><span className="sr-only">Not available yet</span></>
+                : <CountUp value={stat.value} decimals={stat.decimals} />}
+            </dd>
           </div>
+        ))}
+      </dl>
 
-          <div className="glass-surface rounded-surface p-5 sm:p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500 dark:text-slate-400">Recommended materials</p>
-                <h2 className="mt-2 text-xl font-semibold text-slate-900 dark:text-white">Tailored for your study path</h2>
-              </div>
-            </div>
-
-            <div className="mt-5 space-y-4">
-              {isLoading ? (
-                Array.from({ length: 3 }).map((_, index) => <SkeletonCard key={index} />)
-              ) : isError ? (
-                <EmptyState title="Recommendation unavailable" subtitle="We could not load tailored suggestions right now." />
-              ) : recommendedMaterials.length === 0 ? (
-                <EmptyState title="No recommendations" subtitle="Try uploading or browsing more materials to create recommendations." />
-              ) : recommendedMaterials.map((material) => (
-                <div key={material.id} className="rounded-card border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/60">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-slate-900 dark:text-white">{material.title}</p>
-                      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{material.subject || 'Recommended resource'}</p>
-                    </div>
-                    <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">
-                      {material.category || 'Resource'}
-                    </span>
-                  </div>
-                  <div className="mt-4 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
-                    <span>{formatDate(material.uploadedAt)}</span>
-                    <span>{material.downloadCount || 0} downloads</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px] xl:gap-8">
+        <section aria-labelledby="library-heading" className="min-w-0">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <h2 id="library-heading" className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Library</h2>
+            <LibraryTabs active={activeTab} onChange={setActiveTab} savedCount={saved.length} />
           </div>
+          <div
+            id="library-panel"
+            role="tabpanel"
+            aria-labelledby={`library-tab-${activeTab}`}
+            aria-busy={isLoading}
+            className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2"
+          >
+            {library}
+          </div>
+          {activeTab === 'latest' && sorted.length > CARDS_SHOWN && (
+            <Link to="/search" className="mt-5 inline-block text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">
+              See all {sorted.length} materials
+            </Link>
+          )}
         </section>
+
+        <aside className="grid min-w-0 grid-cols-1 content-start gap-6 lg:grid-cols-2 xl:grid-cols-1" aria-label="Your activity">
+          <YourUploads />
+          <RecentDownloads materials={sorted} />
+        </aside>
       </div>
     </MainLayout>
   );
