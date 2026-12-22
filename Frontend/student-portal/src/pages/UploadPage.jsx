@@ -10,7 +10,6 @@ import api from '../api/axios';
 import FileSheet from '../components/FileSheet';
 import DropZone from '../components/upload/DropZone';
 import MeteorPanel from '../components/upload/MeteorPanel';
-import MainLayout from '../layouts/MainLayout';
 import { categoryForType, formatFileSize } from '../utils/files';
 import { SmartRadioGroup } from '@/components/lightswind/smart-radio-group';
 import { TagInput } from '@/components/lightswind/tag-input';
@@ -235,7 +234,7 @@ const UploadPage = () => {
   };
 
   return (
-    <MainLayout>
+    <>
       <header>
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Upload material</h1>
         <p className="mt-2 text-base text-slate-600 dark:text-slate-400">Share notes, slides or past papers with other students.</p>
@@ -357,7 +356,7 @@ const UploadPage = () => {
           </div>
         </>
       )}
-    </MainLayout>
+    </>
   );
 };
 

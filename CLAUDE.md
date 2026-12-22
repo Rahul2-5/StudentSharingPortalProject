@@ -52,6 +52,7 @@ Package root: `com.project.StudentSharingPortal`
 ### Frontend — React 19 + Vite, client-side routed SPA
 
 - Routing in `src/routes/AppRoutes.jsx` (`src/App.jsx` only sets up the providers): public routes (`/` landing page, `/login`, `/register`, `/forbidden`), routes behind `ProtectedRoute` (`/dashboard`, `/search`, `/materials/:id`, `/upload`, `/profile`, `/notifications`), and `/admin` behind `AdminRoute`. Both guards live in `src/routes/`.
+- `layouts/MainLayout.jsx` (sidebar, top bar, footer) is a layout route around every signed-in page, so it stays mounted during navigation. Pages return only their own content; do not wrap them in it again.
 - Global state via React Context: `context/AuthContext.jsx` (auth/JWT/user) and `context/ThemeContext.jsx` (theme), both wrapping the whole app.
 - `api/axios.js` is the single HTTP client entry point to the backend.
 - `pages/` holds route-level screens; `components/` holds shared UI (`MaterialCard`, `layout/Navbar`).

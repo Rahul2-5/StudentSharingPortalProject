@@ -6,6 +6,7 @@ import AdminRoute from './AdminRoute';
 import { useAuth } from '../context/AuthContext';
 import { FullscreenSpinner } from '../components/ui/StatePanel';
 
+const MainLayout = lazy(() => import('../layouts/MainLayout'));
 const LandingPage = lazy(() => import('../pages/LandingPage'));
 const LoginPage = lazy(() => import('../pages/LoginPage'));
 const RegisterPage = lazy(() => import('../pages/RegisterPage'));
@@ -31,32 +32,18 @@ const AppRoutes = () => (
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forbidden" element={<ForbiddenPage />} />
 
-      <Route path="/dashboard" element={<ProtectedRoute />}>
-        <Route index element={<DashboardPage />} />
-      </Route>
-
-      <Route path="/search" element={<ProtectedRoute />}>
-        <Route index element={<SearchPage />} />
-      </Route>
-
-      <Route path="/materials/:id" element={<ProtectedRoute />}>
-        <Route index element={<MaterialDetailPage />} />
-      </Route>
-
-      <Route path="/upload" element={<ProtectedRoute />}>
-        <Route index element={<UploadPage />} />
-      </Route>
-
-      <Route path="/profile" element={<ProtectedRoute />}>
-        <Route index element={<ProfilePage />} />
-      </Route>
-
-      <Route path="/notifications" element={<ProtectedRoute />}>
-        <Route index element={<NotificationsPage />} />
-      </Route>
-
-      <Route path="/admin" element={<AdminRoute />}>
-        <Route index element={<AdminDashboard />} />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<MainLayout />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/materials/:id" element={<MaterialDetailPage />} />
+          <Route path="/upload" element={<UploadPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/admin" element={<AdminRoute />}>
+            <Route index element={<AdminDashboard />} />
+          </Route>
+        </Route>
       </Route>
 
       <Route path="*" element={<NotFoundRedirect />} />

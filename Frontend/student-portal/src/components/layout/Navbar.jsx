@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, BookOpen, ChevronDown, Menu, Moon, Search, Sun } from 'lucide-react';
+import { Bell, BookOpen, Menu, Moon, Search, Sun } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { CommandShortcut } from '@/components/lightswind/command-menu';
@@ -8,7 +8,7 @@ import PortalCommandMenu from './PortalCommandMenu';
 
 const shortcutLabel = /Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K';
 
-const Navbar = ({ onMenuClick }) => {
+const Navbar = ({ onMenuClick, menuButtonRef }) => {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -55,46 +55,40 @@ const Navbar = ({ onMenuClick }) => {
   }, [menuOpen]);
 
   return (
-    <header className="glass-surface sticky top-0 z-20 border-x-0 border-t-0">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-3 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-1.5 sm:gap-3">
+    <header className="topbar sticky top-0 z-20 border-b border-[var(--line)] px-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 sm:gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={onMenuClick}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 md:hidden"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800 md:hidden"
             aria-label="Open navigation"
           >
-            <Menu size={18} />
+            <Menu size={20} />
           </button>
-          <Link to="/dashboard" aria-label="Student Portal dashboard" className="flex shrink-0 items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-card bg-gradient-to-br from-brand-600 to-brand-500 text-white shadow-sm shadow-brand-500/20">
-              <BookOpen size={18} />
-            </div>
-            <div className="hidden sm:block">
-              <p className="text-sm font-semibold text-slate-900 dark:text-white">Student Portal</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Academic materials hub</p>
-            </div>
+          <Link to="/dashboard" aria-label="Student Portal dashboard" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white md:hidden">
+            <BookOpen size={18} aria-hidden="true" />
           </Link>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-3">
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
             aria-label="Search and commands"
             aria-haspopup="dialog"
             aria-keyshortcuts="Control+K Meta+K"
-            className="glass-control inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full text-sm font-medium text-slate-600 transition hover:border-brand-300 hover:text-brand-600 dark:text-slate-300 dark:hover:border-brand-700 dark:hover:text-brand-400 sm:w-auto sm:px-3"
+            className="flex h-10 min-w-0 max-w-md flex-1 items-center gap-2.5 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-slate-600 transition-colors hover:border-brand-400 dark:text-slate-400"
           >
-            <Search size={16} />
-            <span className="hidden sm:inline">Search</span>
+            <Search size={16} className="shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate text-left">Search<span className="hidden sm:inline"> materials or jump to a page</span></span>
             <CommandShortcut className="hidden md:inline">{shortcutLabel}</CommandShortcut>
           </button>
+        </div>
 
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={toggleTheme}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           >
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
@@ -102,28 +96,27 @@ const Navbar = ({ onMenuClick }) => {
 
           <Link
             to="/notifications"
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
             aria-label="Notifications"
           >
             <Bell size={18} />
             {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">
+              <span className="absolute right-0 top-0 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
           </Link>
 
-          <div className="relative" ref={menuRef}>
+          {/* From tablets up, the sidebar shows the user and the log out button. */}
+          <div className="relative md:hidden" ref={menuRef}>
             <button
               type="button"
               onClick={() => setMenuOpen((value) => !value)}
-              className="glass-control flex items-center gap-2 rounded-full px-2 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:border-brand-300 hover:text-brand-600 dark:text-slate-300 dark:hover:border-brand-700 dark:hover:text-brand-400"
+              aria-expanded={menuOpen}
+              aria-label={`Account menu for ${displayName}`}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-700 font-display text-base font-semibold text-white transition-colors hover:bg-brand-600"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300">
-                {displayName.charAt(0).toUpperCase()}
-              </div>
-              <span className="hidden sm:block">{displayName}</span>
-              <ChevronDown size={16} />
+              {displayName.charAt(0).toUpperCase()}
             </button>
 
             {menuOpen && (

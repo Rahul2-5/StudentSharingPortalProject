@@ -15,7 +15,6 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
-import MainLayout from '../layouts/MainLayout';
 
 const NOTIFICATIONS_KEY = 'student_portal_notifications';
 
@@ -234,7 +233,7 @@ const NotificationsPage = () => {
   };
 
   return (
-    <MainLayout>
+    <>
       <div className="space-y-6">
         <section className="glass-surface rounded-surface p-6 sm:p-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -295,7 +294,7 @@ const NotificationsPage = () => {
           )}
         </section>
       </div>
-    </MainLayout>
+    </>
   );
 };
 

@@ -10,7 +10,6 @@ import { useRecentDownloads } from '../hooks/useRecentDownloads';
 import FileSheet from '../components/FileSheet';
 import MaterialCard from '../components/MaterialCard';
 import SemesterShelf from '../components/dashboard/SemesterShelf';
-import MainLayout from '../layouts/MainLayout';
 import { useAuth } from '../context/AuthContext';
 import { CountUp } from '@/components/lightswind/count-up';
 
@@ -287,7 +286,7 @@ const DashboardPage = () => {
   }
 
   return (
-    <MainLayout>
+    <>
       <section className="overflow-hidden rounded-3xl bg-brand-900 text-white" aria-labelledby="welcome-heading">
         <div className="flex flex-col gap-5 px-6 pt-7 md:px-8 md:pt-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
@@ -352,7 +351,7 @@ const DashboardPage = () => {
           <RecentDownloads materials={sorted} />
         </aside>
       </div>
-    </MainLayout>
+    </>
   );
 };
 

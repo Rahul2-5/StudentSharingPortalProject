@@ -27,7 +27,6 @@ import { useBookmarks } from '../hooks/useBookmarks';
 import { useMaterials } from '../hooks/useMaterials';
 import { useRecentDownloads } from '../hooks/useRecentDownloads';
 import MaterialCard from '../components/MaterialCard';
-import MainLayout from '../layouts/MainLayout';
 import { useAuth } from '../context/AuthContext';
 import { CountUp } from '@/components/lightswind/count-up';
 
@@ -285,7 +284,7 @@ const ProfilePage = () => {
   };
 
   return (
-    <MainLayout>
+    <>
       <div className="space-y-6">
         <section className="glass-surface rounded-surface p-6 sm:p-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
@@ -465,7 +464,7 @@ const ProfilePage = () => {
           </div>
         </section>
       </div>
-    </MainLayout>
+    </>
   );
 };
 
