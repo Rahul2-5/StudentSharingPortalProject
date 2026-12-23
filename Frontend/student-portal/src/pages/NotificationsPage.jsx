@@ -9,6 +9,7 @@ import { useNotificationActions, useNotifications } from '../hooks/useNotificati
 import useNow from '../hooks/useNow';
 import { daysAgo } from '../utils/dates';
 import { focusAfterRemoval } from '../utils/focus';
+import usePageTitle from '../hooks/usePageTitle';
 
 // The backend sends no more than this.
 const LIMIT = 100;
@@ -22,6 +23,7 @@ const groupByDay = (items, now) => {
 const Message = (props) => <EmptyState as="h2" className="surface rounded-3xl" {...props} />;
 
 const NotificationsPage = () => {
+  usePageTitle('Notifications');
   const [params, update] = useAddressFilters();
   const now = useNow();
   const lists = useRef(null);
@@ -66,7 +68,7 @@ const NotificationsPage = () => {
           <section key={group.name} aria-label={group.name}>
             <h2 className="mb-3 text-lg font-semibold text-slate-900 dark:text-white">{group.name}</h2>
             <div className="surface overflow-hidden rounded-3xl">
-              <NoticeList items={group.items} now={now} onOpen={markRead} onEmptied={() => lists.current?.focus()} label={`Notifications, ${group.name.toLowerCase()}`} />
+              <NoticeList items={group.items} place="notice" now={now} onOpen={markRead} onEmptied={() => lists.current?.focus()} label={`Notifications, ${group.name.toLowerCase()}`} />
             </div>
           </section>
         ))}

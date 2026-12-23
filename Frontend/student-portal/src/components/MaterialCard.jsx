@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Download, Eye } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -8,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useBookmarks } from '../hooks/useBookmarks';
 import useDownload from '../hooks/useDownload';
 import MaterialFace, { cardClass } from './MaterialFace';
+import MaterialLink from './MaterialLink';
 import MaterialRating from './MaterialRating';
 import StatusPill from './StatusPill';
 import MaterialViewerModal from './MaterialViewerModal';
@@ -17,8 +17,8 @@ import { BookmarkButton } from '@/components/lightswind/bookmark-button';
 import { DeleteButton } from '@/components/lightswind/delete-button';
 import { InteractiveCard } from '@/components/lightswind/interactive-card';
 
-/** showStatus adds where the upload stands with the admins. */
-const MaterialCard = ({ material, onDelete, showActions = true, showStatus = false }) => {
+/** showStatus adds where the upload stands with the admins. For `place` and `list`, see MaterialLink. */
+const MaterialCard = ({ material, place = 'library', list, onDelete, showActions = true, showStatus = false }) => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { bookmarkIds, toggleBookmark } = useBookmarks();
@@ -56,6 +56,7 @@ const MaterialCard = ({ material, onDelete, showActions = true, showStatus = fal
     <InteractiveCard as="article" className={`${cardClass} hover:border-brand-300 dark:hover:border-brand-600`}>
       <MaterialFace
         material={material}
+        place={place}
         status={showStatus && <StatusPill status={material.status} />}
         corner={canBookmark && (
           <BookmarkButton
@@ -67,12 +68,14 @@ const MaterialCard = ({ material, onDelete, showActions = true, showStatus = fal
         )}
         title={(
           // The link covers the card. The buttons and the stars sit above it.
-          <Link
-            to={`/materials/${material.id}`}
+          <MaterialLink
+            id={material.id}
+            place={place}
+            list={list}
             className="line-clamp-2 break-words text-slate-900 after:absolute after:inset-0 after:rounded-3xl group-hover:text-brand-700 focus-visible:!outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand-500 dark:text-white dark:group-hover:text-brand-300"
           >
             {material.title}
-          </Link>
+          </MaterialLink>
         )}
       />
 
@@ -96,7 +99,7 @@ const MaterialCard = ({ material, onDelete, showActions = true, showStatus = fal
               type="button"
               aria-haspopup="dialog"
               onClick={() => setViewerOpen(true)}
-              className={`${cardButton} border border-transparent bg-brand-100 text-brand-800 hover:bg-brand-200 dark:bg-brand-900 dark:text-brand-100 dark:hover:bg-brand-800`}
+              className={`${cardButton} border border-transparent bg-slate-100 text-slate-900 hover:bg-brand-100 hover:text-brand-800 dark:bg-white/[0.07] dark:text-white dark:hover:bg-brand-900`}
             >
               <Eye size={16} aria-hidden="true" />
               View

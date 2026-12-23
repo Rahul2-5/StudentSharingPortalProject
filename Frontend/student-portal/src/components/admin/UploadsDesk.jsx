@@ -189,7 +189,6 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
 
   // Only uploads that can be seen under the current filters are ever changed in bulk.
   const chosen = rows.filter((item) => picked.has(item.id));
-  const back = { to: `/admin${window.location.search}`, label: 'Back to Admin' };
 
   const focusUpload = (id) => focusAfterRemoval(() => {
     (document.getElementById(`upload-${id}`) || heading.current)?.focus({ preventScroll: true });
@@ -422,7 +421,6 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
         busy={review.busy}
         error={review.error}
         last={review.last}
-        back={back}
         onShow={show}
         onDecide={decideInReview}
         onUndo={undoInReview}

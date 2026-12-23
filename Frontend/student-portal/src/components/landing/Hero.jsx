@@ -5,7 +5,7 @@ import { primaryButton } from '../ui/buttons';
 import { cn } from '@/components/lib/utils';
 
 const Hero = ({ text, onText, onSubmit, note, shelf }) => (
-  <section aria-labelledby="hero-heading" className="ledge squared relative isolate overflow-hidden pb-3 text-white">
+  <section aria-labelledby="hero-heading" className="top-panel ledge squared relative isolate overflow-hidden pb-3 text-white">
     <div className="mx-auto max-w-7xl px-5 pb-10 pt-32 sm:px-6 sm:pt-40 lg:px-8">
       <h1 id="hero-heading" className="max-w-4xl text-[2.6rem] font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
         <span className="block">Find the notes you need,</span>{' '}

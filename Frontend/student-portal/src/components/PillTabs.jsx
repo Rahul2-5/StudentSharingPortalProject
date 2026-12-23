@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
+import { GLIDE } from '../utils/motion';
 
 const Pill = motion.span;
 
@@ -22,7 +23,7 @@ const PillTabs = ({ id, label, tabs, active, onChange }) => {
   };
 
   return (
-    <div role="tablist" aria-label={label} className="flex rounded-xl border border-[var(--line)] bg-[var(--surface-muted)] p-1">
+    <div role="tablist" aria-label={label} className="isolate flex rounded-xl border border-[var(--line)] bg-[var(--surface-muted)] p-1">
       {tabs.map((tab, index) => {
         const selected = tab.key === active;
         return (
@@ -46,11 +47,11 @@ const PillTabs = ({ id, label, tabs, active, onChange }) => {
                 layoutId={`${id}-tab`}
                 // Slide on a tab change only, not when content above moves the tabs.
                 layoutDependency={active}
-                transition={{ type: 'spring', stiffness: 500, damping: 38 }}
+                transition={GLIDE}
                 className="absolute inset-0 rounded-lg bg-white shadow-sm dark:bg-brand-700"
               />
             )}
-            <span className="relative">{tab.count > 0 ? `${tab.label} (${tab.count})` : tab.label}</span>
+            <span className="relative z-10">{tab.count > 0 ? `${tab.label} (${tab.count})` : tab.label}</span>
           </button>
         );
       })}

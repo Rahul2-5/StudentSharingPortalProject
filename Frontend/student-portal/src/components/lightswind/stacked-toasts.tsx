@@ -7,6 +7,7 @@ import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { AlertCircle, Check, Info, Loader2, X } from "lucide-react";
 import toast, { resolveValue, useToaster, type Toast } from "react-hot-toast";
 import { cn } from "@/components/lib/utils";
+import { GLIDE } from "@/utils/motion";
 
 const DURATION = 4000;
 const GAP = 10;
@@ -62,7 +63,7 @@ const ToastItem = ({ item, index, expanded, offset, frontHeight, height, onHeigh
       initial={{ opacity: 0, y: -32, scale: 0.94 }}
       animate={{ opacity: hidden ? 0 : 1, y: expanded ? offset : index * PEEK, scale: expanded ? 1 : 1 - index * 0.05 }}
       exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.15 } }}
-      transition={{ type: "spring", stiffness: 420, damping: 36 }}
+      transition={GLIDE}
       drag="x"
       dragSnapToOrigin
       dragElastic={0.6}
@@ -168,7 +169,8 @@ export const StackedToasts = ({ className }: { className?: string }) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
       }}
       className={cn("fixed right-3 top-3 z-[100] w-[380px] max-w-[calc(100vw-1.5rem)]", count === 0 && "pointer-events-none", className)}
-      style={{ height: count === 0 ? 0 : expanded ? next - GAP : front + (Math.min(count, VISIBLE) - 1) * PEEK }}
+      // Stays above whatever moves while the page changes.
+      style={{ viewTransitionName: count > 0 ? "toasts" : undefined, height: count === 0 ? 0 : expanded ? next - GAP : front + (Math.min(count, VISIBLE) - 1) * PEEK }}
     >
       <ol>
         <AnimatePresence onExitComplete={checkFocus}>

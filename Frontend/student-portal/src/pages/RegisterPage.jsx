@@ -10,6 +10,7 @@ import api from '../api/axios';
 import FormAlert from '../components/auth/FormAlert';
 import SubmitButton from '../components/auth/SubmitButton';
 import { useAuth } from '../context/AuthContext';
+import usePageTitle from '../hooks/usePageTitle';
 import { FloatingLabelInput, FloatingLabelSelect } from '@/components/lightswind/floating-label-input';
 import { PasswordStrength } from '@/components/lightswind/password-strength';
 
@@ -51,6 +52,7 @@ const isEmailTaken = (message) => message?.startsWith('Email already registered'
 const legendClass = 'mb-4 font-display text-lg font-semibold text-slate-900 dark:text-white';
 
 const RegisterPage = () => {
+  usePageTitle('Create account');
   const { state } = useLocation();
   const { onCardChange, onRefused } = useOutletContext();
   const { login } = useAuth();
@@ -192,7 +194,7 @@ const RegisterPage = () => {
 
         <div className="space-y-4">
           {failure && !isEmailTaken(failure) && <FormAlert>{failure}</FormAlert>}
-          <SubmitButton pending={mutation.isPending} pendingLabel="Creating account…">Create account</SubmitButton>
+          <SubmitButton pending={mutation.isPending || mutation.isSuccess} pendingLabel="Creating account…">Create account</SubmitButton>
         </div>
       </form>
     </div>

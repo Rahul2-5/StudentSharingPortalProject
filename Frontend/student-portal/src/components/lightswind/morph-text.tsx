@@ -1,6 +1,7 @@
 // Letter-by-letter label change shared by Lightswind's Bookmark, Copy and Download buttons.
 import React, { useMemo } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { GLIDE } from "@/utils/motion";
 
 export function MorphText({ text }: { text: string }) {
   const reduce = useReducedMotion();
@@ -20,7 +21,7 @@ export function MorphText({ text }: { text: string }) {
         aria-hidden="true"
         layout="size"
         className="inline-flex whitespace-pre"
-        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+        transition={GLIDE}
       >
         <AnimatePresence mode="popLayout" initial={false}>
           {chars.map(({ c, k }) => (
@@ -31,7 +32,7 @@ export function MorphText({ text }: { text: string }) {
               initial={{ opacity: 0, y: "0.4em", filter: "blur(3px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               exit={{ opacity: 0, y: "-0.4em", filter: "blur(3px)" }}
-              transition={{ type: "spring", stiffness: 420, damping: 30, mass: 0.6 }}
+              transition={GLIDE}
             >
               {c}
             </motion.span>

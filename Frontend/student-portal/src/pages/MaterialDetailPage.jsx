@@ -1,8 +1,6 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import api from '../api/axios';
 import MaterialCard from '../components/MaterialCard';
 import MaterialHeader from '../components/material/MaterialHeader';
 import PreviewPanel from '../components/material/PreviewPanel';
@@ -13,7 +11,8 @@ import { primaryButton, textLink } from '../components/ui/buttons';
 import { useAuth } from '../context/AuthContext';
 import { useBookmarks } from '../hooks/useBookmarks';
 import useDownload from '../hooks/useDownload';
-import { isMissing, useMaterial } from '../hooks/useMaterials';
+import { isMissing, useMaterial, useMaterials } from '../hooks/useMaterials';
+import usePageTitle from '../hooks/usePageTitle';
 import { describeFile, formatFileSize } from '../utils/files';
 import { findRelated } from '../utils/relatedMaterials';
 import { copyText } from '@/components/lightswind/copy-button';
@@ -23,10 +22,10 @@ const COLUMNS = 'grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:gr
 const LoadingView = () => (
   <div role="status" className="space-y-6">
     <span className="sr-only">Loading material</span>
-    <div className="mt-11 h-72 animate-pulse rounded-3xl bg-brand-900/90" />
+    <div className="top-panel squared mt-11 h-72 rounded-3xl" />
     <div className={COLUMNS}>
       <div className="h-96 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />
-      <div className="h-56 animate-pulse rounded-3xl bg-ai-100 dark:bg-ai-950" />
+      <div className="h-56 animate-pulse rounded-3xl bg-slate-200 dark:bg-slate-800" />
     </div>
   </div>
 );
@@ -52,13 +51,8 @@ const MaterialDetailView = ({ id }) => {
 
   const { data: material, error, isLoading, isError, refetch } = useMaterial(id);
 
-  const { data: library = [] } = useQuery({
-    queryKey: ['related-materials'],
-    queryFn: async () => {
-      const response = await api.get('/api/materials');
-      return Array.isArray(response.data) ? response.data : [];
-    },
-  });
+  const { data: library = [] } = useMaterials();
+  usePageTitle(material?.title || 'Material');
 
   if (isLoading) return <LoadingView />;
   if (isError || !material) return <ProblemView missing={isMissing(error)} onRetry={() => refetch()} />;
@@ -143,7 +137,7 @@ const MaterialDetailView = ({ id }) => {
           <ul className="-mx-1 mt-4 flex snap-x gap-4 overflow-x-auto px-1 pb-3 [scrollbar-width:thin] xl:grid xl:grid-cols-4 xl:overflow-visible">
             {suggestions.map((item) => (
               <li key={item.id} className="w-[280px] shrink-0 snap-start xl:w-auto">
-                <MaterialCard material={item} showActions={false} />
+                <MaterialCard material={item} place="related" showActions={false} />
               </li>
             ))}
           </ul>
