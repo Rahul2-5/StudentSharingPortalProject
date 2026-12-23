@@ -16,13 +16,11 @@ const positions = readSaved();
 
 const jumpTo = (top) => window.scrollTo({ top, behavior: 'instant' });
 
-/** Goes to a saved position. While a list still loads the page is too short, so it tries again as it grows. */
-const returnTo = (top) => {
-  jumpTo(top);
-  if (window.scrollY >= top - 1) return undefined;
+/** Calls `move`, and again as the page grows, until it says it arrived or the person moves the page. */
+const keepMoving = (move) => {
+  if (move()) return undefined;
   const growth = new ResizeObserver(() => {
-    jumpTo(top);
-    if (window.scrollY >= top - 1) stop();
+    if (move()) stop();
   });
   const moves = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
   const stop = () => {
@@ -32,6 +30,31 @@ const returnTo = (top) => {
   growth.observe(document.body);
   moves.forEach((name) => window.addEventListener(name, stop, { passive: true }));
   return stop;
+};
+
+/** Goes to a saved position. While a list still loads, the page is too short for it. */
+const returnTo = (top) => keepMoving(() => {
+  jumpTo(top);
+  return window.scrollY >= top - 1;
+});
+
+/** Puts the focus on a part of the page, like the one for /#questions, so the keyboard goes on from there. */
+const focusPart = (hash) => {
+  const part = document.getElementById(hash.slice(1));
+  if (!part) return null;
+  part.tabIndex = -1;
+  part.focus({ preventScroll: true });
+  return part;
+};
+
+/** Opens a page at one of its parts, and stays there while the lists above it load. */
+const openAt = (hash) => {
+  const part = focusPart(hash);
+  if (!part) return undefined;
+  return keepMoving(() => {
+    part.scrollIntoView({ behavior: 'instant' });
+    return false;
+  });
 };
 
 /** Back on a list, the keyboard goes on from the link that was opened. */
@@ -51,6 +74,7 @@ const focusLinkTo = ({ pathname, search }) => {
 /**
  * Opens each new page at the top. Back, Forward and a reload return to where the person was, and to
  * the link they had opened. A page that only updates its own address, like Search, stays where it is.
+ * A link to the open page or to a part of it needs `replace={false}`, or it looks like such an update.
  */
 const useScrollMemory = () => {
   const { key, pathname, search, hash } = useLocation();
@@ -79,14 +103,18 @@ const useScrollMemory = () => {
     let stop;
 
     if (navigationType === 'POP') {
-      // A link to a part of the page moves the page itself.
       if (positions.has(place)) stop = returnTo(positions.get(place));
-      else if (!hash && from) jumpTo(0);
+      else if (hash) stop = openAt(hash);
+      else if (from) jumpTo(0);
       if (from && !samePage) focusLinkTo(from);
+    } else if (hash && samePage) {
+      focusPart(hash)?.scrollIntoView();
     } else if (navigationType === 'PUSH' || !samePage) {
       jumpTo(0);
-      // The link that was clicked is gone with its page. Start from the new page, not from the browser.
-      if (from && !samePage && document.activeElement === document.body) {
+      if (hash) stop = openAt(hash);
+      // The link that was clicked is gone with its page, or left behind in the footer. Start from the new
+      // page, not from the browser.
+      else if (from && (document.activeElement === document.body || (samePage && document.activeElement?.closest('footer')))) {
         document.getElementById('main')?.focus({ preventScroll: true });
       }
     }

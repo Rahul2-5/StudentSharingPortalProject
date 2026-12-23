@@ -42,9 +42,16 @@ const MainLayout = () => {
     }
   };
 
+  // Leaves the address alone, so Back doesn't have to pass through it.
+  const skipToContent = (event) => {
+    event.preventDefault();
+    document.getElementById('main').focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  };
+
   return (
     <div className="flex min-h-screen bg-[var(--page)] text-[var(--ink)]">
-      <a href="#main" className="sr-only focus:not-sr-only focus:!fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-brand-600 focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white">
+      <a href="#main" onClick={skipToContent} className="sr-only focus:not-sr-only focus:!fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-brand-600 focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-white">
         Skip to content
       </a>
       {/* Visitors have too few pages for a sidebar. The top bar holds their links. */}

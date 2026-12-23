@@ -42,7 +42,7 @@
     --rail: #09090d;
     --logo: #8b7dff;
   }
-  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   body {
     margin: 0;
     min-width: 320px;
@@ -58,6 +58,8 @@
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
+  /* A part of the page that a link has led to. It is only where the keyboard goes on from. */
+  section:focus-visible { outline: none; }
   /* A field's ring lies on its border, so the two are one line. */
   input:not([type='checkbox'], [type='radio']):focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: -1px; }
 }

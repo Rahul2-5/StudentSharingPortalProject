@@ -13,7 +13,7 @@ const LINKS = [
   { id: 'how-it-works', label: 'How it works' },
   { id: 'features', label: 'Features' },
   { id: 'questions', label: 'Questions' },
-].map((link) => ({ ...link, href: `#${link.id}` }));
+].map((link) => ({ ...link, to: `/#${link.id}` }));
 
 /** The part of the page that crosses the middle of the screen. */
 const useCurrentSection = () => {
@@ -41,7 +41,7 @@ const LandingHeader = () => {
   return (
     <header className="fixed inset-x-0 top-0 z-30 px-3 pt-3 sm:px-6 lg:px-8">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-3 shadow-lg max-[359px]:gap-1 max-[359px]:px-2 sm:px-4 dark:shadow-black/30">
-        <Link to="/" aria-label={SITE_NAME} className="mr-auto flex h-10 items-center rounded-xl px-1 text-slate-900 dark:text-white">
+        <Link to="/" replace={false} aria-label={SITE_NAME} className="mr-auto flex h-10 items-center rounded-xl px-1 text-slate-900 dark:text-white">
           <LogoMark className="h-8 sm:hidden" />
           <Logo className="hidden h-8 sm:block" />
         </Link>
