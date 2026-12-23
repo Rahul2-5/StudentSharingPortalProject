@@ -11,6 +11,7 @@ import PortalCommandMenu from './PortalCommandMenu';
 import NotificationBell from '../notifications/NotificationBell';
 import Logo, { LogoMark } from '../Logo';
 import { barButton, barTextButton, iconButton } from '../ui/buttons';
+import useCommandMenu from '../../hooks/useCommandMenu';
 import useLogout from '../../hooks/useLogout';
 import { describeUser, initialOf } from '../../utils/names';
 import { UPLOAD_AS_VISITOR } from '../../utils/nextPage';
@@ -27,21 +28,10 @@ const Navbar = ({ onMenuClick, menuButtonRef }) => {
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [commandOpen, setCommandOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useCommandMenu();
   const menuRef = useRef(null);
   const accountRef = useRef(null);
   const displayName = user?.name || user?.username || 'Student';
-
-  useEffect(() => {
-    const handleShortcut = (event) => {
-      if ((event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setCommandOpen(true);
-      }
-    };
-    document.addEventListener('keydown', handleShortcut);
-    return () => document.removeEventListener('keydown', handleShortcut);
-  }, []);
 
   useEffect(() => {
     if (!menuOpen) return undefined;

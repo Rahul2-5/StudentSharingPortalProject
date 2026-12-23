@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bell, FileText, LayoutGrid, LogIn, LogOut, Moon, Search, ShieldCheck, Sun, Upload, UserCircle, UserPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -33,6 +33,7 @@ const PortalCommandMenu = ({ open, onOpenChange }) => {
   const logout = useLogout();
   const { theme, toggleTheme } = useTheme();
   const [query, setQuery] = useState('');
+  const opener = useRef(null);
   const term = query.trim();
 
   const { data: materials = [], isFetching } = useMaterials({
@@ -53,15 +54,21 @@ const PortalCommandMenu = ({ open, onOpenChange }) => {
     onOpenChange(next);
   };
 
-  const run = (action) => () => {
+  const run = (action) => {
     handleOpenChange(false);
     action();
+  };
+
+  const go = (to, state) => {
+    // The new page takes the focus, so it must not go back to where the menu was opened.
+    opener.current = null;
+    run(() => navigate(to, { state }));
   };
 
   const ThemeIcon = theme === 'dark' ? Sun : Moon;
 
   return (
-    <CommandDialog open={open} onOpenChange={handleOpenChange} value={query} onValueChange={setQuery} title="Search and commands">
+    <CommandDialog open={open} onOpenChange={handleOpenChange} opener={opener} value={query} onValueChange={setQuery} title="Search and commands">
       <CommandInput
         placeholder="Search materials or jump to a page…"
         aria-label="Search materials or jump to a page"
@@ -70,7 +77,7 @@ const PortalCommandMenu = ({ open, onOpenChange }) => {
       <CommandList aria-label="Results">
         <CommandGroup heading="Materials">
           {matches.map((item) => (
-            <CommandItem key={item.id} value={item.title} keywords={searchTerms(item)} onSelect={run(() => navigate(`/materials/${item.id}`, { state: { back: backFrom(location) } }))}>
+            <CommandItem key={item.id} value={item.title} keywords={searchTerms(item)} onSelect={() => go(`/materials/${item.id}`, { back: backFrom(location) })}>
               <FileText size={16} className="shrink-0" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">{item.title}</span>
               {item.subject ? <span className="max-w-[40%] truncate text-xs text-muted-foreground">{item.subject}</span> : null}
@@ -81,7 +88,7 @@ const PortalCommandMenu = ({ open, onOpenChange }) => {
           {(isAuthenticated ? pages.filter((page) => !page.adminOnly || user?.role === 'ADMIN') : visitorPages).map((page) => {
             const Icon = page.icon;
             return (
-              <CommandItem key={page.to} value={page.label} keywords={page.keywords} onSelect={run(() => navigate(page.to, { state: page.state }))}>
+              <CommandItem key={page.to} value={page.label} keywords={page.keywords} onSelect={() => go(page.to, page.state)}>
                 <Icon size={16} className="shrink-0" aria-hidden="true" />
                 {page.label}
               </CommandItem>
@@ -89,22 +96,22 @@ const PortalCommandMenu = ({ open, onOpenChange }) => {
           })}
         </CommandGroup>
         <CommandGroup heading="Actions">
-          <CommandItem value={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} keywords={['mode', 'appearance']} onSelect={run(toggleTheme)}>
+          <CommandItem value={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} keywords={['mode', 'appearance']} onSelect={() => run(toggleTheme)}>
             <ThemeIcon size={16} className="shrink-0" aria-hidden="true" />
             {theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           </CommandItem>
           {isAuthenticated ? (
-            <CommandItem value="Log out" keywords={['logout', 'sign out']} onSelect={run(logout)}>
+            <CommandItem value="Log out" keywords={['logout', 'sign out']} onSelect={() => run(logout)}>
               <LogOut size={16} className="shrink-0" aria-hidden="true" />
               Log out
             </CommandItem>
           ) : (
             <>
-              <CommandItem value="Log in" keywords={['login', 'sign in']} onSelect={run(() => navigate('/login', { state: { from: location } }))}>
+              <CommandItem value="Log in" keywords={['login', 'sign in']} onSelect={() => go('/login', { from: location })}>
                 <LogIn size={16} className="shrink-0" aria-hidden="true" />
                 Log in
               </CommandItem>
-              <CommandItem value="Create account" keywords={['register', 'sign up']} onSelect={run(() => navigate('/register', { state: { from: location } }))}>
+              <CommandItem value="Create account" keywords={['register', 'sign up']} onSelect={() => go('/register', { from: location })}>
                 <UserPlus size={16} className="shrink-0" aria-hidden="true" />
                 Create account
               </CommandItem>
@@ -113,7 +120,7 @@ const PortalCommandMenu = ({ open, onOpenChange }) => {
         </CommandGroup>
         {term ? (
           <CommandGroup heading="Search">
-            <CommandItem value={term} onSelect={run(() => navigate(`/search?q=${encodeURIComponent(term)}`))}>
+            <CommandItem value={term} onSelect={() => go(`/search?q=${encodeURIComponent(term)}`)}>
               <Search size={16} className="shrink-0" aria-hidden="true" />
               <span className="truncate">Search the library for “{term}”</span>
             </CommandItem>

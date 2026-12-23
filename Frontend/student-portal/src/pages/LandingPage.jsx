@@ -5,6 +5,7 @@ import { useReducedMotion } from 'framer-motion';
 import api from '../api/axios';
 import MaterialCard from '../components/MaterialCard';
 import Footer from '../components/layout/Footer';
+import PortalCommandMenu from '../components/layout/PortalCommandMenu';
 import Features from '../components/landing/Features';
 import FileTypes from '../components/landing/FileTypes';
 import Hero from '../components/landing/Hero';
@@ -17,6 +18,7 @@ import { EmptyState } from '../components/ui/StatePanel';
 import { primaryButton } from '../components/ui/buttons';
 import { useTheme } from '../context/ThemeContext';
 import { useAddressFilters } from '../hooks/useAddressFilters';
+import useCommandMenu from '../hooks/useCommandMenu';
 import useMedia from '../hooks/useMedia';
 import dashboardDark from '../assets/landing/dashboard-dark.webp';
 import dashboardLight from '../assets/landing/dashboard-light.webp';
@@ -74,6 +76,7 @@ const LandingPage = () => {
   const [text, setText] = useState(query);
   const [typed, setTyped] = useState(query);
   const [visit, setVisit] = useState(0);
+  const [menuOpen, setMenuOpen] = useCommandMenu();
   const page = useRef(null);
 
   // The library and its files open from here.
@@ -195,6 +198,7 @@ const LandingPage = () => {
         </div>
       </main>
       <Footer />
+      <PortalCommandMenu open={menuOpen} onOpenChange={setMenuOpen} />
     </div>
   );
 };
