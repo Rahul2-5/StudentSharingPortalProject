@@ -1,4 +1,4 @@
-import { Check, Star, X } from 'lucide-react';
+import { Check, Clock, Star, X } from 'lucide-react';
 
 /** How each type of notification from the backend reads and looks. */
 export const KINDS = {
@@ -22,4 +22,17 @@ export const KINDS = {
     badge: 'bg-amber-400 text-amber-950',
     ink: 'border-brand-800 text-brand-800',
   },
+  // Only admins get these.
+  SUBMITTED: {
+    icon: Clock,
+    says: () => 'New upload, waiting for your review',
+    badge: 'bg-brand-600 text-white',
+    stamp: 'New',
+    ink: 'border-brand-800 text-brand-800',
+  },
 };
+
+/** What to expect here, for someone who has no notifications. */
+export const whatToExpect = (user) => (user?.role === 'ADMIN'
+  ? 'You’ll hear when there’s a new upload to review'
+  : 'You’ll hear when one of your uploads is approved, rejected or rated');

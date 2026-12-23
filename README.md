@@ -23,7 +23,7 @@ The people and files in these screenshots are demo data.
 - **No account needed** to search, preview and download. Uploading, rating and bookmarks need one.
 - **AI summaries** are coming soon. The backend can already write them with Google Gemini. To offer them on the website, set `AI_SUMMARIES_READY` to `true` in `Frontend/student-portal/src/utils/site.js`.
 - **Ratings** from 1 to 5 stars, and bookmarks saved in the browser.
-- **Notifications** when one of your uploads is approved, rejected or rated. Ratings are anonymous.
+- **Live notifications** the moment one of your uploads is approved, rejected or rated. Admins hear of every new upload and open its review from there. Ratings are anonymous.
 - **Profile** with charts of your own uploads, downloads and average rating.
 - **Admin page** to check each file and approve or reject uploads, one at a time or several at once. It also shows library numbers and the registered users.
 - Light and dark mode, phone to desktop layouts, and a Ctrl/Cmd + K menu.
@@ -127,6 +127,7 @@ Send the token from login as `Authorization: Bearer <token>`.
 | POST | `/api/materials/{id}/summarize` | Logged in | Get the AI summary. `regenerate=true` is for the uploader or an admin |
 | DELETE | `/api/materials/{id}` | Uploader or admin | Delete a material |
 | GET | `/api/notifications` | Logged in | Your latest 100 notifications, newest first |
+| GET | `/api/notifications/live` | Logged in | Stays open and sends `changed` whenever that list has changed (Server-Sent Events) |
 | PUT | `/api/notifications/{id}/read` | Logged in | Mark one of yours as read |
 | PUT | `/api/notifications/read?upTo={id}` | Logged in | Mark yours as read up to and including this one |
 | DELETE | `/api/notifications/{id}` | Logged in | Delete one of yours |
@@ -166,7 +167,7 @@ The tests need MySQL running, and Tesseract on macOS or Linux. The frontend has 
 
 ## Known limits
 
-- Notifications cover what happened since that feature was added, not earlier approvals and ratings. The website looks for new ones once a minute.
+- Notifications cover what happened since that feature was added, not earlier uploads, approvals and ratings. They show up on open pages, not as an e-mail or on a locked phone.
 - Scanned PDFs can't be summarised, because text is only read from images and from PDFs that contain real text.
 - Images need clear, readable text to be summarised. A diagram with only a few labels may not work.
 - Bookmarks and recent downloads are saved in the browser, so they don't follow you to another device.
@@ -174,6 +175,8 @@ The tests need MySQL running, and Tesseract on macOS or Linux. The frontend has 
 ## Before putting it online
 
 Change the default admin password, and set your own `jwt.secret` and database password. The defaults in this repository are public. The addresses `localhost:8080` in `src/api/axios.js` and `localhost:5173` in `CorsConfig.java` also need to change.
+
+Run only one copy of the backend. It keeps the connections for live notifications in memory, so a second copy wouldn't know of them.
 
 ## Contact
 

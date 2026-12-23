@@ -39,7 +39,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Spring forwards failed requests to /error without the user's login. Blocking that
                 // forward would turn every server error into a 401, which the frontend treats as signed out.
-                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                // The end of a live connection is such a forward too. Its login was checked when it was opened.
+                .dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
                 // "/api/materials/{id}" also matches /my, so that rule has to come first. The public
                 // rules are GET only, which keeps upload and delete behind a login.

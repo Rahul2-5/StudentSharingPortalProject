@@ -2,8 +2,10 @@ import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import NoticeList from '../components/notifications/NoticeList';
 import NoticesHeader from '../components/notifications/NoticesHeader';
+import { whatToExpect } from '../components/notifications/kinds';
 import { EmptyState } from '../components/ui/StatePanel';
 import { primaryButton } from '../components/ui/buttons';
+import { useAuth } from '../context/AuthContext';
 import { useAddressFilters } from '../hooks/useAddressFilters';
 import { useNotificationActions, useNotifications } from '../hooks/useNotifications';
 import useNow from '../hooks/useNow';
@@ -24,6 +26,7 @@ const Message = (props) => <EmptyState as="h2" className="surface rounded-3xl" {
 
 const NotificationsPage = () => {
   usePageTitle('Notifications');
+  const { user } = useAuth();
   const [params, update] = useAddressFilters();
   const now = useNow();
   const lists = useRef(null);
@@ -52,11 +55,8 @@ const NotificationsPage = () => {
       </Message>
     );
   } else if (items.length === 0) {
-    body = (
-      <Message mood="sleepy" title="Nothing here yet" action={<Link to="/upload" className={primaryButton}>Upload material</Link>}>
-        You’ll hear when one of your uploads is approved, rejected or rated
-      </Message>
-    );
+    const next = user?.role === 'ADMIN' ? <Link to="/admin" className={primaryButton}>Review uploads</Link> : <Link to="/upload" className={primaryButton}>Upload material</Link>;
+    body = <Message mood="sleepy" title="Nothing here yet" action={next}>{whatToExpect(user)}</Message>;
   } else if (shown.length === 0) {
     body = (
       <Message mood="happy" title="You’ve read everything" action={<button type="button" onClick={() => update({ show: '' })} className={primaryButton}>Show all</button>} />

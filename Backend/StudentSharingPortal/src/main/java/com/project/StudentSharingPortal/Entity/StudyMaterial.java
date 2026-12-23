@@ -3,6 +3,7 @@ package com.project.StudentSharingPortal.Entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.time.LocalDateTime;
 
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @Table(name = "study_materials")
+@DynamicUpdate // Writes only what has changed, so counting a download can't undo a decision made at the same moment.
 public class StudyMaterial {
 
     @Id

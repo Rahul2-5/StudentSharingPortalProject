@@ -59,8 +59,10 @@ class StudyMaterialServiceDeleteTest {
     void setUp() throws IOException {
         file = Files.writeString(uploads.resolve("notes.pdf"), "notes");
         User uploader = User.builder().id(1L).email("asha@test.com").role("STUDENT").build();
-        when(studyMaterialRepository.findById(10L)).thenReturn(Optional.of(
-                StudyMaterial.builder().id(10L).uploader(uploader).filePath(file.toString()).build()));
+        Optional<StudyMaterial> notes = Optional.of(
+                StudyMaterial.builder().id(10L).uploader(uploader).filePath(file.toString()).build());
+        when(studyMaterialRepository.findById(10L)).thenReturn(notes);
+        lenient().when(studyMaterialRepository.findAndLock(10L)).thenReturn(notes);
         signedInAs(uploader);
     }
 
@@ -78,6 +80,7 @@ class StudyMaterialServiceDeleteTest {
         service.delete(10L, "asha@test.com");
 
         InOrder order = inOrder(notificationService, ratingRepository, studyMaterialRepository);
+        order.verify(studyMaterialRepository).findAndLock(10L);
         order.verify(notificationService).materialDeleted(10L);
         order.verify(ratingRepository).deleteByMaterialId(10L);
         order.verify(studyMaterialRepository).deleteById(10L);

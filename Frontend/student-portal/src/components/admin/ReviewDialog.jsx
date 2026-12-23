@@ -103,7 +103,7 @@ const ReviewDialog = ({ material, queue, actions, busy, error, last, onShow, onD
               <Preview key={material.id} material={material} />
             </div>
             <div className="space-y-5 p-5 text-base sm:p-6 lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:border-l lg:border-[var(--line)]">
-              <StatusPill status={material.status} />
+              <div role="status"><StatusPill status={material.status} /></div>
               <dl className="space-y-4">
                 {/* The heading shows two lines of it. */}
                 <Detail label="Full title">{material.title.length > 60 && material.title}</Detail>
@@ -127,7 +127,7 @@ const ReviewDialog = ({ material, queue, actions, busy, error, last, onShow, onD
             {error && <p role="alert" className="mb-3 text-sm font-medium text-rose-700 dark:text-rose-300">{error}</p>}
             <div className="flex flex-wrap items-center gap-3">
               <Step label="Previous upload" icon={ChevronLeft} disabled={index <= 0} onClick={() => show(index - 1)} />
-              <Step label="Next upload" icon={ChevronRight} disabled={index === -1 || index === queue.length - 1} onClick={() => show(index + 1)} />
+              <Step label="Next upload" icon={ChevronRight} disabled={index === queue.length - 1} onClick={() => show(index + 1)} />
               <p className="text-sm tabular-nums text-slate-600 dark:text-slate-400">{index >= 0 && `${index + 1} of ${queue.length}`}</p>
               <p role="status" className="min-w-0 flex-1 basis-40 text-sm text-slate-600 dark:text-slate-400 sm:text-right">
                 {last && (

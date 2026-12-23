@@ -139,7 +139,7 @@ public class StudyMaterialController {
         return ResponseEntity.ok(studyMaterialService.getMyUploads(userDetails.getUsername()));
     }
 
-    /** Rate a document (requires auth) */
+    /** Rate a document (requires auth). One that isn't approved doesn't exist for other students. */
     @PostMapping("/{id}/rate")
     public ResponseEntity<?> rateMaterial(
             @PathVariable Long id,
@@ -148,6 +148,8 @@ public class StudyMaterialController {
         try {
             StudyMaterialDTO dto = studyMaterialService.rateMaterial(id, userDetails.getUsername(), score);
             return ResponseEntity.ok(dto);
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.notFound().build();
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
