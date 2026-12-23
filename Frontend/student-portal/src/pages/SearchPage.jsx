@@ -6,6 +6,7 @@ import SemesterTabs from '../components/search/SemesterTabs';
 import TabContent from '../components/TabContent';
 import { EmptyState as Message } from '../components/ui/StatePanel';
 import { iconButton, primaryButton, textLink } from '../components/ui/buttons';
+import { useAuth } from '../context/AuthContext';
 import { useAddressFilters, useVisit } from '../hooks/useAddressFilters';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useMaterials } from '../hooks/useMaterials';
@@ -51,6 +52,7 @@ const SearchView = () => {
   const isNewVisit = useNavigationType() === 'PUSH';
   // Someone who opens Search is about to type. On a phone the keyboard would cover the results.
   const [startInBox] = useState(() => isNewVisit && !params.size && window.matchMedia('(pointer: fine)').matches);
+  const { isAuthenticated } = useAuth();
   const { bookmarkIds, toggleBookmark } = useBookmarks();
 
   useEffect(() => {
@@ -116,7 +118,7 @@ const SearchView = () => {
             term={query}
             list={ids}
             saved={bookmarkIds.includes(material.id)}
-            onBookmark={toggleBookmark}
+            onBookmark={isAuthenticated ? toggleBookmark : undefined}
           />
         ))}
       </TabContent>

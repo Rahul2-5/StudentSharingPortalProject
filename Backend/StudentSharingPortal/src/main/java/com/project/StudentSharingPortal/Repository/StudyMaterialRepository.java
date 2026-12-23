@@ -2,15 +2,23 @@ package com.project.StudentSharingPortal.Repository;
 
 import com.project.StudentSharingPortal.Entity.StudyMaterial;
 import com.project.StudentSharingPortal.Entity.User;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface StudyMaterialRepository extends JpaRepository<StudyMaterial, Long> {
+
+    /** Whoever else wants to decide on it or delete it waits until this transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT s FROM StudyMaterial s WHERE s.id = :id")
+    Optional<StudyMaterial> findAndLock(@Param("id") Long id);
 
     List<StudyMaterial> findByUploader(User uploader);
 

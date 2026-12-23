@@ -29,6 +29,15 @@
     --logo: #1f01f8;
     /* Every transition and entrance moves on this one curve. */
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    /* The things on the shelves of the landing page. */
+    --board: #dcdde6;
+    --board-edge: #f1f1f6;
+    --window-line: #d3d4de;
+    --star-off: #d5d6df;
+    --star-off-side: #b6b7c4;
+    --ribbon: #4f46e5;
+    --key: #ffffff;
+    --key-side: #c9cad6;
   }
   .dark {
     color-scheme: dark;
@@ -41,8 +50,16 @@
     --primary: #a5b4fc;
     --rail: #09090d;
     --logo: #8b7dff;
+    --board: #34353f;
+    --board-edge: #4c4d59;
+    --window-line: #3f4049;
+    --star-off: #3f4049;
+    --star-off-side: #26272e;
+    --ribbon: #6366f1;
+    --key: #34353f;
+    --key-side: #202128;
   }
-  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   body {
     margin: 0;
     min-width: 320px;
@@ -58,6 +75,8 @@
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
+  /* A part of the page that a link has led to. It is only where the keyboard goes on from. */
+  section:focus-visible { outline: none; }
   /* A field's ring lies on its border, so the two are one line. */
   input:not([type='checkbox'], [type='radio']):focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: -1px; }
 }
@@ -133,6 +152,192 @@
       radial-gradient(ellipse 62% 130% at 100% 0, #4f46e5, #312e81 100%);
     background-color: #312e81;
     background-image: var(--shelf, none), var(--paper);
+  }
+
+  /* The shelf on the landing page. Everything on it is sized by the width of the shelf, which is the
+     container: --row is how tall the binders are, and the sheets and Wisp look out over them. */
+  .shelf { --row: 54cqw; position: relative; height: calc(var(--row) + 8.25rem); }
+  @media (min-width: 768px) { .shelf { --row: min(60cqw, 24rem); } }
+  .shelf-sheets { position: absolute; bottom: calc(var(--row) * 0.92); left: 2%; display: flex; gap: 12px; }
+  .shelf-sheets > * { flex-shrink: 0; width: clamp(108px, 27cqw, 134px); }
+  .shelf-sheets > :nth-child(3) { display: none; }
+  .shelf-wisp { --size: clamp(150px, 37cqw, 230px); position: absolute; right: -8px; bottom: calc(var(--row) - var(--size) * 0.3); display: block; width: var(--size); transition: translate 0.3s var(--ease); }
+  .shelf-wisp[data-happy] { translate: 0 -18px; }
+  @container (min-width: 500px) {
+    .shelf { height: calc(var(--row) + 9.5rem); }
+    .shelf-sheets > * { width: clamp(108px, 21.5cqw, 134px); }
+    .shelf-sheets > :nth-child(3) { display: block; }
+  }
+
+  /* A ring binder, seen from its back: rounded, lit from the left, with a shadow on what is behind it. */
+  .binder-slot { position: relative; flex-basis: 0; min-width: 0; transform-origin: 0 100%; transition: flex-grow 0.3s var(--ease); }
+  .binder-slot:focus-within { z-index: 10; }
+  .binder-slot:last-child { margin-left: calc(var(--row) * 0.094); rotate: -6deg; }
+  .binder { position: absolute; inset: 0; transform: translateY(var(--dock-lift, 0px)); transition: translate 0.3s var(--ease); }
+  .binder:is([data-out], :focus-visible) { translate: 0 -14px; }
+  .binder:focus-visible { outline: none; }
+  .binder:focus-visible .binder-back { outline: 2px solid var(--focus); outline-offset: 2px; }
+  /* It goes on below the shelf, so nothing shows under it when it is pulled out. */
+  .binder-back, .binder::after { position: absolute; inset: 0 0 -2rem; border-radius: 8px 8px 0 0; }
+  .binder-back {
+    background-image: linear-gradient(to right, rgb(255 255 255 / 30%) 0 1px, rgb(255 255 255 / 12%) 1px, transparent 26%, transparent 68%, rgb(6 6 14 / 28%));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 34%), 3px 0 0 #1e1b4b, 0 -10px 20px -8px rgb(6 6 14 / 45%);
+  }
+  /* In the shade, when nothing in it matches. Not see-through, because files stand behind it. */
+  .binder::after { content: ''; background: #312e81; opacity: 0; transition: opacity 0.3s var(--ease); }
+  .binder[data-dim]::after { opacity: 0.5; }
+  .binder-label {
+    position: absolute;
+    inset: 6.5% 14% auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 39%;
+    padding-top: clamp(5px, 1.8cqw, 12px);
+    border-radius: 4px;
+    background: #eef2ff;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 12%), 0 0 0 3px rgb(255 255 255 / 28%);
+    color: #1e1b4b;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .binder-sem { font-size: clamp(0.7rem, 2.4cqw, 0.9rem); font-weight: 600; }
+  .binder-number { margin-top: clamp(2px, 0.7cqw, 4px); font: 600 clamp(1.3rem, 6.4cqw, 2.5rem) / 1 'Space Grotesk', sans-serif; }
+  .binder-lines { flex: 1; width: 100%; margin-top: clamp(5px, 1.4cqw, 9px); background-image: repeating-linear-gradient(to top, transparent 0 9px, #c7d2fe 9px 10px); }
+  .binder-count { padding-bottom: 9px; font-size: 0.75rem; font-weight: 500; color: #52535d; }
+  @container (max-width: 499px) {
+    .binder-label { right: 10%; left: 10%; box-shadow: 0 0 0 2px rgb(255 255 255 / 24%); }
+    .binder-count { display: none; }
+  }
+  /* The hole to pull it out by, in a metal ring. */
+  .binder-ring {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    width: clamp(1rem, 5.2cqw, 2rem);
+    aspect-ratio: 1;
+    border: clamp(2px, 0.5cqw, 3px) solid #c7d2fe;
+    border-radius: 50%;
+    background: #1e1b4b;
+    box-shadow: inset 0 3px 3px rgb(6 6 14 / 60%), 0 1px 2px rgb(6 6 14 / 40%);
+    transform: translateX(-50%);
+  }
+
+  /* "What else it does": six things on boards that run across the page. Everything on a board is sized in
+     em, so the board decides how big it is. */
+  .things { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.5rem; font-size: clamp(7.5px, 2.35vw, 12px); }
+  .thing { position: relative; display: flex; flex-direction: column; }
+  /* In front of the board, which would cut off the focus rings. */
+  .thing-place { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 14.5em; }
+  .thing-place > button, .thing-bell { border-radius: 12px; }
+  .thing-board {
+    height: 16px;
+    border-top: 2px solid var(--board-edge);
+    background: var(--board);
+    box-shadow: 0 20px 24px -14px rgb(22 23 32 / 34%);
+  }
+  .thing:nth-child(2n + 1) .thing-board { border-radius: 4px 0 0 4px; }
+  .thing:nth-child(2n) .thing-board { border-radius: 0 4px 4px 0; }
+  @media (min-width: 768px) {
+    .things { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 3.5rem; font-size: clamp(11px, 1.3vw, 16px); }
+    .thing:nth-child(n) .thing-board { border-radius: 0; }
+    .thing:nth-child(3n + 1) .thing-board { border-radius: 4px 0 0 4px; }
+    .thing:nth-child(3n) .thing-board { border-radius: 0 4px 4px 0; }
+  }
+
+  /* A window with a page in it. */
+  .thing-window { position: relative; display: block; width: 15.5em; height: 13em; overflow: hidden; border-radius: 0.8em 0.8em 0 0; border: 1px solid var(--window-line); border-bottom: 0; background: var(--surface-muted); box-shadow: 0 -0.6em 1.6em -0.6em rgb(22 23 32 / 22%); }
+  .thing-window-bar { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.4em; height: 1.9em; padding: 0 0.8em; border-bottom: 1px solid var(--window-line); background: var(--surface); }
+  .thing-window-bar i { width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--window-line); }
+  .thing-window-page { display: block; width: 10.5em; margin: 1.1em auto 0; transition: transform 0.6s var(--ease); }
+  a.thing-window:is(:hover, :focus-visible) .thing-window-page { transform: translateY(-3.5em); }
+
+  /* Stars that stand on their points. Each has the height of the biggest one to press, so a thumb can hit
+     the small ones too. */
+  .thing-star { display: flex; align-items: flex-end; justify-content: center; min-width: 24px; height: 4.2em; cursor: pointer; }
+  .thing-star-shape { display: block; width: calc(1.7em + var(--star) * 0.62em); border-radius: 8px; }
+  @media (min-width: 768px) {
+    .thing-star { height: 5.4em; }
+    .thing-star-shape { width: calc(2.2em + var(--star) * 0.8em); }
+  }
+  .thing-star-face { fill: var(--star-off); transition: fill 0.15s var(--ease); }
+  .thing-star-side { fill: var(--star-off-side); transition: fill 0.15s var(--ease); }
+  .thing-star[data-lit] .thing-star-face { fill: #fbbf24; }
+  .thing-star[data-lit] .thing-star-side { fill: #b45309; }
+
+  /* A sheet, and the ribbon that hangs over its top edge. */
+  .thing-sheet { position: relative; display: block; width: 9.4em; rotate: -3deg; transform-origin: 0 100%; }
+  .thing-ribbon { position: absolute; top: -0.5em; left: 4.2em; display: block; width: 2.3em; height: 7em; overflow: hidden; }
+  .thing-ribbon > span { display: block; height: 100%; background: var(--ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.9em), 0 100%); transform: translateY(-68%); transition: transform 0.36s var(--ease); }
+  .thing-sheet:hover .thing-ribbon > span { transform: translateY(-60%); }
+  .thing-sheet[aria-pressed='true'] .thing-ribbon > span { transform: none; }
+
+  /* A desk bell, and the slip it brings. */
+  .thing-bell { position: absolute; bottom: 0; left: 50%; display: block; width: 9em; translate: -50% 0; }
+  .thing-plunger { transition: transform 0.12s var(--ease); }
+  .thing-bell:hover .thing-plunger { transform: translateY(3px); }
+  .thing-bell:active .thing-plunger { transform: translateY(8px); }
+  .thing-slip { display: flex; align-items: center; gap: 1.4em; width: fit-content; margin-inline: auto; padding: 0.7em 1.3em 0.9em 0.9em; border-radius: 0.9em; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 0.8em 1.6em -0.8em rgb(22 23 32 / 35%); font-size: max(1em, 11px); font-weight: 600; line-height: 1.3; text-align: left; color: var(--ink); }
+
+  /* Two keys, seen a little from above. They go down when they are pressed. */
+  .thing-keys { display: flex; gap: 0.6em; align-items: flex-end; }
+  .thing-key { display: block; width: 8.6em; height: 7.4em; border-radius: 1em 1em 0.6em 0.6em; background: var(--key-side); padding: 0.3em 0.6em 1.4em; }
+  .thing-key > span { display: block; height: 100%; padding: 0.5em 0.55em; border-radius: 0.4em; background: var(--key); font: 600 1.8em / 1 'Space Grotesk', sans-serif; text-align: left; color: var(--ink); transition: transform 0.1s var(--ease); }
+  .thing-key-main { width: 7.4em; --key: #4f46e5; --key-side: #312e81; --ink: #fff; }
+  .thing-keys:hover .thing-key > span { transform: translateY(0.12em); }
+  .thing-keys:active .thing-key > span, .thing-key[data-down] > span { transform: translateY(0.4em); }
+
+  /* A desk lamp. */
+  .thing-lamp { position: relative; display: block; height: 14em; }
+  .thing-cord { transition: transform 0.18s var(--ease); }
+  .thing-lamp:hover .thing-cord { transform: translateY(6px); }
+  .thing-lamp:active .thing-cord { transform: translateY(14px); }
+
+  /* The name of the site on the last shelf, at the foot of the public pages. A letter is as wide as its share of the
+     line, and the board, with a label for each letter, runs on to both edges of the screen. */
+  .letters { --line: 1338; --board-height: 3.5rem; --tall: calc(255 / var(--line) * 100cqw); position: relative; display: flex; flex-wrap: wrap; }
+  .letters::before {
+    content: '';
+    position: absolute;
+    inset: 1px -100vw 0;
+    background: repeating-linear-gradient(to top, #3730a3 0 calc(var(--board-height) - 2px), #6366f1 0 var(--board-height), transparent 0 calc(var(--board-height) + var(--tall)));
+    pointer-events: none;
+  }
+  .letter-slot { width: calc(var(--w) / var(--line) * 100cqw); margin-left: calc(var(--gap) / var(--line) * 100cqw); }
+  .letter { position: relative; display: block; padding-bottom: var(--board-height); }
+  .letter:focus-visible { outline: none; }
+  /* Cut off at the board, so a letter can come up from behind it. */
+  .letter-cut { display: block; clip-path: inset(-100vh -100vw 0); }
+  .letter-shape { display: block; width: 100%; height: var(--tall); overflow: visible; transform: translateY(var(--dock-lift, 0px)); transition: translate 0.3s var(--ease); }
+  .letter:focus-visible .letter-shape { translate: 0 -14px; }
+  /* A paper label in the edge of the board. */
+  .letter-label {
+    position: absolute;
+    bottom: 0.5rem;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: min(2.5rem, 84 / var(--line) * 100cqw);
+    height: 2.375rem;
+    border-radius: 4px;
+    background: #c7d2fe;
+    color: #1e1b4b;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+    transform: translateX(-50%);
+    transition: background-color 0.15s var(--ease);
+  }
+  .letter-number { margin-top: 2px; font: 600 1rem / 1 'Space Grotesk', sans-serif; }
+  .letter:is(:hover, :focus-visible) .letter-label { background: #fff; }
+  .letter:focus-visible .letter-label { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .letters-foot { background: linear-gradient(#17153c, #1e1b4b 1.25rem); }
+  @container (max-width: 639px) {
+    .letters { --line: 715; }
+    .letter-slot:nth-child(4) { margin-left: 0; }
+    .letter-slot:nth-child(3) { margin-right: 10cqw; }
   }
 
   /* The cover of a material card is the paper its kind of file is made of. */
@@ -266,6 +471,8 @@
   select, ::picker(select), select::picker-icon { transition: none !important; }
   .bell-ring, .wisp-dot, .wisp-z, .rise-in, .page-in > *, .side-in > * { animation: none; }
   .journey-lens, .journey-thud { animation: none; }
+  .binder, .binder::after, .binder-slot, .shelf-wisp, .letter-shape { transition: none; }
+  .thing-window-page, .thing-ribbon > span, .thing-plunger, .thing-key > span, .thing-cord { transition: none; }
   .group .draw-line, .group .draw-bar, .group .draw-sun { animation: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .drawer, .drawer[data-state='closed'] { animation-name: fadeIn; animation-duration: 1ms; }

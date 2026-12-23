@@ -4,6 +4,7 @@ import { Check, Download, Eye, MousePointer2, Share2, Star } from 'lucide-react'
 import FileSheet from '../FileSheet';
 import Stamp from '../Stamp';
 import { KINDS } from '../notifications/kinds';
+import { AI_SUMMARIES_READY } from '../../utils/site';
 import { cn } from '@/components/lib/utils';
 import { MorphText } from '@/components/lightswind/morph-text';
 import { WispMascot } from '@/components/lightswind/wisp-mascot';
@@ -98,6 +99,9 @@ const Summary = ({ on }) => {
           AI summary
         </span>
       </Part>
+      {!AI_SUMMARIES_READY && (
+        <Part on={on} delay={1300} className={`${label} absolute left-1/2 top-full mt-[1.2em] -translate-x-1/2 whitespace-nowrap rounded-[0.8em] bg-ai-100 px-[1.1em] py-[0.8em] text-ai-800`}>Coming soon</Part>
+      )}
       {/* The marked lines fly over from the file. They lie on top of the note, whose folded corner would cut them off. */}
       <span className="absolute inset-x-[1.2em] top-[5em] space-y-[1em]">
         {NOTE_LINES.map((width, index) => (

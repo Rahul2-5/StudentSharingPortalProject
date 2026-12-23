@@ -11,6 +11,7 @@ import FormAlert from '../components/auth/FormAlert';
 import SubmitButton from '../components/auth/SubmitButton';
 import { useAuth } from '../context/AuthContext';
 import usePageTitle from '../hooks/usePageTitle';
+import { isForUpload } from '../utils/nextPage';
 import { FloatingLabelInput } from '@/components/lightswind/floating-label-input';
 
 const loginSchema = z.object({
@@ -55,7 +56,7 @@ const LoginPage = () => {
 
   return (
     <div className="w-full max-w-md">
-      <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Log in</h1>
+      <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">{isForUpload(state) ? 'Log in to upload' : 'Log in'}</h1>
       <p className="mt-2 text-base text-slate-600 dark:text-slate-400">
         New here?{' '}
         <Link to="/register" state={state} className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">

@@ -4,8 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { SITE_NAME } from '../../utils/site';
 import Logo, { LogoMark } from '../Logo';
-import { button, primaryButton } from '../ui/buttons';
-import { cn } from '@/components/lib/utils';
+import { barButton, barTextButton } from '../ui/buttons';
 import { DynamicNavigation } from '@/components/lightswind/dynamic-navigation';
 import { ToggleTheme } from '@/components/lightswind/toggle-theme';
 
@@ -14,9 +13,7 @@ const LINKS = [
   { id: 'how-it-works', label: 'How it works' },
   { id: 'features', label: 'Features' },
   { id: 'questions', label: 'Questions' },
-].map((link) => ({ ...link, href: `#${link.id}` }));
-
-const barButton = cn(primaryButton, 'h-10 whitespace-nowrap px-4 py-0');
+].map((link) => ({ ...link, to: `/#${link.id}` }));
 
 /** The part of the page that crosses the middle of the screen. */
 const useCurrentSection = () => {
@@ -44,7 +41,7 @@ const LandingHeader = () => {
   return (
     <header className="fixed inset-x-0 top-0 z-30 px-3 pt-3 sm:px-6 lg:px-8">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-3 shadow-lg max-[359px]:gap-1 max-[359px]:px-2 sm:px-4 dark:shadow-black/30">
-        <Link to="/" aria-label={SITE_NAME} className="mr-auto flex h-10 items-center rounded-xl px-1 text-slate-900 dark:text-white">
+        <Link to="/" replace={false} aria-label={SITE_NAME} className="mr-auto flex h-10 items-center rounded-xl px-1 text-slate-900 dark:text-white">
           <LogoMark className="h-8 sm:hidden" />
           <Logo className="hidden h-8 sm:block" />
         </Link>
@@ -56,7 +53,7 @@ const LandingHeader = () => {
           <Link to="/dashboard" className={barButton}>Dashboard</Link>
         ) : (
           <>
-            <Link to="/login" className={`${button} h-10 whitespace-nowrap px-3 text-slate-800 max-[359px]:px-1.5 hover:bg-[var(--surface-muted)] dark:text-slate-200`}>Log in</Link>
+            <Link to="/login" className={`${barTextButton} max-[359px]:px-1.5`}>Log in</Link>
             <Link to="/register" className={`${barButton} max-[359px]:px-3`}>Create account</Link>
           </>
         )}

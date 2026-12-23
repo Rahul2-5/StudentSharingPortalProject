@@ -3,11 +3,12 @@
 // follows the keyboard, nothing has to be measured, and the glow and click ripple are left out.
 import React, { useId, useState } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { cn } from "@/components/lib/utils";
 import { GLIDE } from "@/utils/motion";
 
 export interface DynamicNavigationProps {
-  links: { id: string; label: string; href: string }[];
+  links: { id: string; label: string; to: string }[];
   /** Id of the link for the part of the page being read. */
   active?: string | null;
   /** Accessible name. */
@@ -25,8 +26,9 @@ export const DynamicNavigation = ({ links, active = null, label, className }: Dy
       <ul className="isolate flex items-center" onMouseLeave={() => setPointed(null)}>
         {links.map((link) => (
           <li key={link.id}>
-            <a
-              href={link.href}
+            <Link
+              to={link.to}
+              replace={false}
               aria-current={active === link.id ? "location" : undefined}
               onMouseEnter={() => setPointed(link.id)}
               onFocus={() => setPointed(link.id)}
@@ -46,7 +48,7 @@ export const DynamicNavigation = ({ links, active = null, label, className }: Dy
                 />
               )}
               <span className="relative z-10">{link.label}</span>
-            </a>
+            </Link>
           </li>
         ))}
       </ul>

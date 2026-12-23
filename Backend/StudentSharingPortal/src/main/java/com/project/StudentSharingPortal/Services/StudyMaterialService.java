@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -107,7 +108,11 @@ public class StudyMaterialService {
                 .uploader(uploader)
                 .build();
 
-        return toDTO(studyMaterialRepository.save(material));
+        return toDTO(transactionTemplate.execute(status -> {
+            StudyMaterial saved = studyMaterialRepository.save(material);
+            notificationService.submitted(saved);
+            return saved;
+        }));
     }
 
     /** Trims tags and drops blanks and case-insensitive duplicates, keeping the order they were entered. */
@@ -147,14 +152,31 @@ public class StudyMaterialService {
                 .stream().map(this::toDTO).collect(Collectors.toList());
     }
 
-    public StudyMaterialDTO getById(Long id) {
-        return toDTO(studyMaterialRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Material not found with id: " + id)));
+    /**
+     * The material, if this person may open it. Approved ones are for everyone, with or without an
+     * account. Others are only for their uploader and for admins, and anyone else is told that they
+     * don't exist.
+     *
+     * @param viewerEmail null for a visitor who isn't logged in
+     */
+    private StudyMaterial findVisible(Long id, String viewerEmail) {
+        return studyMaterialRepository.findById(id)
+                .filter(material -> material.getStatus() == StudyMaterial.MaterialStatus.APPROVED
+                        || isUploaderOrAdmin(material, viewerEmail))
+                .orElseThrow(() -> new NoSuchElementException("Material not found with id: " + id));
     }
 
-    public Resource download(Long id) throws MalformedURLException {
-        StudyMaterial material = studyMaterialRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Material not found"));
+    private boolean isUploaderOrAdmin(StudyMaterial material, String email) {
+        return email != null && (material.getUploader().getEmail().equals(email)
+                || userRepository.findByEmail(email).filter(user -> "ADMIN".equals(user.getRole())).isPresent());
+    }
+
+    public StudyMaterialDTO getById(Long id, String viewerEmail) {
+        return toDTO(findVisible(id, viewerEmail));
+    }
+
+    public Resource download(Long id, String viewerEmail) throws MalformedURLException {
+        StudyMaterial material = findVisible(id, viewerEmail);
 
         material.setDownloadCount(material.getDownloadCount() + 1);
         studyMaterialRepository.save(material);
@@ -163,10 +185,8 @@ public class StudyMaterialService {
     }
 
     /** Load the file for inline preview WITHOUT counting it as a download. */
-    public Resource preview(Long id) throws MalformedURLException {
-        StudyMaterial material = studyMaterialRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Material not found"));
-        return loadResource(material);
+    public Resource preview(Long id, String viewerEmail) throws MalformedURLException {
+        return loadResource(findVisible(id, viewerEmail));
     }
 
     /** The stored MIME type (e.g. application/pdf) used to render a preview. */
@@ -201,8 +221,9 @@ public class StudyMaterialService {
         }
 
         // Notifications point at ratings, and both point at the material, so they go in this order.
-        // All are removed together or not at all.
+        // All are removed together or not at all, and nobody can decide on the material meanwhile.
         transactionTemplate.executeWithoutResult(status -> {
+            studyMaterialRepository.findAndLock(id).orElseThrow(() -> new RuntimeException("Material not found"));
             notificationService.materialDeleted(id);
             ratingRepository.deleteByMaterialId(id);
             studyMaterialRepository.deleteById(id);
@@ -235,16 +256,17 @@ public class StudyMaterialService {
     }
 
     public StudyMaterialDTO updateStatus(Long id, StudyMaterial.MaterialStatus status, String adminEmail) {
-        StudyMaterial material = studyMaterialRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Material not found with id: " + id));
-        if (material.getStatus() != status) {
-            transactionTemplate.executeWithoutResult(transaction -> {
+        StudyMaterial changed = transactionTemplate.execute(transaction -> {
+            // Locked, because every admin hears of an upload at the same moment and may decide at the same moment.
+            StudyMaterial material = studyMaterialRepository.findAndLock(id)
+                    .orElseThrow(() -> new RuntimeException("Material not found with id: " + id));
+            if (material.getStatus() != status) {
                 material.setStatus(status);
-                studyMaterialRepository.save(material);
                 notificationService.statusChanged(material, status, adminEmail);
-            });
-        }
-        return toDTO(material);
+            }
+            return material;
+        });
+        return toDTO(changed);
     }
 
     public StudyMaterialDTO rateMaterial(Long materialId, String raterEmail, int score) {
@@ -252,8 +274,7 @@ public class StudyMaterialService {
             throw new RuntimeException("Rating score must be between 1 and 5");
         }
 
-        StudyMaterial material = studyMaterialRepository.findById(materialId)
-                .orElseThrow(() -> new RuntimeException("Material not found"));
+        StudyMaterial material = findVisible(materialId, raterEmail);
 
         User rater = userRepository.findByEmail(raterEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -271,12 +292,7 @@ public class StudyMaterialService {
                         .build());
         boolean isNew = rating.getId() == null;
         rating.setScore(score);
-        transactionTemplate.executeWithoutResult(status -> {
-            DocumentRating saved = ratingRepository.save(rating);
-            if (isNew) {
-                notificationService.rated(saved);
-            }
-        });
+        transactionTemplate.executeWithoutResult(status -> notificationService.rated(ratingRepository.save(rating), isNew));
 
         return toDTO(material);
     }

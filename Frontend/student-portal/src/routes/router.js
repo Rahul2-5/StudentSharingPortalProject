@@ -27,14 +27,15 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        element: createElement(ProtectedRoute),
+        lazy: lazy('main'),
         children: [
+          // Finding, viewing and downloading files needs no account.
+          { path: '/search', lazy: lazy('search') },
+          { path: '/materials/:id', lazy: lazy('material') },
           {
-            lazy: lazy('main'),
+            element: createElement(ProtectedRoute),
             children: [
               { path: '/dashboard', lazy: lazy('dashboard') },
-              { path: '/search', lazy: lazy('search') },
-              { path: '/materials/:id', lazy: lazy('material') },
               { path: '/upload', lazy: lazy('upload') },
               { path: '/profile', lazy: lazy('profile') },
               { path: '/notifications', lazy: lazy('notifications') },

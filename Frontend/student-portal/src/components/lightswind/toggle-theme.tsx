@@ -18,41 +18,42 @@ export interface ToggleThemeProps {
   className?: string;
 }
 
+/** Switches the theme in a circle that spreads from the middle of an element. */
+export const spreadTheme = (from: Element | null, onToggle: () => void) => {
+  const page = document as WithTransition;
+  const box = from?.getBoundingClientRect();
+  if (!page.startViewTransition || !box || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    onToggle();
+    return;
+  }
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+  // Keeps the panel and the sheets in the page, so the circle passes over them too.
+  document.documentElement.classList.add("theme-change");
+  const reveal = page.startViewTransition(() => flushSync(onToggle));
+  reveal.finished.finally(() => document.documentElement.classList.remove("theme-change"));
+  reveal.ready
+    .then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    })
+    // A second click skips the first reveal. The theme has already changed by then.
+    .catch(() => undefined);
+};
+
 export const ToggleTheme = ({ dark, onToggle, className }: ToggleThemeProps) => {
   const button = useRef<HTMLButtonElement>(null);
   const label = dark ? "Switch to light theme" : "Switch to dark theme";
-
-  const handleClick = () => {
-    const page = document as WithTransition;
-    const box = button.current?.getBoundingClientRect();
-    if (!page.startViewTransition || !box || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      onToggle();
-      return;
-    }
-    const x = box.left + box.width / 2;
-    const y = box.top + box.height / 2;
-    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-    // Keeps the panel and the sheets in the page, so the circle passes over them too.
-    document.documentElement.classList.add("theme-change");
-    const reveal = page.startViewTransition(() => flushSync(onToggle));
-    reveal.finished.finally(() => document.documentElement.classList.remove("theme-change"));
-    reveal.ready
-      .then(() => {
-        document.documentElement.animate(
-          { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-          { duration: 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
-        );
-      })
-      // A second click skips the first reveal. The theme has already changed by then.
-      .catch(() => undefined);
-  };
 
   return (
     <Tooltip content={label}>
       <button
         ref={button}
         type="button"
-        onClick={handleClick}
+        onClick={() => spreadTheme(button.current, onToggle)}
         aria-label={label}
         className={cn(iconButton, className)}
       >

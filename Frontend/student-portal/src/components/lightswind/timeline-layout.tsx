@@ -9,6 +9,8 @@ import useMedia from "@/hooks/useMedia";
 export interface TimelineEntry {
   title: string;
   text: string;
+  /** A short note beside the title, such as "Coming soon". */
+  badge?: string;
 }
 
 export interface TimelineLayoutProps {
@@ -61,6 +63,7 @@ const Step = ({ entry, index, last, step, wide, renderStage }: { entry: Timeline
         </span>
         <div className="min-w-0 pt-0.5">
           <h3 className={cn("text-balance text-2xl font-semibold tracking-tight transition-colors duration-300 lg:text-3xl", current ? "text-slate-900 dark:text-white" : "text-slate-500 dark:text-slate-400")}>{entry.title}</h3>
+          {entry.badge && <p className="mt-3 inline-block rounded-lg bg-ai-100 px-2.5 py-1 text-sm font-semibold text-ai-800 dark:bg-ai-900 dark:text-ai-200">{entry.badge}</p>}
           <p className={cn("mt-3 max-w-md text-pretty text-lg leading-relaxed transition-colors duration-300", current ? "text-slate-700 dark:text-slate-300" : "text-slate-500 dark:text-slate-400")}>{entry.text}</p>
         </div>
       </div>

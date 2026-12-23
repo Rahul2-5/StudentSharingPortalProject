@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import api from '../../api/axios';
 import { primaryButton } from '../ui/buttons';
 import { formatDate } from '../../utils/dates';
+import { AI_SUMMARIES_READY } from '../../utils/site';
 import { AiLoadingState } from '@/components/lightswind/ai-loading-state';
 import { CopyButton } from '@/components/lightswind/copy-button';
 import { WispMascot } from '@/components/lightswind/wisp-mascot';
@@ -20,8 +21,32 @@ const failureReason = (error) => {
     : 'The AI service couldn’t write a summary right now. Try again in a few minutes.';
 };
 
-/** The AI summary as a note pinned beside the document. Wisp reads along and shows how it is going. */
-const SummaryNote = ({ material, canRegenerate }) => {
+/** A note pinned beside the document, with Wisp at the top. */
+const Note = ({ mood, children }) => (
+  <section
+    aria-labelledby="summary-heading"
+    className="relative rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 [clip-path:polygon(0_0,calc(100%-44px)_0,100%_44px,100%_100%,0_100%)]"
+  >
+    <span className="absolute -right-px -top-px h-11 w-11 rounded-bl-xl bg-ai-200 dark:bg-ai-800" aria-hidden="true" />
+    <h2 id="summary-heading" className="flex items-center gap-3 pr-10 text-xl font-semibold text-slate-900 dark:text-white">
+      <span className="relative h-9 w-9 shrink-0">
+        <WispMascot size={60} mood={mood} className="absolute -left-3 -top-4" />
+      </span>
+      AI summary
+    </h2>
+    {children}
+  </section>
+);
+
+const ComingSoon = () => (
+  <Note mood="sleepy">
+    <p className="mt-4 text-base font-semibold text-slate-900 dark:text-white">Coming soon</p>
+    <p className="mt-1 text-base text-slate-700 dark:text-slate-300">The main points of this file in a few sentences</p>
+  </Note>
+);
+
+/** The AI summary. Wisp reads along and shows how it is going. */
+const WrittenSummary = ({ material, canRegenerate }) => {
   const queryClient = useQueryClient();
   const textRef = useRef(null);
   const [expanded, setExpanded] = useState(false);
@@ -100,17 +125,7 @@ const SummaryNote = ({ material, canRegenerate }) => {
   }
 
   return (
-    <section
-      aria-labelledby="summary-heading"
-      className="relative rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 [clip-path:polygon(0_0,calc(100%-44px)_0,100%_44px,100%_100%,0_100%)]"
-    >
-      <span className="absolute -right-px -top-px h-11 w-11 rounded-bl-xl bg-ai-200 dark:bg-ai-800" aria-hidden="true" />
-      <h2 id="summary-heading" className="flex items-center gap-3 pr-10 text-xl font-semibold text-slate-900 dark:text-white">
-        <span className="relative h-9 w-9 shrink-0">
-          <WispMascot size={60} mood={mood} className="absolute -left-3 -top-4" />
-        </span>
-        AI summary
-      </h2>
+    <Note mood={mood}>
       {body}
       {mutation.isError && (
         <p role="alert" className="mt-4 flex items-start gap-2 break-words text-sm font-medium text-rose-800 dark:text-rose-200">
@@ -123,8 +138,10 @@ const SummaryNote = ({ material, canRegenerate }) => {
           Written by AI{material.aiSummaryGeneratedAt ? ` on ${formatDate(material.aiSummaryGeneratedAt)}` : ''}. Check it against the file before you rely on it.
         </p>
       )}
-    </section>
+    </Note>
   );
 };
+
+const SummaryNote = (props) => (AI_SUMMARIES_READY ? <WrittenSummary {...props} /> : <ComingSoon />);
 
 export default SummaryNote;

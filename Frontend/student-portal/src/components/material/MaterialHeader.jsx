@@ -103,7 +103,7 @@ const MaterialHeader = ({ material, saved, onBookmark, onDownload, onShare }) =>
 
           <div className="mt-6 flex flex-wrap gap-3">
             <DownloadButton onDownload={onDownload} className="w-full bg-white text-brand-800 hover:bg-brand-100 min-[420px]:w-auto" />
-            {!notice && <BookmarkButton saved={saved} onChange={onBookmark} className={`flex-1 min-[420px]:flex-none ${saved ? '' : ON_PANEL}`} />}
+            {!notice && onBookmark && <BookmarkButton saved={saved} onChange={onBookmark} className={`flex-1 min-[420px]:flex-none ${saved ? '' : ON_PANEL}`} />}
             <button type="button" onClick={onShare} className={`${panelSecondaryButton} flex-1 min-[420px]:flex-none`}>
               <Share2 size={16} aria-hidden="true" />
               Share

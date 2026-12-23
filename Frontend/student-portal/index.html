@@ -6,6 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SemShelf</title>
     <meta name="description" content="Find notes, slides and past papers shared by students, and share your own." />
+    <script>
+      // Before the first paint, so a dark page doesn't start white. ThemeContext takes over from here.
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+      } catch {
+        // Storage is blocked, so the page stays light.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

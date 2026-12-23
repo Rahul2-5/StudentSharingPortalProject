@@ -58,12 +58,25 @@ const Command = ({ className, value, onValueChange, children, ...props }: Comman
 interface CommandDialogProps extends CommandProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Whatever had the focus when the menu opened, because a shortcut opens it too. It gets the focus back. */
+  opener: React.MutableRefObject<HTMLElement | null>;
   title?: string;
 }
 
-const CommandDialog = ({ children, open, onOpenChange, title = "Command menu", className, ...props }: CommandDialogProps) => (
+const CommandDialog = ({ children, open, onOpenChange, opener, title = "Command menu", className, ...props }: CommandDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent hideCloseButton aria-describedby={undefined} className={cn("max-w-2xl overflow-hidden p-0", className)}>
+    <DialogContent
+      hideCloseButton
+      aria-describedby={undefined}
+      onOpenAutoFocus={() => {
+        opener.current = document.activeElement as HTMLElement | null;
+      }}
+      onCloseAutoFocus={(event) => {
+        event.preventDefault();
+        opener.current?.focus();
+      }}
+      className={cn("max-w-2xl overflow-hidden p-0", className)}
+    >
       <DialogTitle className="sr-only">{title}</DialogTitle>
       <Command {...props}>{children}</Command>
     </DialogContent>

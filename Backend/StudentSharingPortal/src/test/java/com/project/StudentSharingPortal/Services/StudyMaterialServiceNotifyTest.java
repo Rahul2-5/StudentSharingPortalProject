@@ -22,6 +22,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -48,16 +49,17 @@ class StudyMaterialServiceNotifyTest {
     void setUp() {
         User asha = User.builder().id(1L).email("asha@test.com").build();
         notes = StudyMaterial.builder().id(10L).uploader(asha).status(MaterialStatus.PENDING).build();
-        when(studyMaterialRepository.findById(10L)).thenReturn(Optional.of(notes));
+        lenient().when(studyMaterialRepository.findAndLock(10L)).thenReturn(Optional.of(notes));
+        lenient().when(studyMaterialRepository.findById(10L)).thenReturn(Optional.of(notes));
         lenient().when(userRepository.findByEmail("ravi@test.com")).thenReturn(Optional.of(ravi));
         lenient().when(ratingRepository.save(any())).thenAnswer(call -> call.getArgument(0));
     }
 
     @Test
-    void aNewStatusIsSavedAndTold() {
+    void aNewStatusIsTold() {
         assertEquals(MaterialStatus.APPROVED, service.updateStatus(10L, MaterialStatus.APPROVED, "admin@test.com").getStatus());
 
-        verify(studyMaterialRepository).save(notes);
+        verify(studyMaterialRepository).findAndLock(10L);
         verify(notificationService).statusChanged(notes, MaterialStatus.APPROVED, "admin@test.com");
     }
 
@@ -70,22 +72,24 @@ class StudyMaterialServiceNotifyTest {
 
     @Test
     void theFirstRatingIsTold() {
+        notes.setStatus(MaterialStatus.APPROVED);
         when(ratingRepository.findByMaterialAndRater(notes, ravi)).thenReturn(Optional.empty());
 
         service.rateMaterial(10L, "ravi@test.com", 4);
 
-        verify(notificationService).rated(any());
+        verify(notificationService).rated(any(), eq(true));
     }
 
     @Test
-    void aChangedRatingIsNotToldAgain() {
+    void aChangedRatingIsNoNews() {
+        notes.setStatus(MaterialStatus.APPROVED);
         DocumentRating earlier = DocumentRating.builder().id(5L).material(notes).rater(ravi).score(2).build();
         when(ratingRepository.findByMaterialAndRater(notes, ravi)).thenReturn(Optional.of(earlier));
 
         service.rateMaterial(10L, "ravi@test.com", 5);
 
         assertEquals(5, earlier.getScore());
-        verifyNoInteractions(notificationService);
+        verify(notificationService).rated(earlier, false);
     }
 
     @Test

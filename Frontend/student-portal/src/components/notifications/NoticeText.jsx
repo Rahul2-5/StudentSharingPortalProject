@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import FileSheet from '../FileSheet';
 import MaterialLink from '../MaterialLink';
 import Stars from '../Stars';
@@ -22,12 +23,17 @@ export const MarkedSheet = ({ item, place }) => {
   );
 };
 
+/** A new upload leads to its review on the admin page, everything else to the file's page. */
+const NoticeLink = ({ item, place, ...props }) => (item.type === 'SUBMITTED'
+  ? <Link to={`/admin?open=${item.materialId}`} replace={false} {...props} />
+  : <MaterialLink id={item.materialId} place={placeOf(item, place)} {...props} />);
+
 /** What happened to which upload, as one link that covers the whole box around it. */
 const NoticeText = ({ item, place, onOpen, children }) => (
   <div className="min-w-0 flex-1 text-sm">
-    <MaterialLink
-      id={item.materialId}
-      place={placeOf(item, place)}
+    <NoticeLink
+      item={item}
+      place={place}
       onClick={() => onOpen(item)}
       data-notice={item.id}
       className="block text-slate-700 after:absolute after:inset-0 after:rounded-[inherit] focus-visible:!outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand-500 dark:text-slate-300"
@@ -37,7 +43,7 @@ const NoticeText = ({ item, place, onOpen, children }) => (
         {KINDS[item.type].says(item)}
         {item.type === 'RATED' && <Stars value={item.score} />}
       </span>
-    </MaterialLink>
+    </NoticeLink>
     {children}
   </div>
 );

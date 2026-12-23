@@ -6,7 +6,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
 
-/** Something that happened to one of the recipient's uploads. */
+/** What happened to one of the recipient's uploads or, for an admin, an upload that waits for a decision. */
 @Entity
 @Data
 @NoArgsConstructor
@@ -47,6 +47,6 @@ public class Notification {
     private Instant createdAt;
 
     public enum Type {
-        APPROVED, REJECTED, RATED
+        APPROVED, REJECTED, RATED, SUBMITTED
     }
 }

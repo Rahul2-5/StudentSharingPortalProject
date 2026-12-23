@@ -14,7 +14,9 @@ const ProtectedRoute = () => {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={arrivedSignedOut ? { from: location } : null} />;
+    // Whoever wants to share a file without being logged in most likely has no account yet.
+    const next = arrivedSignedOut && location.pathname === '/upload' ? '/register' : '/login';
+    return <Navigate to={next} replace state={arrivedSignedOut ? { from: location } : null} />;
   }
 
   return <Outlet />;
