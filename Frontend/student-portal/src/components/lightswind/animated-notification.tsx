@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/components/lib/utils";
 import { iconButton } from "@/components/ui/buttons";
-import { EASE as CURVE } from "@/utils/motion";
+import { EASE } from "@/utils/motion";
 
 export interface NotificationItem {
   id: string | number;
@@ -23,8 +23,6 @@ export interface AnimatedNotificationProps {
   duration?: number;
   className?: string;
 }
-
-const EASE = CURVE as [number, number, number, number];
 
 const Card = React.forwardRef<HTMLDivElement, { item: NotificationItem; duration: number; onDismiss: AnimatedNotificationProps["onDismiss"] }>(
   ({ item, duration, onDismiss }, ref) => {

@@ -9,7 +9,7 @@ import { iconButton } from "@/components/ui/buttons";
 import { Tooltip } from "./tooltip";
 
 type WithTransition = Document & {
-  startViewTransition?: (update: () => void) => { ready: Promise<void> };
+  startViewTransition?: (update: () => void) => { ready: Promise<void>; finished: Promise<void> };
 };
 
 export interface ToggleThemeProps {
@@ -32,9 +32,12 @@ export const ToggleTheme = ({ dark, onToggle, className }: ToggleThemeProps) => 
     const x = box.left + box.width / 2;
     const y = box.top + box.height / 2;
     const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-    page
-      .startViewTransition(() => flushSync(onToggle))
-      .ready.then(() => {
+    // Keeps the panel and the sheets in the page, so the circle passes over them too.
+    document.documentElement.classList.add("theme-change");
+    const reveal = page.startViewTransition(() => flushSync(onToggle));
+    reveal.finished.finally(() => document.documentElement.classList.remove("theme-change"));
+    reveal.ready
+      .then(() => {
         document.documentElement.animate(
           { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
           { duration: 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }

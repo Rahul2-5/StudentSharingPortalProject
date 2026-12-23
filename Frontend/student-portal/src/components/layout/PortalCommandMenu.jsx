@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Bell, FileText, LayoutGrid, LogOut, Moon, Search, ShieldCheck, Sun, Upload, UserCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useMaterials } from '../../hooks/useMaterials';
+import { backFrom } from '../../utils/backLink';
 import { CommandDialog, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/lightswind/command-menu';
 
 const MAX_MATERIALS = 6;
@@ -21,6 +22,7 @@ const pages = [
 
 const PortalCommandMenu = ({ open, onOpenChange }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [query, setQuery] = useState('');
@@ -61,7 +63,7 @@ const PortalCommandMenu = ({ open, onOpenChange }) => {
       <CommandList aria-label="Results">
         <CommandGroup heading="Materials">
           {matches.map((item) => (
-            <CommandItem key={item.id} value={item.title} keywords={searchTerms(item)} onSelect={run(() => navigate(`/materials/${item.id}`))}>
+            <CommandItem key={item.id} value={item.title} keywords={searchTerms(item)} onSelect={run(() => navigate(`/materials/${item.id}`, { state: { back: backFrom(location) } }))}>
               <FileText size={16} className="shrink-0" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">{item.title}</span>
               {item.subject ? <span className="max-w-[40%] truncate text-xs text-muted-foreground">{item.subject}</span> : null}

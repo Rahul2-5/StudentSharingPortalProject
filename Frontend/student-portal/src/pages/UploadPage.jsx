@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -8,13 +7,18 @@ import { AlertCircle, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import FileSheet from '../components/FileSheet';
+import MaterialLink from '../components/MaterialLink';
 import MaterialFace, { cardClass } from '../components/MaterialFace';
 import DropZone from '../components/upload/DropZone';
 import MeteorPanel from '../components/upload/MeteorPanel';
 import { panelButton, panelSecondaryButton, primaryButton, secondaryButton } from '../components/ui/buttons';
-import { categoryForType, formatFileSize } from '../utils/files';
+import { categoryForType, formatFileSize, titleFromFile } from '../utils/files';
+import { mostUsed } from '../utils/frequent';
 import { useAuth } from '../context/AuthContext';
+import { useMaterials } from '../hooks/useMaterials';
+import usePageTitle from '../hooks/usePageTitle';
 import { refreshMaterials } from '../utils/materialQueries';
+import { useSheetStyle } from '../utils/transitions';
 import { InteractiveCard } from '@/components/lightswind/interactive-card';
 import { SmartRadioGroup } from '@/components/lightswind/smart-radio-group';
 import { TagInput } from '@/components/lightswind/tag-input';
@@ -57,6 +61,13 @@ const Field = ({ id, label, optional = false, error, className = '', children })
   </div>
 );
 
+/** Names the library already uses, so files on one subject end up under one name. */
+const Suggestions = ({ id, materials, field }) => (
+  <datalist id={id}>
+    {mostUsed(materials, field).map(({ name }) => <option key={name.toLowerCase()} value={name} />)}
+  </datalist>
+);
+
 const Preview = ({ file, url }) => {
   if (url && file.type.includes('image')) {
     return <img src={url} alt={`Preview of ${file.name}`} className="mx-auto max-h-[520px] max-w-full rounded-xl object-contain" />;
@@ -92,7 +103,7 @@ const NextSteps = () => (
   <ol className="space-y-5">
     {NEXT_STEPS.map((step, index) => (
       <li key={step.title} className="flex gap-4">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 font-display text-sm font-semibold text-brand-800 dark:bg-brand-900 dark:text-brand-100" aria-hidden="true">{index + 1}</span>
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-300 font-display text-sm font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-200" aria-hidden="true">{index + 1}</span>
         <div>
           <h3 className="pt-1 text-base font-semibold text-slate-900 dark:text-white">{step.title}</h3>
           <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{step.text}</p>
@@ -104,6 +115,7 @@ const NextSteps = () => (
 
 const UploadDone = ({ material, onReset }) => {
   const headingRef = useRef(null);
+  const sheetStyle = useSheetStyle(material.id, 'uploaded');
   const isLive = material.status === 'APPROVED';
 
   // The form is gone, so move keyboard and screen-reader users to the result.
@@ -113,7 +125,7 @@ const UploadDone = ({ material, onReset }) => {
   }, []);
 
   return (
-    <MeteorPanel mood="calm" face="happy" category={material.category}>
+    <MeteorPanel mood="calm" face="happy" category={material.category} sheetStyle={sheetStyle}>
       {(contentTop) => (
         <div className="relative px-6 pb-10 text-center" style={{ paddingTop: contentTop }}>
           <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none sm:text-3xl">
@@ -126,9 +138,9 @@ const UploadDone = ({ material, onReset }) => {
             <button type="button" onClick={onReset} className={panelButton}>
               Upload another
             </button>
-            <Link to={`/materials/${material.id}`} className={panelSecondaryButton}>
+            <MaterialLink id={material.id} place="uploaded" className={panelSecondaryButton}>
               View material
-            </Link>
+            </MaterialLink>
           </div>
         </div>
       )}
@@ -137,18 +149,23 @@ const UploadDone = ({ material, onReset }) => {
 };
 
 const UploadPage = () => {
+  usePageTitle('Upload material');
   const queryClient = useQueryClient();
   const dropZoneRef = useRef(null);
   const [file, setFile] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [fileError, setFileError] = useState('');
   const [uploaded, setUploaded] = useState(null);
+  const { data: library = [] } = useMaterials();
+  // The title that came from the file's name. It is replaced with the file, unless the person changed it.
+  const suggestedTitle = useRef('');
 
   const {
     register,
     control,
     handleSubmit,
     reset,
+    getValues,
     setValue,
     formState: { errors },
   } = useForm({
@@ -219,6 +236,10 @@ const UploadPage = () => {
     setFileError('');
     setFile(nextFile);
     setValue('category', categoryForType(nextFile.type));
+    if (getValues('title') === suggestedTitle.current) {
+      suggestedTitle.current = titleFromFile(nextFile.name);
+      setValue('title', suggestedTitle.current, { shouldValidate: Boolean(errors.title) });
+    }
   };
 
   const removeFile = () => {
@@ -247,6 +268,7 @@ const UploadPage = () => {
     setFileError('');
     setUploadProgress(0);
     setUploaded(null);
+    suggestedTitle.current = '';
     reset();
   };
 
@@ -285,6 +307,8 @@ const UploadPage = () => {
               <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Details</h2>
               <fieldset disabled={mutation.isPending} className="mt-5 grid min-w-0 grid-cols-1 gap-5 md:grid-cols-2">
                 <legend className="sr-only">Details about the material</legend>
+                <Suggestions id="subjects" materials={library} field="subject" />
+                <Suggestions id="departments" materials={library} field="department" />
 
                 <Field id="title" label="Title" error={errors.title} className="md:col-span-2">
                   <input
@@ -309,7 +333,7 @@ const UploadPage = () => {
                 </div>
 
                 <Field id="subject" label="Subject" optional>
-                  <input id="subject" placeholder="Computer Networks" className={fieldClass()} {...register('subject')} />
+                  <input id="subject" list="subjects" placeholder="Computer Networks" className={fieldClass()} {...register('subject')} />
                 </Field>
 
                 <Field id="semester" label="Semester" optional>
@@ -320,7 +344,7 @@ const UploadPage = () => {
                 </Field>
 
                 <Field id="department" label="Department" optional className="md:col-span-2">
-                  <input id="department" maxLength={100} placeholder="Computer Science" className={fieldClass()} {...register('department')} />
+                  <input id="department" list="departments" maxLength={100} placeholder="Computer Science" className={fieldClass()} {...register('department')} />
                 </Field>
 
                 <Field id="description" label="Description" optional className="md:col-span-2">

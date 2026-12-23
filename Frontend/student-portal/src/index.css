@@ -16,28 +16,28 @@
 @layer base {
   :root {
     color-scheme: light;
-    --page: #f7f8fc;
+    --page: #f9f9fb;
     --surface: #ffffff;
-    --surface-muted: #f1f4f9;
-    --line: #e3e8f0;
-    --ink: #172033;
-    --ink-muted: #667085;
+    --surface-muted: #f4f4f8;
+    --line: #e4e5eb;
+    --ink: #1a1b25;
+    --ink-muted: #676873;
     --primary: #4f46e5;
-    --rail: #e2e7ff;
+    --rail: #ecedf3;
     --focus: var(--primary);
     /* Every transition and entrance moves on this one curve. */
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
   .dark {
     color-scheme: dark;
-    --page: #0b1020;
-    --surface: #111827;
-    --surface-muted: #182235;
-    --line: #273449;
-    --ink: #f8fafc;
-    --ink-muted: #94a3b8;
+    --page: #131318;
+    --surface: #1a1a20;
+    --surface-muted: #232329;
+    --line: #2f3037;
+    --ink: #fafafb;
+    --ink-muted: #a9aab4;
     --primary: #a5b4fc;
-    --rail: #171c3f;
+    --rail: #09090d;
   }
   html { scroll-behavior: smooth; }
   body {
@@ -83,9 +83,20 @@
     .tick::before { display: none; }
   }
 
-  .surface { border: 1px solid var(--line); background: var(--surface); box-shadow: 0 10px 30px -24px rgb(15 23 42 / 45%); }
+  .surface { border: 1px solid var(--line); background: var(--surface); box-shadow: 0 10px 30px -24px rgb(22 23 32 / 45%); }
 
-  /* What a button does under the pointer: its colours change, and it gives a little when pressed. */
+/* The drawing on a sheet, while its card is pointed at or has the keyboard focus. */
+@keyframes drawLine { from { scale: 0 1; } }
+@keyframes drawBar { from { scale: 1 0; } }
+@keyframes drawSun { from { translate: 0 22px; } }
+.draw-line, .draw-bar { transform-box: fill-box; transform-origin: 0 100%; }
+@media (hover: hover) {
+  .group:is(:hover, :has(:focus-visible)) .draw-line { animation: drawLine 0.32s var(--ease) calc(var(--i) * 0.035s) backwards; }
+  .group:is(:hover, :has(:focus-visible)) .draw-bar { animation: drawBar 0.36s var(--ease) calc(var(--i) * 0.05s) backwards; }
+  .group:is(:hover, :has(:focus-visible)) .draw-sun { animation: drawSun 0.5s var(--ease) backwards; }
+}
+
+/* What a button does under the pointer: its colours change, and it gives a little when pressed. */
   .press { transition: color 0.15s var(--ease), background-color 0.15s var(--ease), border-color 0.15s var(--ease), transform 0.15s var(--ease); }
   @media (prefers-reduced-motion: no-preference) {
     .press:active:not(:disabled, [aria-disabled='true']) { transform: scale(0.98); }
@@ -124,13 +135,24 @@
 
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
-.dark ::-webkit-scrollbar-thumb { background: #334155; }
+::-webkit-scrollbar-thumb { background: #d3d3da; border-radius: 999px; }
+.dark ::-webkit-scrollbar-thumb { background: #3f3f49; }
 
 /* A page, or a dialog, fades in and rises a few pixels. Leaving is a plain fade. */
 @keyframes riseIn { from { opacity: 0; translate: 0 8px; } }
 .rise-in { animation: riseIn 0.32s var(--ease) backwards; }
 .rise-in[data-state='closed'] { animation: fadeOut 0.16s var(--ease) forwards; }
+
+/* The parts of a new page follow each other in. The indigo panel is the frame they come into. */
+.page-in > * { animation: riseIn 0.36s var(--ease) backwards; }
+.page-in > .top-panel { animation: none; }
+/* Items behind a tab come from the side their tab is on. */
+@keyframes sideIn { from { opacity: 0; translate: var(--from) 0; } }
+.side-in > * { animation: sideIn 0.3s var(--ease) backwards; }
+:is(.page-in, .side-in) > :nth-child(2) { animation-delay: 0.045s; }
+:is(.page-in, .side-in) > :nth-child(3) { animation-delay: 0.09s; }
+:is(.page-in, .side-in) > :nth-child(4) { animation-delay: 0.135s; }
+:is(.page-in, .side-in) > :nth-child(n + 5) { animation-delay: 0.18s; }
 
 @keyframes drawerIn { from { transform: translateX(var(--off, -100%)); } }
 @keyframes drawerOut { to { transform: translateX(var(--off, -100%)); } }
@@ -164,7 +186,7 @@
       border-radius: 1rem;
       background: var(--surface);
       color: var(--ink);
-      box-shadow: 0 20px 44px -18px rgb(15 23 42 / 45%);
+      box-shadow: 0 20px 44px -18px rgb(22 23 32 / 45%);
       opacity: 0;
       transform: translateY(-4px);
       transition: opacity 0.16s var(--ease), transform 0.16s var(--ease), overlay 0.16s allow-discrete, display 0.16s allow-discrete;
@@ -178,9 +200,46 @@
   }
 }
 
-/* The theme button moves the new theme in itself, so the browser's own cross-fade is off. */
+/* A change of page. The old page fades into the new one, the indigo panel turns into the next page's
+   panel, and the sheet that was clicked flies to its place there. What travels: utils/transitions.js */
 ::view-transition { pointer-events: none; }
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; animation-timing-function: linear; }
+
+.topbar { view-transition-name: topbar; }
+/* Without its blur, which would smear a panel that passes behind it. */
+::view-transition-group(topbar) { z-index: 3; backdrop-filter: none; }
+::view-transition-group(toasts) { z-index: 4; }
+/* These stay where they are. They only fade when just one of the two pages has them. */
+::view-transition-group(topbar), ::view-transition-old(topbar), ::view-transition-new(topbar),
+::view-transition-group(toasts), ::view-transition-old(toasts), ::view-transition-new(toasts) { animation: none; }
+::view-transition-old(topbar):only-child, ::view-transition-old(toasts):only-child { animation: fadeOut 0.18s linear forwards; }
+::view-transition-new(topbar):only-child, ::view-transition-new(toasts):only-child { animation: fadeIn 0.18s linear; }
+.top-panel { view-transition-name: top-panel; }
+.top-panel[data-away] { view-transition-name: none; }
+::view-transition-group(top-panel) { overflow: clip; border-radius: 1.5rem; animation-duration: 0.42s; animation-timing-function: var(--ease); }
+/* A material's folder has its tab where this corner would be. */
+.top-panel.rounded-tl-none { view-transition-class: tabbed; }
+::view-transition-group(*.tabbed) { border-top-left-radius: 0; }
+/* The two panels differ in height. Each keeps its own size, so no text is stretched on the way. */
+::view-transition-old(top-panel), ::view-transition-new(top-panel) { height: 100%; object-fit: none; object-position: 0 0; }
+::view-transition-old(top-panel) { background: #312e81; }
+
+::view-transition-group(sheet-1), ::view-transition-group(sheet-2), ::view-transition-group(sheet-3) { z-index: 2; animation-duration: 0.46s; animation-timing-function: var(--ease); }
+::view-transition-group(sheet-2) { animation-delay: 0.04s; }
+::view-transition-group(sheet-3) { animation-delay: 0.08s; }
+::view-transition-old(sheet-1), ::view-transition-old(sheet-2), ::view-transition-old(sheet-3),
+::view-transition-new(sheet-1), ::view-transition-new(sheet-2), ::view-transition-new(sheet-3) { height: 100%; }
+
+/* What travels stays solid: the new one fades in over the old one. With nothing to turn into, it fades out. */
+::view-transition-old(top-panel), ::view-transition-old(sheet-1), ::view-transition-old(sheet-2), ::view-transition-old(sheet-3) { animation: none; }
+::view-transition-new(top-panel), ::view-transition-new(sheet-1), ::view-transition-new(sheet-2), ::view-transition-new(sheet-3) { animation: fadeIn 0.18s linear; mix-blend-mode: normal; }
+::view-transition-old(top-panel):only-child, ::view-transition-old(sheet-1):only-child, ::view-transition-old(sheet-2):only-child, ::view-transition-old(sheet-3):only-child { animation: fadeOut 0.18s linear forwards; }
+
+/* The theme button moves the new theme in itself, over the whole page at once. */
+.theme-change * { view-transition-name: none !important; }
+.theme-change::view-transition-old(root), .theme-change::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* A swipe back on a phone has moved the page already. */
+[data-instant]::view-transition-group(*), [data-instant]::view-transition-old(*), [data-instant]::view-transition-new(*) { animation: none; }
 .toast-timer { animation: toastTimer linear forwards; }
 @keyframes toastTimer { to { transform: scaleX(0); } }
 .top-loader { animation: loadOn 9s cubic-bezier(0.1, 0.7, 0.2, 1) both; }
@@ -190,6 +249,8 @@
 @media (prefers-reduced-motion: reduce) {
   .toast-timer { display: none; }
   select, ::picker(select), select::picker-icon { transition: none !important; }
-  .bell-ring, .wisp-dot, .wisp-z, .rise-in { animation: none; }
+  .bell-ring, .wisp-dot, .wisp-z, .rise-in, .page-in > *, .side-in > * { animation: none; }
+  .group .draw-line, .group .draw-bar, .group .draw-sun { animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .drawer, .drawer[data-state='closed'] { animation-name: fadeIn; animation-duration: 1ms; }
 }

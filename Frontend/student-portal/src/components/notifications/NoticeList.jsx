@@ -10,8 +10,8 @@ import { Tooltip } from '@/components/lightswind/tooltip';
 
 const rowButton = cn(iconButton, 'relative z-10 hover:bg-slate-200/70 dark:hover:bg-slate-700/70');
 
-/** Rows of notifications. `onEmptied` gets the keyboard focus when a list loses its last row. */
-const NoticeList = ({ items, now, onOpen, onEmptied, label }) => {
+/** Rows of notifications. With a `place`, their sheets fly to the page they open. `onEmptied` gets the keyboard focus when a list loses its last row. */
+const NoticeList = ({ items, place, now, onOpen, onEmptied, label }) => {
   const list = useRef(null);
   const { markRead, remove } = useNotificationActions();
 
@@ -34,8 +34,8 @@ const NoticeList = ({ items, now, onOpen, onEmptied, label }) => {
           key={item.id}
           className={`relative flex gap-5 py-4 pl-4 pr-2 transition-colors sm:pl-6 sm:pr-4 ${item.read ? 'hover:bg-slate-50 dark:hover:bg-white/[0.03]' : 'bg-brand-50 hover:bg-brand-100/70 dark:bg-brand-950/60 dark:hover:bg-brand-950'}`}
         >
-          <MarkedSheet item={item} />
-          <NoticeText item={item} onOpen={onOpen}>
+          <MarkedSheet item={item} place={place} />
+          <NoticeText item={item} place={place} onOpen={onOpen}>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 whitespace-nowrap text-slate-600 dark:text-slate-400">
               {!item.read && <span className="flex items-center gap-1.5 font-semibold text-brand-700 dark:text-brand-300"><span className="h-2 w-2 rounded-full bg-current" aria-hidden="true" />Unread</span>}
               <time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' })}>{formatWhen(item.createdAt, now)}</time>

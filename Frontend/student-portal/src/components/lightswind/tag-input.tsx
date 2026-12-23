@@ -98,7 +98,7 @@ export const TagInput = ({ tags, setTags, id, placeholder = "Add tag…", classN
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.8, opacity: 0 }}
-            className="flex max-w-full items-center gap-1 rounded-full bg-brand-100 py-0.5 pl-3 pr-0.5 text-sm font-medium text-brand-800 dark:bg-brand-900 dark:text-brand-100"
+            className="flex max-w-full items-center gap-1 rounded-full bg-slate-100 py-0.5 pl-3 pr-0.5 text-sm font-medium text-slate-800 dark:bg-slate-700 dark:text-slate-100"
           >
             <span className="truncate">{tag}</span>
             <Tooltip content="Remove">
@@ -106,7 +106,7 @@ export const TagInput = ({ tags, setTags, id, placeholder = "Add tag…", classN
                 type="button"
                 aria-label={`Remove tag ${tag}`}
                 onClick={() => removeTag(tag)}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-brand-200 dark:hover:bg-brand-800"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-slate-200 dark:hover:bg-slate-600"
               >
                 <X size={14} aria-hidden="true" />
               </button>

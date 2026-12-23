@@ -19,11 +19,11 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAddressFilters } from '../hooks/useAddressFilters';
 import useMedia from '../hooks/useMedia';
-import useScrollToTop from '../hooks/useScrollToTop';
 import dashboardDark from '../assets/landing/dashboard-dark.webp';
 import dashboardLight from '../assets/landing/dashboard-light.webp';
 import phoneDark from '../assets/landing/phone-dark.webp';
 import phoneLight from '../assets/landing/phone-light.webp';
+import usePageTitle from '../hooks/usePageTitle';
 import { ContainerScroll } from '@/components/lightswind/container-scroll';
 
 const LATEST = 4;
@@ -67,6 +67,7 @@ const DashboardShot = () => {
 };
 
 const LandingPage = () => {
+  usePageTitle();
   const { isAuthenticated } = useAuth();
   const [params, update] = useAddressFilters();
   const query = params.get('q')?.trim() || '';
@@ -74,7 +75,6 @@ const LandingPage = () => {
   const [typed, setTyped] = useState(query);
   const [visit, setVisit] = useState(0);
   const page = useRef(null);
-  useScrollToTop();
 
   useEffect(() => {
     const timer = window.setTimeout(() => setTyped(text.trim()), 250);

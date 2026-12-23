@@ -7,6 +7,7 @@ import LibrarySummary from '../components/admin/LibrarySummary';
 import UploadsDesk from '../components/admin/UploadsDesk';
 import useModeration, { UPLOADS_KEY } from '../components/admin/useModeration';
 import { useAddressFilters, useVisit } from '../hooks/useAddressFilters';
+import usePageTitle from '../hooks/usePageTitle';
 
 const NONE = [];
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED'];
@@ -18,6 +19,7 @@ const list = (address) => async () => {
 };
 
 const AdminView = () => {
+  usePageTitle('Admin');
   const [params, update] = useAddressFilters();
   const status = STATUSES.includes(params.get('status')) ? params.get('status') : 'PENDING';
   const uploadsQuery = useQuery({ queryKey: UPLOADS_KEY, queryFn: list('/api/admin/materials') });

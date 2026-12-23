@@ -7,6 +7,7 @@ import { Bell, BookOpen, ChevronLeft, LayoutGrid, LogOut, Search, ShieldCheck, U
 import { useAuth } from '../../context/AuthContext';
 import { describeUser, initialOf } from '../../utils/names';
 import { Tooltip } from '@/components/lightswind/tooltip';
+import { GLIDE } from '../../utils/motion';
 
 const LINKS = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutGrid },
@@ -58,7 +59,7 @@ export const SidebarContent = ({ collapsed = false, inDrawer = false, onNavigate
                     to={to}
                     onClick={onNavigate}
                     className={({ isActive }) => `group relative flex h-12 items-center text-sm font-semibold focus-visible:!-outline-offset-2 focus-visible:!outline-brand-500 ${
-                      isActive ? 'text-brand-700 dark:text-white' : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
+                      isActive ? 'text-brand-700 dark:text-white dark:[&_svg]:text-brand-300' : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
                     }`}
                   >
                     {({ isActive }) => (
@@ -68,7 +69,7 @@ export const SidebarContent = ({ collapsed = false, inDrawer = false, onNavigate
                             layoutId={tabId}
                             // Slide between links, not when the rail folds.
                             layoutDependency={pathname}
-                            transition={{ type: 'spring', stiffness: 420, damping: 38 }}
+                            transition={GLIDE}
                             className={`absolute inset-y-0 left-3 bg-[var(--page)] ${inDrawer ? 'right-3 rounded-2xl' : 'right-0 rounded-l-2xl'}`}
                             aria-hidden="true"
                           >
@@ -94,7 +95,7 @@ export const SidebarContent = ({ collapsed = false, inDrawer = false, onNavigate
         </ul>
       </nav>
 
-      <div className={`flex shrink-0 gap-3 border-t border-brand-900/10 py-4 dark:border-white/10 ${collapsed ? 'flex-col items-center px-0' : 'items-center pl-[18px] pr-3'}`}>
+      <div className={`flex shrink-0 gap-3 border-t border-slate-900/10 py-4 dark:border-white/10 ${collapsed ? 'flex-col items-center px-0' : 'items-center pl-[18px] pr-3'}`}>
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-700 font-display text-base font-semibold text-white" aria-hidden="true">
           {initialOf(name)}
         </span>

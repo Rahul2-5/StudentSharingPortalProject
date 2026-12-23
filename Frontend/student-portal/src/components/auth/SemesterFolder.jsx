@@ -4,7 +4,7 @@ import { GlassFolder } from '@/components/lightswind/glass-folder';
 import { WispMascot } from '@/components/lightswind/wisp-mascot';
 import FileSheet from '../FileSheet';
 import StudentCard from './StudentCard';
-import { EASE } from '../../utils/motion';
+import { EASE, ENTER } from '../../utils/motion';
 
 const Rising = motion.span;
 
@@ -16,7 +16,7 @@ const SHEETS = [
 
 const rise = (index = 0) => ({
   initial: { y: 190, opacity: 0 },
-  animate: { y: 0, opacity: 1, transition: { type: 'spring', stiffness: 150, damping: 19, delay: 0.1 + index * 0.07 } },
+  animate: { y: 0, opacity: 1, transition: { ...ENTER, delay: 0.1 + index * 0.07 } },
   exit: { y: 190, opacity: 0, transition: { duration: 0.28, ease: EASE } },
 });
 
@@ -34,7 +34,7 @@ const SemesterFolder = ({ card, mood }) => (
           <Rising
             initial={{ y: 260 }}
             animate={{ y: card ? -84 : 0 }}
-            transition={{ type: 'spring', stiffness: 120, damping: 18, delay: card ? 0 : 0.3 }}
+            transition={{ ...ENTER, delay: card ? 0 : 0.3 }}
             className="pointer-events-auto absolute bottom-[92px] left-[61%] mb-[28.5%] block w-[38.6%]"
           >
             <WispMascot tone="paper" mood={mood} className="h-auto w-full" />
