@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Upload } from 'lucide-react';
 import FileSheet from '../FileSheet';
 import FileTypeBars from '../FileTypeBars';
+import MaterialLink from '../MaterialLink';
 import Stars from '../Stars';
 import { primaryButton } from '../ui/buttons';
 import UploadsChart from './UploadsChart';
@@ -47,7 +48,7 @@ const UploadStats = ({ uploads, isLoading }) => {
 
   if (uploads.length === 0) {
     return (
-      <section aria-labelledby="activity-heading" className="flex flex-col items-start gap-6 rounded-3xl border border-brand-200 bg-brand-50 p-6 dark:border-brand-800 dark:bg-brand-950/60 sm:p-8 md:flex-row md:items-center md:gap-8">
+      <section aria-labelledby="activity-heading" className="flex flex-col items-start gap-6 surface rounded-3xl p-6 sm:p-8 md:flex-row md:items-center md:gap-8">
         <span className="flex -space-x-3" aria-hidden="true">
           <FileSheet category="PDF" className="-rotate-6" />
           <FileSheet category="IMAGE" />
@@ -76,7 +77,7 @@ const UploadStats = ({ uploads, isLoading }) => {
         <Tile
           label="Downloads"
           note={downloads.top
-            ? <>Most downloaded: <Link to={`/materials/${downloads.top.id}`} className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">{downloads.top.title}</Link></>
+            ? <>Most downloaded: <MaterialLink id={downloads.top.id} className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">{downloads.top.title}</MaterialLink></>
             : 'Nobody has downloaded your files yet'}
         >
           <CountUp value={downloads.total} className="[font-variant-numeric:normal]" />

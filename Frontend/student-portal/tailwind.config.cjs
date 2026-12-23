@@ -25,6 +25,21 @@ module.exports = {
         primary: themeColor('--primary'),
         muted: { DEFAULT: themeColor('--surface-muted'), foreground: themeColor('--ink-muted') },
         popover: { DEFAULT: themeColor('--surface'), foreground: themeColor('--ink') },
+        // The greys. Tailwind's slate with its lightness kept, and its blue turned down to a trace of the
+        // brand's indigo, so the indigo panels and the coloured sheets are the only strong colours.
+        slate: {
+          50: '#fafafb',
+          100: '#f4f4f7',
+          200: '#e7e7eb',
+          300: '#d3d3da',
+          400: '#a0a1ac',
+          500: '#71727e',
+          600: '#52535d',
+          700: '#3f3f49',
+          800: '#272831',
+          900: '#161720',
+          950: '#06060e',
+        },
         brand: {
           50: '#eef2ff',
           100: '#e0e7ff',

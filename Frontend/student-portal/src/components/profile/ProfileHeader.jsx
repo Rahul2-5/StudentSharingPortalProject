@@ -11,7 +11,7 @@ const ProfileHeader = ({ user, preview, openForm, onToggleForm, onLogout, detail
   const study = [program, college].filter(Boolean).join(', ');
 
   return (
-    <header className="squared overflow-hidden rounded-3xl text-white lg:ledge">
+    <header className="top-panel squared overflow-hidden rounded-3xl text-white lg:ledge">
       <div className="flex flex-col gap-5 p-5 sm:p-8 lg:flex-row lg:items-end lg:justify-between lg:gap-8 lg:pb-3">
         <div className="min-w-0 lg:w-full lg:max-w-xl">
           <div aria-hidden="true" className="flex flex-col"><SemesterStrip semester={semester} /></div>

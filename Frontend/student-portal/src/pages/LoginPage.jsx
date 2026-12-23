@@ -10,6 +10,7 @@ import api from '../api/axios';
 import FormAlert from '../components/auth/FormAlert';
 import SubmitButton from '../components/auth/SubmitButton';
 import { useAuth } from '../context/AuthContext';
+import usePageTitle from '../hooks/usePageTitle';
 import { FloatingLabelInput } from '@/components/lightswind/floating-label-input';
 
 const loginSchema = z.object({
@@ -18,6 +19,7 @@ const loginSchema = z.object({
 });
 
 const LoginPage = () => {
+  usePageTitle('Log in');
   const { state } = useLocation();
   const { onRefused } = useOutletContext();
   const { login } = useAuth();
@@ -86,7 +88,7 @@ const LoginPage = () => {
           {...register('password')}
         />
 
-        <SubmitButton pending={mutation.isPending} pendingLabel="Logging in…">Log in</SubmitButton>
+        <SubmitButton pending={mutation.isPending || mutation.isSuccess} pendingLabel="Logging in…">Log in</SubmitButton>
       </form>
     </div>
   );

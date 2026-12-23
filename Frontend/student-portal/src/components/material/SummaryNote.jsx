@@ -6,7 +6,6 @@ import toast from 'react-hot-toast';
 import api from '../../api/axios';
 import { primaryButton } from '../ui/buttons';
 import { formatDate } from '../../utils/dates';
-import { cn } from '@/components/lib/utils';
 import { AiLoadingState } from '@/components/lightswind/ai-loading-state';
 import { CopyButton } from '@/components/lightswind/copy-button';
 import { WispMascot } from '@/components/lightswind/wisp-mascot';
@@ -59,27 +58,27 @@ const SummaryNote = ({ material, canRegenerate }) => {
   if (mutation.isPending) {
     body = (
       <>
-        <AiLoadingState label="Reading the document…" className="mt-5 text-ai-900 dark:text-ai-100" />
+        <AiLoadingState label="Reading the document…" className="mt-5 text-slate-800 dark:text-slate-200" />
         <div className="mt-4 space-y-3 pb-1" aria-hidden="true">
-          {['w-full', 'w-11/12', 'w-full', 'w-2/3'].map((width, index) => <div key={index} className={`h-3 animate-pulse rounded bg-ai-200 dark:bg-ai-900 ${width}`} />)}
+          {['w-full', 'w-11/12', 'w-full', 'w-2/3'].map((width, index) => <div key={index} className={`h-3 animate-pulse rounded bg-slate-200 dark:bg-slate-800 ${width}`} />)}
         </div>
       </>
     );
   } else if (summary) {
     body = (
       <>
-        <p ref={textRef} className="mt-4 whitespace-pre-line break-words text-base leading-relaxed text-slate-800 dark:text-ai-50">
+        <p ref={textRef} className="mt-4 whitespace-pre-line break-words text-base leading-relaxed text-slate-800 dark:text-slate-100">
           {isLong && !expanded ? `${summary.slice(0, summary.lastIndexOf(' ', PREVIEW_LENGTH))}…` : summary}
         </p>
         {isLong && (
-          <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} className="mt-2 text-sm font-semibold text-ai-700 underline-offset-4 hover:underline dark:text-ai-200">
+          <button type="button" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded} className="mt-2 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
             {expanded ? 'Show less' : 'Read more'}
           </button>
         )}
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
           <CopyButton text={summary} label="Copy summary" onBlocked={handleBlocked} />
           {canRegenerate && (
-            <button type="button" onClick={() => mutation.mutate(true)} className="inline-flex h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-ai-800 underline-offset-4 hover:underline dark:text-ai-100">
+            <button type="button" onClick={() => mutation.mutate(true)} className="inline-flex h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
               <RefreshCw size={16} aria-hidden="true" />
               Write a new one
             </button>
@@ -88,12 +87,12 @@ const SummaryNote = ({ material, canRegenerate }) => {
       </>
     );
   } else if (!isApproved) {
-    body = <p className="mt-3 text-base text-slate-700 dark:text-ai-100">You can get a summary once this upload is approved</p>;
+    body = <p className="mt-3 text-base text-slate-700 dark:text-slate-300">You can get a summary once this upload is approved</p>;
   } else {
     body = (
       <>
-        <p className="mt-3 text-base text-slate-700 dark:text-ai-100">The main points of this file in a few sentences</p>
-        <button type="button" onClick={() => mutation.mutate(false)} className={cn(primaryButton, 'mt-5 bg-ai-700 hover:bg-ai-800 dark:bg-ai-600 dark:hover:bg-ai-700')}>
+        <p className="mt-3 text-base text-slate-700 dark:text-slate-300">The main points of this file in a few sentences</p>
+        <button type="button" onClick={() => mutation.mutate(false)} className={`${primaryButton} mt-5`}>
           Generate summary
         </button>
       </>
@@ -103,9 +102,9 @@ const SummaryNote = ({ material, canRegenerate }) => {
   return (
     <section
       aria-labelledby="summary-heading"
-      className="relative rounded-3xl bg-ai-100 p-6 [clip-path:polygon(0_0,calc(100%-44px)_0,100%_44px,100%_100%,0_100%)] dark:bg-ai-950"
+      className="relative rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 [clip-path:polygon(0_0,calc(100%-44px)_0,100%_44px,100%_100%,0_100%)]"
     >
-      <span className="absolute right-0 top-0 h-11 w-11 rounded-bl-xl bg-ai-300 dark:bg-ai-700" aria-hidden="true" />
+      <span className="absolute -right-px -top-px h-11 w-11 rounded-bl-xl bg-ai-200 dark:bg-ai-800" aria-hidden="true" />
       <h2 id="summary-heading" className="flex items-center gap-3 pr-10 text-xl font-semibold text-slate-900 dark:text-white">
         <span className="relative h-9 w-9 shrink-0">
           <WispMascot size={60} mood={mood} className="absolute -left-3 -top-4" />
@@ -120,7 +119,7 @@ const SummaryNote = ({ material, canRegenerate }) => {
         </p>
       )}
       {summary && !mutation.isPending && (
-        <p className="mt-4 text-sm text-slate-600 dark:text-ai-200">
+        <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
           Written by AI{material.aiSummaryGeneratedAt ? ` on ${formatDate(material.aiSummaryGeneratedAt)}` : ''}. Check it against the file before you rely on it.
         </p>
       )}

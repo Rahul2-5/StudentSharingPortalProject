@@ -1,4 +1,4 @@
-// Lightswind UI "Tooltip": a small label that springs out of the control it names. It keeps the
+// Lightswind UI "Tooltip": a small label that grows out of the control it names. It keeps the
 // original's behaviour: not on touch, on keyboard focus only, closed by a press, scrolling or Escape.
 // Changed for the portal: it always sits on its child without a wrapper; it is hidden from screen
 // readers, because the control has its own label; it flips when there is no room; and the next one
@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/components/lib/utils";
+import { EASE } from "@/utils/motion";
 
 type Side = "top" | "bottom" | "right";
 
@@ -68,7 +69,7 @@ const Label = ({ trigger, side, children }: { trigger: HTMLElement; side: Side; 
         initial={{ opacity: 0, scale: 0.92, ...AWAY[at] }}
         animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
         exit={{ opacity: 0, transition: { duration: 0.1 } }}
-        transition={{ type: "spring", stiffness: 520, damping: 32 }}
+        transition={{ duration: 0.16, ease: EASE }}
         className="relative block w-max max-w-[18rem] rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white shadow-lg dark:bg-slate-100 dark:text-slate-900"
       >
         <span

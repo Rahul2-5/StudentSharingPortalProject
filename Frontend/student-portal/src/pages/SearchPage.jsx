@@ -1,14 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { Link, useNavigationType } from 'react-router-dom';
 import { Loader2, Search as SearchIcon, X } from 'lucide-react';
-import api from '../api/axios';
 import ResultRow from '../components/search/ResultRow';
 import SemesterTabs from '../components/search/SemesterTabs';
+import TabContent from '../components/TabContent';
 import { EmptyState as Message } from '../components/ui/StatePanel';
 import { iconButton, primaryButton, textLink } from '../components/ui/buttons';
 import { useAddressFilters, useVisit } from '../hooks/useAddressFilters';
 import { useBookmarks } from '../hooks/useBookmarks';
+import { useMaterials } from '../hooks/useMaterials';
+import usePageTitle from '../hooks/usePageTitle';
 import { ExclusiveTab } from '@/components/lightswind/exclusive-tab';
 import { Tooltip } from '@/components/lightswind/tooltip';
 import { cn } from '@/components/lib/utils';
@@ -42,12 +43,14 @@ const SkeletonRows = () => (
 
 const SearchView = () => {
   const [params, update] = useAddressFilters();
-  const { search } = useLocation();
   const query = params.get('q')?.trim() || '';
   const semester = SEMESTERS.includes(params.get('semester')) ? params.get('semester') : '';
   const category = PLURALS[params.get('category')] ? params.get('category') : '';
 
   const [text, setText] = useState(query);
+  const isNewVisit = useNavigationType() === 'PUSH';
+  // Someone who opens Search is about to type. On a phone the keyboard would cover the results.
+  const [startInBox] = useState(() => isNewVisit && !params.size && window.matchMedia('(pointer: fine)').matches);
   const { bookmarkIds, toggleBookmark } = useBookmarks();
 
   useEffect(() => {
@@ -57,14 +60,8 @@ const SearchView = () => {
     return () => window.clearTimeout(timer);
   }, [text, query, update]);
 
-  const { data, isLoading, isError, isFetching, isPreviousData, refetch } = useQuery({
-    queryKey: ['search-materials', query],
-    queryFn: async () => {
-      const response = await api.get('/api/materials', { params: query ? { keyword: query } : {} });
-      return Array.isArray(response.data) ? response.data : [];
-    },
-    keepPreviousData: true,
-  });
+  const { data, isLoading, isError, isPreviousData, refetch } = useMaterials({ keyword: query, keepPreviousData: true });
+  usePageTitle(query ? `“${query}”` : 'Search');
 
   // The keyword search returns every match at once, so the filters only have to sift through it.
   // That also gives each filter a true count.
@@ -72,6 +69,8 @@ const SearchView = () => {
   const inSemester = (item, value) => !value || String(item.semester) === value;
   const inCategory = (item, value) => !value || item.category === value;
   const results = found.filter((item) => inSemester(item, semester) && inCategory(item, category));
+
+  const ids = results.map(({ id }) => id);
 
   const semesterOptions = ['', ...SEMESTERS].map((value) => ({
     value,
@@ -104,18 +103,23 @@ const SearchView = () => {
     );
   } else if (results.length > 0) {
     body = (
-      <ul className={`divide-y divide-[var(--line)] transition-opacity ${isPreviousData ? 'opacity-60' : ''}`}>
+      <TabContent
+        as="ul"
+        // Both rows of filters count: a new semester outweighs a new file type.
+        position={SEMESTERS.indexOf(semester) * CATEGORIES.length + CATEGORIES.findIndex(({ value }) => value === category)}
+        className={`divide-y divide-[var(--line)] transition-opacity ${isPreviousData ? 'opacity-60' : ''}`}
+      >
         {results.map((material) => (
           <ResultRow
             key={material.id}
             material={material}
             term={query}
-            search={search}
+            list={ids}
             saved={bookmarkIds.includes(material.id)}
             onBookmark={toggleBookmark}
           />
         ))}
-      </ul>
+      </TabContent>
     );
   } else if (found.length > 0) {
     body = (
@@ -142,7 +146,7 @@ const SearchView = () => {
 
   return (
     <>
-      <section className="squared rounded-3xl p-5 text-white sm:p-8" aria-labelledby="search-heading">
+      <section className="top-panel squared rounded-3xl p-5 text-white sm:p-8" aria-labelledby="search-heading">
         <h1 id="search-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">Search the library</h1>
         <form
           role="search"
@@ -158,13 +162,14 @@ const SearchView = () => {
             inputMode="search"
             enterKeyHint="search"
             autoComplete="off"
+            autoFocus={startInBox}
             aria-label="Search by title, subject, department or tag"
             placeholder="Title, subject, tag or department"
             value={text}
             onChange={(event) => setText(event.target.value)}
             className={`h-14 w-full text-ellipsis rounded-2xl bg-white pl-12 text-base text-slate-900 sm:h-16 sm:pl-14 sm:text-lg ${text ? 'pr-14' : 'pr-5'} placeholder:text-slate-500 focus-visible:!outline-offset-2 focus-visible:!outline-brand-300`}
           />
-          {isFetching && !isLoading && (
+          {isPreviousData && (
             <Loader2 size={18} className={`absolute top-1/2 -mt-[9px] animate-spin text-brand-600 ${text ? 'right-14' : 'right-5'}`} aria-hidden="true" />
           )}
           {text && (
@@ -182,7 +187,7 @@ const SearchView = () => {
 
       <section aria-labelledby="results-heading">
         <SemesterTabs options={semesterOptions} value={semester} onChange={(value) => update({ semester: value })} />
-        <div className="surface overflow-hidden rounded-3xl" aria-busy={isFetching}>
+        <div className="surface overflow-hidden rounded-3xl" aria-busy={isLoading || isPreviousData}>
           <div className="flex min-h-[60px] flex-wrap items-center justify-between gap-x-4 border-b border-[var(--line)] px-4 py-3 sm:px-6">
             <h2 id="results-heading" className="min-w-0 break-words text-lg font-semibold text-slate-900 dark:text-white">
               <span role="status">

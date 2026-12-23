@@ -1,11 +1,10 @@
-import React, { Suspense, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import MobileSidebar from '../components/layout/MobileSidebar';
 import Sidebar from '../components/layout/Sidebar';
 import Footer from '../components/layout/Footer';
-import useScrollToTop from '../hooks/useScrollToTop';
+import { loadPagesAhead } from '../routes/pages';
 
 const COLLAPSED_KEY = 'sidebar_collapsed';
 
@@ -26,7 +25,7 @@ const MainLayout = () => {
   const menuButtonRef = useRef(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
-  useScrollToTop();
+  useEffect(() => loadPagesAhead(), []);
 
   const toggleCollapsed = () => {
     const next = !collapsed;
@@ -50,19 +49,9 @@ const MainLayout = () => {
         <Navbar onMenuClick={() => setDrawerOpen(true)} menuButtonRef={menuButtonRef} />
         <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
           <div className="mx-auto max-w-7xl">
-            <Suspense
-              fallback={(
-                <div role="status" className="flex min-h-[60vh] items-center justify-center">
-                  <Loader2 className="h-9 w-9 animate-spin text-brand-600 dark:text-brand-400" aria-hidden="true" />
-                  <span className="sr-only">Loading page</span>
-                </div>
-              )}
-            >
-              {/* Inside Suspense, so the page before stays up until this one is ready to come in. */}
-              <div key={pathname} className="rise-in space-y-7">
-                <Outlet />
-              </div>
-            </Suspense>
+            <div key={pathname} className="page-in space-y-7">
+              <Outlet />
+            </div>
           </div>
         </main>
         <Footer />

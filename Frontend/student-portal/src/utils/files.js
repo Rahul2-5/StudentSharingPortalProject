@@ -33,3 +33,13 @@ export const describeFile = ({ category, fileName = '' }) => {
   const extension = fileName?.includes('.') ? fileName.split('.').pop().toUpperCase() : '';
   return extension && extension.length <= 5 ? `${extension} file` : 'File';
 };
+
+// Words that cameras, scanners and screenshots put in a file's name. They say nothing about the content.
+const NOISE = /\b(?:(?:img|image|photo|pic|picture|scan|scanned|cam ?scanner|screen ?shot|dsc|pxl|whatsapp|document|doc|untitled|new|copy|final|wa)\d*|at|am|pm|of)\b|[\d\s.:,()]+/gi;
+
+/** A title to start from: “os_unit-1_notes.pdf” becomes “Os unit 1 notes”. Empty if the name says nothing. */
+export const titleFromFile = (fileName) => {
+  const words = fileName.replace(/\.[^.]+$/, '').replace(/[_\-+]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (words.length < 3 || !words.replace(NOISE, '')) return '';
+  return words[0].toUpperCase() + words.slice(1);
+};

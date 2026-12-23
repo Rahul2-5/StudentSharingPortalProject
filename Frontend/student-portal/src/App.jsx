@@ -1,9 +1,9 @@
 import React from 'react';
-import { BrowserRouter } from 'react-router-dom';
+import { RouterProvider } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
-import AppRoutes from './routes/AppRoutes';
+import { router } from './routes/router';
 import { StackedToasts } from '@/components/lightswind/stacked-toasts';
 
 function App() {
@@ -11,9 +11,7 @@ function App() {
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
         <AuthProvider>
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
+          <RouterProvider router={router} />
         </AuthProvider>
         <StackedToasts />
       </MotionConfig>

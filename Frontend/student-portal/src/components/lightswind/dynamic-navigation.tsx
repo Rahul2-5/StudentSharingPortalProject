@@ -4,6 +4,7 @@
 import React, { useId, useState } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/components/lib/utils";
+import { GLIDE } from "@/utils/motion";
 
 export interface DynamicNavigationProps {
   links: { id: string; label: string; href: string }[];
@@ -21,7 +22,7 @@ export const DynamicNavigation = ({ links, active = null, label, className }: Dy
 
   return (
     <nav aria-label={label} className={className}>
-      <ul className="flex items-center" onMouseLeave={() => setPointed(null)}>
+      <ul className="isolate flex items-center" onMouseLeave={() => setPointed(null)}>
         {links.map((link) => (
           <li key={link.id}>
             <a
@@ -41,10 +42,10 @@ export const DynamicNavigation = ({ links, active = null, label, className }: Dy
                   aria-hidden="true"
                   className="absolute inset-0 bg-brand-100 dark:bg-brand-900"
                   style={{ borderRadius: 12 }}
-                  transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                  transition={GLIDE}
                 />
               )}
-              <span className="relative">{link.label}</span>
+              <span className="relative z-10">{link.label}</span>
             </a>
           </li>
         ))}
