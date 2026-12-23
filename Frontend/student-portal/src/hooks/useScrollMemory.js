@@ -35,15 +35,17 @@ const returnTo = (top) => {
 };
 
 /** Back on a list, the keyboard goes on from the link that was opened. */
-const focusLinkTo = (pathname) => {
+const focusLinkTo = ({ pathname, search }) => {
   const links = [...document.querySelectorAll('main a[href]')].filter((link) => link.pathname === pathname);
+  const exact = links.filter((link) => link.search === search);
   const [sheet] = carriedSheets();
-  const link = links.find((item) => item.dataset.place === sheet?.place) || links[0];
+  const link = exact.find((item) => item.dataset.place === sheet?.place) || exact[0] || links[0];
   if (!link) return;
   link.focus({ preventScroll: true });
-  // After stepping through some files, the last one can be further down the list.
-  const { top, bottom } = link.getBoundingClientRect();
-  if (top < TOPBAR || bottom > window.innerHeight) link.scrollIntoView({ block: 'center', behavior: 'instant' });
+  // After stepping through some files, the last one can be further down the list. A tall link may be cut off.
+  const { top, bottom, height } = link.getBoundingClientRect();
+  const inView = Math.min(bottom, window.innerHeight) - Math.max(top, TOPBAR);
+  if (inView < Math.min(height, 48)) link.scrollIntoView({ block: 'center', behavior: 'instant' });
 };
 
 /**
@@ -51,7 +53,7 @@ const focusLinkTo = (pathname) => {
  * the link they had opened. A page that only updates its own address, like Search, stays where it is.
  */
 const useScrollMemory = () => {
-  const { key, pathname, hash } = useLocation();
+  const { key, pathname, search, hash } = useLocation();
   const navigationType = useNavigationType();
   const place = `${key}${pathname}${hash}`;
   const previous = useRef(null);
@@ -71,8 +73,9 @@ const useScrollMemory = () => {
 
   useLayoutEffect(() => {
     const from = previous.current;
-    previous.current = pathname;
-    const samePage = from === pathname;
+    const samePage = from?.pathname === pathname;
+    // The address it was opened with, because a page can change its own.
+    if (!samePage) previous.current = { pathname, search };
     let stop;
 
     if (navigationType === 'POP') {
@@ -95,7 +98,7 @@ const useScrollMemory = () => {
       stop?.();
       window.removeEventListener('scroll', remember);
     };
-  }, [place, pathname, hash, navigationType]);
+  }, [place, pathname, search, hash, navigationType]);
 };
 
 export default useScrollMemory;
