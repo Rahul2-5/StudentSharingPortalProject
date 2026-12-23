@@ -49,16 +49,17 @@ class StudyMaterialServiceNotifyTest {
     void setUp() {
         User asha = User.builder().id(1L).email("asha@test.com").build();
         notes = StudyMaterial.builder().id(10L).uploader(asha).status(MaterialStatus.PENDING).build();
-        when(studyMaterialRepository.findById(10L)).thenReturn(Optional.of(notes));
+        lenient().when(studyMaterialRepository.findAndLock(10L)).thenReturn(Optional.of(notes));
+        lenient().when(studyMaterialRepository.findById(10L)).thenReturn(Optional.of(notes));
         lenient().when(userRepository.findByEmail("ravi@test.com")).thenReturn(Optional.of(ravi));
         lenient().when(ratingRepository.save(any())).thenAnswer(call -> call.getArgument(0));
     }
 
     @Test
-    void aNewStatusIsSavedAndTold() {
+    void aNewStatusIsTold() {
         assertEquals(MaterialStatus.APPROVED, service.updateStatus(10L, MaterialStatus.APPROVED, "admin@test.com").getStatus());
 
-        verify(studyMaterialRepository).save(notes);
+        verify(studyMaterialRepository).findAndLock(10L);
         verify(notificationService).statusChanged(notes, MaterialStatus.APPROVED, "admin@test.com");
     }
 

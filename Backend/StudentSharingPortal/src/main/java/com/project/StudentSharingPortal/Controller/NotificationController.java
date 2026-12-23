@@ -4,6 +4,7 @@ import com.project.StudentSharingPortal.DTO.NotificationDTO;
 import com.project.StudentSharingPortal.Services.LiveNotifications;
 import com.project.StudentSharingPortal.Services.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -61,9 +62,10 @@ public class NotificationController {
         return ResponseEntity.noContent().build();
     }
 
-    @ExceptionHandler(NoSuchElementException.class)
-    public ResponseEntity<Map<String, String>> notFound(NoSuchElementException e) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+    /** It may also go away in the moment it is read or deleted, because an admin has decided. */
+    @ExceptionHandler({NoSuchElementException.class, OptimisticLockingFailureException.class})
+    public ResponseEntity<Map<String, String>> notFound() {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Notification not found"));
     }
 
     /** The browser left while it was being told something, so there is nobody to answer. */

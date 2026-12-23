@@ -221,8 +221,9 @@ public class StudyMaterialService {
         }
 
         // Notifications point at ratings, and both point at the material, so they go in this order.
-        // All are removed together or not at all.
+        // All are removed together or not at all, and nobody can decide on the material meanwhile.
         transactionTemplate.executeWithoutResult(status -> {
+            studyMaterialRepository.findAndLock(id).orElseThrow(() -> new RuntimeException("Material not found"));
             notificationService.materialDeleted(id);
             ratingRepository.deleteByMaterialId(id);
             studyMaterialRepository.deleteById(id);
@@ -255,16 +256,17 @@ public class StudyMaterialService {
     }
 
     public StudyMaterialDTO updateStatus(Long id, StudyMaterial.MaterialStatus status, String adminEmail) {
-        StudyMaterial material = studyMaterialRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Material not found with id: " + id));
-        if (material.getStatus() != status) {
-            transactionTemplate.executeWithoutResult(transaction -> {
+        StudyMaterial changed = transactionTemplate.execute(transaction -> {
+            // Locked, because every admin hears of an upload at the same moment and may decide at the same moment.
+            StudyMaterial material = studyMaterialRepository.findAndLock(id)
+                    .orElseThrow(() -> new RuntimeException("Material not found with id: " + id));
+            if (material.getStatus() != status) {
                 material.setStatus(status);
-                studyMaterialRepository.save(material);
                 notificationService.statusChanged(material, status, adminEmail);
-            });
-        }
-        return toDTO(material);
+            }
+            return material;
+        });
+        return toDTO(changed);
     }
 
     public StudyMaterialDTO rateMaterial(Long materialId, String raterEmail, int score) {
