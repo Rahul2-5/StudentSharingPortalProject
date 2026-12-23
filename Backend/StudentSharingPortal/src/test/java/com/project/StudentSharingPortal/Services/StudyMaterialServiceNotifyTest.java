@@ -70,6 +70,7 @@ class StudyMaterialServiceNotifyTest {
 
     @Test
     void theFirstRatingIsTold() {
+        notes.setStatus(MaterialStatus.APPROVED);
         when(ratingRepository.findByMaterialAndRater(notes, ravi)).thenReturn(Optional.empty());
 
         service.rateMaterial(10L, "ravi@test.com", 4);
@@ -79,6 +80,7 @@ class StudyMaterialServiceNotifyTest {
 
     @Test
     void aChangedRatingIsNotToldAgain() {
+        notes.setStatus(MaterialStatus.APPROVED);
         DocumentRating earlier = DocumentRating.builder().id(5L).material(notes).rater(ravi).score(2).build();
         when(ratingRepository.findByMaterialAndRater(notes, ravi)).thenReturn(Optional.of(earlier));
 

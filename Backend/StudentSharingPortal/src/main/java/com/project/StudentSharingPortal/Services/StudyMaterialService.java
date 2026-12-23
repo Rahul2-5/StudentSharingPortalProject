@@ -268,8 +268,7 @@ public class StudyMaterialService {
             throw new RuntimeException("Rating score must be between 1 and 5");
         }
 
-        StudyMaterial material = studyMaterialRepository.findById(materialId)
-                .orElseThrow(() -> new RuntimeException("Material not found"));
+        StudyMaterial material = findVisible(materialId, raterEmail);
 
         User rater = userRepository.findByEmail(raterEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));

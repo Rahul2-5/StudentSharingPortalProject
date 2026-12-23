@@ -72,6 +72,7 @@ class StudyMaterialServiceVisibilityTest {
         assertThrows(NoSuchElementException.class, () -> service.getById(10L, email));
         assertThrows(NoSuchElementException.class, () -> service.preview(10L, email));
         assertThrows(NoSuchElementException.class, () -> service.download(10L, email));
+        assertThrows(NoSuchElementException.class, () -> service.rateMaterial(10L, email, 5));
     }
 
     @Test
@@ -92,6 +93,7 @@ class StudyMaterialServiceVisibilityTest {
         assertHiddenFrom("ravi@test.com");
         assertHiddenFrom("deleted@test.com");
         verify(studyMaterialRepository, never()).save(any());
+        verify(ratingRepository, never()).save(any());
 
         assertCanOpen("asha@test.com");
         assertCanOpen("admin@test.com");
