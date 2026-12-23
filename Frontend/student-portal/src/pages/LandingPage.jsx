@@ -93,6 +93,8 @@ const LandingPage = () => {
 
   const popular = useMemo(() => library.data && [...library.data].sort((a, b) => (b.downloadCount || 0) - (a.downloadCount || 0)), [library.data]);
 
+  const readable = popular?.find(({ category }) => category === 'PDF' || category === 'IMAGE');
+
   // While the first letters are looked up, the shelf stays as it was.
   const matching = Boolean(typed && live.data);
   const found = live.data?.length;
@@ -188,8 +190,9 @@ const LandingPage = () => {
           </section>
 
           <section id="features" aria-labelledby="features-heading" className="scroll-mt-16 pt-16 sm:pt-24">
-            <h2 id="features-heading" className={`${heading} mb-6`}>What else it does</h2>
-            <Features />
+            <h2 id="features-heading" className={heading}>What else it does</h2>
+            <p className="mb-10 mt-3 text-lg text-slate-600 dark:text-slate-400">Everything on these shelves works, so try it</p>
+            <Features material={readable} onSearch={() => setMenuOpen(true)} />
           </section>
 
           <section id="questions" aria-labelledby="questions-heading" className="scroll-mt-16 py-16 sm:py-24">

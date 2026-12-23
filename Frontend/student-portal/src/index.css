@@ -29,6 +29,15 @@
     --logo: #1f01f8;
     /* Every transition and entrance moves on this one curve. */
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    /* The things on the shelves of the landing page. */
+    --board: #dcdde6;
+    --board-edge: #f1f1f6;
+    --window-line: #d3d4de;
+    --star-off: #d5d6df;
+    --star-off-side: #b6b7c4;
+    --ribbon: #4f46e5;
+    --key: #ffffff;
+    --key-side: #c9cad6;
   }
   .dark {
     color-scheme: dark;
@@ -41,6 +50,14 @@
     --primary: #a5b4fc;
     --rail: #09090d;
     --logo: #8b7dff;
+    --board: #34353f;
+    --board-edge: #4c4d59;
+    --window-line: #3f4049;
+    --star-off: #3f4049;
+    --star-off-side: #26272e;
+    --ribbon: #6366f1;
+    --key: #34353f;
+    --key-side: #202128;
   }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   body {
@@ -206,6 +223,76 @@
     transform: translateX(-50%);
   }
 
+  /* "What else it does": six things on boards that run across the page. Everything on a board is sized in
+     em, so the board decides how big it is. */
+  .things { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.5rem; font-size: clamp(7.5px, 2.35vw, 12px); }
+  .thing { position: relative; display: flex; flex-direction: column; }
+  /* In front of the board, which would cut off the focus rings. */
+  .thing-place { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 14.5em; }
+  .thing-place > button, .thing-bell { border-radius: 12px; }
+  .thing-board {
+    height: 16px;
+    border-top: 2px solid var(--board-edge);
+    background: var(--board);
+    box-shadow: 0 20px 24px -14px rgb(22 23 32 / 34%);
+  }
+  .thing:nth-child(2n + 1) .thing-board { border-radius: 4px 0 0 4px; }
+  .thing:nth-child(2n) .thing-board { border-radius: 0 4px 4px 0; }
+  @media (min-width: 768px) {
+    .things { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 3.5rem; font-size: clamp(11px, 1.3vw, 16px); }
+    .thing:nth-child(n) .thing-board { border-radius: 0; }
+    .thing:nth-child(3n + 1) .thing-board { border-radius: 4px 0 0 4px; }
+    .thing:nth-child(3n) .thing-board { border-radius: 0 4px 4px 0; }
+  }
+
+  /* A window with a page in it. */
+  .thing-window { position: relative; display: block; width: 15.5em; height: 13em; overflow: hidden; border-radius: 0.8em 0.8em 0 0; border: 1px solid var(--window-line); border-bottom: 0; background: var(--surface-muted); box-shadow: 0 -0.6em 1.6em -0.6em rgb(22 23 32 / 22%); }
+  .thing-window-bar { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.4em; height: 1.9em; padding: 0 0.8em; border-bottom: 1px solid var(--window-line); background: var(--surface); }
+  .thing-window-bar i { width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--window-line); }
+  .thing-window-page { display: block; width: 10.5em; margin: 1.1em auto 0; transition: transform 0.6s var(--ease); }
+  a.thing-window:is(:hover, :focus-visible) .thing-window-page { transform: translateY(-3.5em); }
+
+  /* Stars that stand on their points. Each has the height of the biggest one to press, so a thumb can hit
+     the small ones too. */
+  .thing-star { display: flex; align-items: flex-end; justify-content: center; min-width: 24px; height: 4.2em; cursor: pointer; }
+  .thing-star-shape { display: block; width: calc(1.7em + var(--star) * 0.62em); border-radius: 8px; }
+  @media (min-width: 768px) {
+    .thing-star { height: 5.4em; }
+    .thing-star-shape { width: calc(2.2em + var(--star) * 0.8em); }
+  }
+  .thing-star-face { fill: var(--star-off); transition: fill 0.15s var(--ease); }
+  .thing-star-side { fill: var(--star-off-side); transition: fill 0.15s var(--ease); }
+  .thing-star[data-lit] .thing-star-face { fill: #fbbf24; }
+  .thing-star[data-lit] .thing-star-side { fill: #b45309; }
+
+  /* A sheet, and the ribbon that hangs over its top edge. */
+  .thing-sheet { position: relative; display: block; width: 9.4em; rotate: -3deg; transform-origin: 0 100%; }
+  .thing-ribbon { position: absolute; top: -0.5em; left: 4.2em; display: block; width: 2.3em; height: 7em; overflow: hidden; }
+  .thing-ribbon > span { display: block; height: 100%; background: var(--ribbon); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.9em), 0 100%); transform: translateY(-68%); transition: transform 0.36s var(--ease); }
+  .thing-sheet:hover .thing-ribbon > span { transform: translateY(-60%); }
+  .thing-sheet[aria-pressed='true'] .thing-ribbon > span { transform: none; }
+
+  /* A desk bell, and the slip it brings. */
+  .thing-bell { position: absolute; bottom: 0; left: 50%; display: block; width: 9em; translate: -50% 0; }
+  .thing-plunger { transition: transform 0.12s var(--ease); }
+  .thing-bell:hover .thing-plunger { transform: translateY(3px); }
+  .thing-bell:active .thing-plunger { transform: translateY(8px); }
+  .thing-slip { display: flex; align-items: center; gap: 1.4em; width: fit-content; margin-inline: auto; padding: 0.7em 1.3em 0.9em 0.9em; border-radius: 0.9em; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 0.8em 1.6em -0.8em rgb(22 23 32 / 35%); font-size: max(1em, 11px); font-weight: 600; line-height: 1.3; text-align: left; color: var(--ink); }
+
+  /* Two keys, seen a little from above. They go down when they are pressed. */
+  .thing-keys { display: flex; gap: 0.6em; align-items: flex-end; }
+  .thing-key { display: block; width: 8.6em; height: 7.4em; border-radius: 1em 1em 0.6em 0.6em; background: var(--key-side); padding: 0.3em 0.6em 1.4em; }
+  .thing-key > span { display: block; height: 100%; padding: 0.5em 0.55em; border-radius: 0.4em; background: var(--key); font: 600 1.8em / 1 'Space Grotesk', sans-serif; text-align: left; color: var(--ink); transition: transform 0.1s var(--ease); }
+  .thing-key-main { width: 7.4em; --key: #4f46e5; --key-side: #312e81; --ink: #fff; }
+  .thing-keys:hover .thing-key > span { transform: translateY(0.12em); }
+  .thing-keys:active .thing-key > span, .thing-key[data-down] > span { transform: translateY(0.4em); }
+
+  /* A desk lamp. */
+  .thing-lamp { position: relative; display: block; height: 14em; }
+  .thing-cord { transition: transform 0.18s var(--ease); }
+  .thing-lamp:hover .thing-cord { transform: translateY(6px); }
+  .thing-lamp:active .thing-cord { transform: translateY(14px); }
+
   /* The cover of a material card is the paper its kind of file is made of. */
   .cover { background-color: var(--cover); }
   .cover-lined { background-image: repeating-linear-gradient(to bottom, transparent 0 17px, var(--rule) 17px 18px); }
@@ -338,6 +425,7 @@
   .bell-ring, .wisp-dot, .wisp-z, .rise-in, .page-in > *, .side-in > * { animation: none; }
   .journey-lens, .journey-thud { animation: none; }
   .binder, .binder::after, .binder-slot, .shelf-wisp { transition: none; }
+  .thing-window-page, .thing-ribbon > span, .thing-plunger, .thing-key > span, .thing-cord { transition: none; }
   .group .draw-line, .group .draw-bar, .group .draw-sun { animation: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .drawer, .drawer[data-state='closed'] { animation-name: fadeIn; animation-duration: 1ms; }
