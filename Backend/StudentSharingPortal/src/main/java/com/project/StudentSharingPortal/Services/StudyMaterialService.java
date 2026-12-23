@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -147,14 +148,31 @@ public class StudyMaterialService {
                 .stream().map(this::toDTO).collect(Collectors.toList());
     }
 
-    public StudyMaterialDTO getById(Long id) {
-        return toDTO(studyMaterialRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Material not found with id: " + id)));
+    /**
+     * The material, if this person may open it. Approved ones are for everyone, with or without an
+     * account. Others are only for their uploader and for admins, and anyone else is told that they
+     * don't exist.
+     *
+     * @param viewerEmail null for a visitor who isn't logged in
+     */
+    private StudyMaterial findVisible(Long id, String viewerEmail) {
+        return studyMaterialRepository.findById(id)
+                .filter(material -> material.getStatus() == StudyMaterial.MaterialStatus.APPROVED
+                        || isUploaderOrAdmin(material, viewerEmail))
+                .orElseThrow(() -> new NoSuchElementException("Material not found with id: " + id));
     }
 
-    public Resource download(Long id) throws MalformedURLException {
-        StudyMaterial material = studyMaterialRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Material not found"));
+    private boolean isUploaderOrAdmin(StudyMaterial material, String email) {
+        return email != null && (material.getUploader().getEmail().equals(email)
+                || userRepository.findByEmail(email).filter(user -> "ADMIN".equals(user.getRole())).isPresent());
+    }
+
+    public StudyMaterialDTO getById(Long id, String viewerEmail) {
+        return toDTO(findVisible(id, viewerEmail));
+    }
+
+    public Resource download(Long id, String viewerEmail) throws MalformedURLException {
+        StudyMaterial material = findVisible(id, viewerEmail);
 
         material.setDownloadCount(material.getDownloadCount() + 1);
         studyMaterialRepository.save(material);
@@ -163,10 +181,8 @@ public class StudyMaterialService {
     }
 
     /** Load the file for inline preview WITHOUT counting it as a download. */
-    public Resource preview(Long id) throws MalformedURLException {
-        StudyMaterial material = studyMaterialRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Material not found"));
-        return loadResource(material);
+    public Resource preview(Long id, String viewerEmail) throws MalformedURLException {
+        return loadResource(findVisible(id, viewerEmail));
     }
 
     /** The stored MIME type (e.g. application/pdf) used to render a preview. */

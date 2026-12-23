@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import FileSheet from '../components/FileSheet';
@@ -20,6 +20,7 @@ import { useAddressFilters } from '../hooks/useAddressFilters';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useMaterials } from '../hooks/useMaterials';
 import { useMyUploads } from '../hooks/useMyUploads';
+import useLogout from '../hooks/useLogout';
 import usePageTitle from '../hooks/usePageTitle';
 import { useRecentDownloads } from '../hooks/useRecentDownloads';
 import { formatDate } from '../utils/dates';
@@ -118,8 +119,8 @@ const Bookmarks = ({ query, bookmarks, onRemove }) => {
 };
 
 const ProfilePage = () => {
-  const { user, logout, updateUser } = useAuth();
-  const navigate = useNavigate();
+  const { user, updateUser } = useAuth();
+  const logout = useLogout();
   const queryClient = useQueryClient();
   const [params, update] = useAddressFilters();
   const activeTab = TABS.includes(params.get('tab')) ? params.get('tab') : 'uploads';
@@ -155,11 +156,6 @@ const ProfilePage = () => {
     panelRef.current?.focus({ preventScroll: true });
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
   const removeBookmark = (id) => {
     toggleBookmark(id);
     toast.success('Bookmark removed');
@@ -178,7 +174,7 @@ const ProfilePage = () => {
         preview={preview}
         openForm={openForm}
         onToggleForm={(form) => (openForm === form ? closeForm() : setOpenForm(form))}
-        onLogout={handleLogout}
+        onLogout={logout}
         detailsRef={detailsRef}
         passwordRef={passwordRef}
       />

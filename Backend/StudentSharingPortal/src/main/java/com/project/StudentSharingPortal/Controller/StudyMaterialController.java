@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/api/materials")
@@ -29,6 +30,11 @@ public class StudyMaterialController {
 
     @Autowired
     private AiSummaryService aiSummaryService;
+
+    /** Null for a visitor who isn't logged in. */
+    private static String emailOf(UserDetails userDetails) {
+        return userDetails == null ? null : userDetails.getUsername();
+    }
 
     /** Upload a new study material (requires auth) */
     @PostMapping("/upload")
@@ -65,20 +71,27 @@ public class StudyMaterialController {
         return ResponseEntity.ok(studyMaterialService.getAll());
     }
 
-    /** Get single material details (public) */
+    /** Get single material details (public once approved) */
     @GetMapping("/{id}")
-    public ResponseEntity<?> getById(@PathVariable Long id) {
+    public ResponseEntity<?> getById(@PathVariable Long id,
+                                     @AuthenticationPrincipal UserDetails userDetails) {
         try {
-            return ResponseEntity.ok(studyMaterialService.getById(id));
+            return ResponseEntity.ok(studyMaterialService.getById(id, emailOf(userDetails)));
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
         }
     }
 
-    /** Download file (public) */
+    /** Download file (public once approved) */
     @GetMapping("/download/{id}")
-    public ResponseEntity<Resource> download(@PathVariable Long id) throws MalformedURLException {
-        Resource resource = studyMaterialService.download(id);
+    public ResponseEntity<Resource> download(@PathVariable Long id,
+                                             @AuthenticationPrincipal UserDetails userDetails) throws MalformedURLException {
+        Resource resource;
+        try {
+            resource = studyMaterialService.download(id, emailOf(userDetails));
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"" + resource.getFilename() + "\"")
@@ -86,10 +99,16 @@ public class StudyMaterialController {
                 .body(resource);
     }
 
-    /** Stream file inline for preview (public). Does NOT count as a download. */
+    /** Stream file inline for preview (public once approved). Does NOT count as a download. */
     @GetMapping("/preview/{id}")
-    public ResponseEntity<Resource> preview(@PathVariable Long id) throws MalformedURLException {
-        Resource resource = studyMaterialService.preview(id);
+    public ResponseEntity<Resource> preview(@PathVariable Long id,
+                                            @AuthenticationPrincipal UserDetails userDetails) throws MalformedURLException {
+        Resource resource;
+        try {
+            resource = studyMaterialService.preview(id, emailOf(userDetails));
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.notFound().build();
+        }
         String contentType = studyMaterialService.getContentType(id);
         if (contentType == null || contentType.isBlank()) {
             contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;

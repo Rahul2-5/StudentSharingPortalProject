@@ -49,27 +49,46 @@ export const settlePanels = (instant = false) => {
 
 /**
  * While something travels the browser gives every click to the page itself, so a second click on the
- * menu would do nothing. This ends the movement and hands the click to what lies under the pointer.
- * The second half of a double click is left out: it was meant for the page before.
+ * menu would do nothing. This ends the movement and hands the clicks to what lies under them, in the
+ * order they came. The second half of a double click is left out: it was meant for the page before.
  */
 export const handOnClicks = () => {
   const page = document.documentElement;
-  document.addEventListener('click', (click) => {
-    if (click.target !== page || click.detail > 1) return;
-    let frames = 0;
-    const handOn = () => {
-      document.getAnimations().forEach((animation) => {
-        if (animation.effect?.pseudoElement?.startsWith('::view-transition')) animation.finish();
-      });
+  let waiting = [];
+  let frames = 0;
+
+  const handOn = () => {
+    if (!waiting.length) return;
+    document.getAnimations().forEach((animation) => {
+      if (animation.effect?.pseudoElement?.startsWith('::view-transition')) animation.finish();
+    });
+    while (waiting.length) {
+      const [click] = waiting;
       const under = document.elementFromPoint(click.clientX, click.clientY);
-      if (under && under !== page) {
-        under.closest('a[href], button, input, select, textarea, [tabindex]')?.focus({ preventScroll: true });
-        under.dispatchEvent(new MouseEvent('click', click));
-      } else if (frames < 30) {
-        frames += 1;
-        requestAnimationFrame(handOn);
-      }
-    };
-    handOn();
+      if (!under || under === page) break;
+      waiting.shift();
+      under.closest('a[href], button, input, select, textarea, [tabindex]')?.focus({ preventScroll: true });
+      under.dispatchEvent(new MouseEvent('click', click));
+    }
+    if (frames < 30) {
+      frames += 1;
+      requestAnimationFrame(handOn);
+    } else {
+      waiting = [];
+    }
+  };
+
+  document.addEventListener('click', (click) => {
+    // Only a person's own clicks, not the ones handed on from here.
+    if (!click.isTrusted) return;
+    if (click.target !== page) {
+      // The movement is over, so this one would overtake those that still wait.
+      handOn();
+      waiting = [];
+    } else if (click.detail < 2) {
+      waiting.push(click);
+      frames = 0;
+      if (waiting.length === 1) handOn();
+    }
   }, { capture: true });
 };

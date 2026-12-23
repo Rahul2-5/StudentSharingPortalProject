@@ -5,11 +5,14 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Bell, ChevronLeft, LayoutGrid, LogOut, Search, ShieldCheck, Upload, UserCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import useLogout from '../../hooks/useLogout';
 import { describeUser, initialOf } from '../../utils/names';
 import { Tooltip } from '@/components/lightswind/tooltip';
 import { GLIDE } from '../../utils/motion';
+import { UPLOAD_AS_VISITOR } from '../../utils/nextPage';
 import { SITE_NAME } from '../../utils/site';
 import Logo from '../Logo';
+import { primaryButton, secondaryButton } from '../ui/buttons';
 
 const LINKS = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutGrid },
@@ -18,6 +21,10 @@ const LINKS = [
   { label: 'Notifications', to: '/notifications', icon: Bell },
   { label: 'Profile', to: '/profile', icon: UserCircle },
   { label: 'Admin', to: '/admin', icon: ShieldCheck, adminOnly: true },
+];
+const VISITOR_LINKS = [
+  { label: 'Search', to: '/search', icon: Search },
+  { label: 'Upload', ...UPLOAD_AS_VISITOR, icon: Upload },
 ];
 
 const ActiveTab = motion.span;
@@ -28,19 +35,21 @@ const JOIN = 'absolute right-0 h-4 w-4';
 
 const labelClass = (collapsed) => `min-w-0 truncate transition-opacity duration-150 ${collapsed ? 'opacity-0' : 'opacity-100'}`;
 
-/** The sidebar's content. It fills the rail on wide screens and the slide-in drawer on phones. */
+/** The sidebar's content. It fills the rail on wide screens and the slide-in drawer on phones. Visitors only have the drawer. */
 export const SidebarContent = ({ collapsed = false, inDrawer = false, onNavigate, headerAction }) => {
-  const { user, logout } = useAuth();
-  const { pathname } = useLocation();
+  const { user, isAuthenticated } = useAuth();
+  const logout = useLogout();
+  const location = useLocation();
   const tabId = useId();
 
   const name = user?.name || user?.username || 'Student';
   const detail = describeUser(user);
+  const links = isAuthenticated ? LINKS.filter((link) => !link.adminOnly || user?.role === 'ADMIN') : VISITOR_LINKS;
 
   return (
     <>
       <div className="flex h-[65px] shrink-0 items-center justify-between gap-2 pl-5 pr-3">
-        <Link to="/dashboard" onClick={onNavigate} aria-label={`${SITE_NAME} dashboard`} className="flex h-10 min-w-0 items-center overflow-hidden rounded-xl px-1 text-slate-900 dark:text-white">
+        <Link to={isAuthenticated ? '/dashboard' : '/'} onClick={onNavigate} aria-label={isAuthenticated ? `${SITE_NAME} dashboard` : SITE_NAME} className="flex h-10 min-w-0 items-center overflow-hidden rounded-xl px-1 text-slate-900 dark:text-white">
           <Logo nameClassName={`transition-opacity duration-150 ${collapsed ? 'opacity-0' : ''}`} />
         </Link>
         {headerAction}
@@ -48,7 +57,7 @@ export const SidebarContent = ({ collapsed = false, inDrawer = false, onNavigate
 
       <nav aria-label="Primary navigation" className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden py-4">
         <ul className="space-y-1">
-          {LINKS.filter((link) => !link.adminOnly || user?.role === 'ADMIN').map(({ label, to, icon }) => {
+          {links.map(({ label, to, state, icon }) => {
             const Icon = icon;
             return (
               <li key={to}>
@@ -56,6 +65,7 @@ export const SidebarContent = ({ collapsed = false, inDrawer = false, onNavigate
                 <Tooltip content={label} side="right" disabled={!collapsed}>
                   <NavLink
                     to={to}
+                    state={state}
                     onClick={onNavigate}
                     className={({ isActive }) => `group relative flex h-12 items-center text-sm font-semibold focus-visible:!-outline-offset-2 focus-visible:!outline-brand-500 ${
                       isActive ? 'text-brand-700 dark:text-white dark:[&_svg]:text-brand-300' : 'text-slate-700 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white'
@@ -67,7 +77,7 @@ export const SidebarContent = ({ collapsed = false, inDrawer = false, onNavigate
                           <ActiveTab
                             layoutId={tabId}
                             // Slide between links, not when the rail folds.
-                            layoutDependency={pathname}
+                            layoutDependency={location.pathname}
                             transition={GLIDE}
                             className={`absolute inset-y-0 left-3 bg-[var(--page)] ${inDrawer ? 'right-3 rounded-2xl' : 'right-0 rounded-l-2xl'}`}
                             aria-hidden="true"
@@ -94,25 +104,32 @@ export const SidebarContent = ({ collapsed = false, inDrawer = false, onNavigate
         </ul>
       </nav>
 
-      <div className={`flex shrink-0 gap-3 border-t border-slate-900/10 py-4 dark:border-white/10 ${collapsed ? 'flex-col items-center px-0' : 'items-center pl-[18px] pr-3'}`}>
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-700 font-display text-base font-semibold text-white" aria-hidden="true">
-          {initialOf(name)}
-        </span>
-        <div className={collapsed ? 'sr-only' : 'min-w-0 flex-1'}>
-          <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{name}</p>
-          {detail && <p className="truncate text-sm text-slate-600 dark:text-slate-400">{detail}</p>}
+      {isAuthenticated ? (
+        <div className={`flex shrink-0 gap-3 border-t border-slate-900/10 py-4 dark:border-white/10 ${collapsed ? 'flex-col items-center px-0' : 'items-center pl-[18px] pr-3'}`}>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-700 font-display text-base font-semibold text-white" aria-hidden="true">
+            {initialOf(name)}
+          </span>
+          <div className={collapsed ? 'sr-only' : 'min-w-0 flex-1'}>
+            <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{name}</p>
+            {detail && <p className="truncate text-sm text-slate-600 dark:text-slate-400">{detail}</p>}
+          </div>
+          <Tooltip content="Log out" side={collapsed ? 'right' : 'top'}>
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Log out"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-white/60 hover:text-rose-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-rose-400"
+            >
+              <LogOut size={18} aria-hidden="true" />
+            </button>
+          </Tooltip>
         </div>
-        <Tooltip content="Log out" side={collapsed ? 'right' : 'top'}>
-          <button
-            type="button"
-            onClick={logout}
-            aria-label="Log out"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-white/60 hover:text-rose-700 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-rose-400"
-          >
-            <LogOut size={18} aria-hidden="true" />
-          </button>
-        </Tooltip>
-      </div>
+      ) : (
+        <div className="grid shrink-0 gap-2 border-t border-slate-900/10 p-4 dark:border-white/10">
+          <Link to="/register" state={{ from: location }} onClick={onNavigate} className={primaryButton}>Create account</Link>
+          <Link to="/login" state={{ from: location }} onClick={onNavigate} className={secondaryButton}>Log in</Link>
+        </div>
+      )}
     </>
   );
 };

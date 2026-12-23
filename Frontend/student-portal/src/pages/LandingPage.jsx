@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useReducedMotion } from 'framer-motion';
 import api from '../api/axios';
 import MaterialCard from '../components/MaterialCard';
-import Footer from '../components/layout/Footer';
+import PortalCommandMenu from '../components/layout/PortalCommandMenu';
+import ShelfFooter from '../components/layout/ShelfFooter';
 import Features from '../components/landing/Features';
 import FileTypes from '../components/landing/FileTypes';
 import Hero from '../components/landing/Hero';
@@ -15,15 +16,16 @@ import SearchResults from '../components/landing/SearchResults';
 import { MaterialGrid, SkeletonGrid } from '../components/landing/parts';
 import { EmptyState } from '../components/ui/StatePanel';
 import { primaryButton } from '../components/ui/buttons';
-import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAddressFilters } from '../hooks/useAddressFilters';
+import useCommandMenu from '../hooks/useCommandMenu';
 import useMedia from '../hooks/useMedia';
 import dashboardDark from '../assets/landing/dashboard-dark.webp';
 import dashboardLight from '../assets/landing/dashboard-light.webp';
 import phoneDark from '../assets/landing/phone-dark.webp';
 import phoneLight from '../assets/landing/phone-light.webp';
 import usePageTitle from '../hooks/usePageTitle';
+import { FOR_VISITORS, loadPagesAhead } from '../routes/pages';
 import { SITE_NAME } from '../utils/site';
 import { ContainerScroll } from '@/components/lightswind/container-scroll';
 
@@ -69,13 +71,16 @@ const DashboardShot = () => {
 
 const LandingPage = () => {
   usePageTitle();
-  const { isAuthenticated } = useAuth();
   const [params, update] = useAddressFilters();
   const query = params.get('q')?.trim() || '';
   const [text, setText] = useState(query);
   const [typed, setTyped] = useState(query);
   const [visit, setVisit] = useState(0);
+  const [menuOpen, setMenuOpen] = useCommandMenu();
   const page = useRef(null);
+
+  // The library and its files open from here.
+  useEffect(() => loadPagesAhead(FOR_VISITORS), []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setTyped(text.trim()), 250);
@@ -86,12 +91,14 @@ const LandingPage = () => {
   const live = useLibrarySearch(typed);
   const sent = useLibrarySearch(query);
 
-  const popular = useMemo(() => [...(library.data || [])].sort((a, b) => (b.downloadCount || 0) - (a.downloadCount || 0)), [library.data]);
+  const popular = useMemo(() => library.data && [...library.data].sort((a, b) => (b.downloadCount || 0) - (a.downloadCount || 0)), [library.data]);
+
+  const readable = popular?.find(({ category }) => category === 'PDF' || category === 'IMAGE');
 
   // While the first letters are looked up, the shelf stays as it was.
   const matching = Boolean(typed && live.data);
   const found = live.data?.length;
-  let note = 'You can search without an account';
+  let note = 'No account needed to download';
   if (typed) {
     if (live.isError) note = 'The search isn’t working right now. Try again in a moment.';
     else if (!live.data || live.isPreviousData) note = 'Searching…';
@@ -132,7 +139,7 @@ const LandingPage = () => {
     );
   } else if (library.data.length === 0) {
     latest = (
-      <EmptyState title="The library is empty" className="surface rounded-3xl" action={<Link to={isAuthenticated ? '/upload' : '/register'} className={primaryButton}>{isAuthenticated ? 'Upload material' : 'Create account'}</Link>}>
+      <EmptyState title="The library is empty" className="surface rounded-3xl" action={<Link to="/upload" className={primaryButton}>Upload material</Link>}>
         Be the first to share something. It appears here once an admin approves it.
       </EmptyState>
     );
@@ -152,8 +159,9 @@ const LandingPage = () => {
           text={text}
           onText={setText}
           onSubmit={handleSubmit}
+          onClear={clearSearch}
           note={note}
-          shelf={{ items: matching ? live.data : popular, matching, ready: !library.isLoading, mood }}
+          shelf={{ library: popular, found: matching ? live.data : undefined, query: typed, mood }}
         />
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -182,8 +190,9 @@ const LandingPage = () => {
           </section>
 
           <section id="features" aria-labelledby="features-heading" className="scroll-mt-16 pt-16 sm:pt-24">
-            <h2 id="features-heading" className={`${heading} mb-6`}>What else it does</h2>
-            <Features />
+            <h2 id="features-heading" className={heading}>What else it does</h2>
+            <p className="mb-10 mt-3 text-lg text-slate-600 dark:text-slate-400">Everything on these shelves works, so try it</p>
+            <Features material={readable} onSearch={() => setMenuOpen(true)} />
           </section>
 
           <section id="questions" aria-labelledby="questions-heading" className="scroll-mt-16 py-16 sm:py-24">
@@ -191,7 +200,8 @@ const LandingPage = () => {
           </section>
         </div>
       </main>
-      <Footer />
+      <ShelfFooter width="max-w-[76rem]" />
+      <PortalCommandMenu open={menuOpen} onOpenChange={setMenuOpen} />
     </div>
   );
 };

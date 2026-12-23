@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 
 const NotFoundRedirect = () => {
   const { isAuthenticated } = useAuth();
-  return <Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />;
+  return <Navigate to={isAuthenticated ? '/dashboard' : '/'} replace />;
 };
 
 export default NotFoundRedirect;
