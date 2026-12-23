@@ -46,3 +46,30 @@ export const settlePanels = (instant = false) => {
     panel.toggleAttribute('data-away', bottom < 96 || top > window.innerHeight);
   });
 };
+
+/**
+ * While something travels the browser gives every click to the page itself, so a second click on the
+ * menu would do nothing. This ends the movement and hands the click to what lies under the pointer.
+ * The second half of a double click is left out: it was meant for the page before.
+ */
+export const handOnClicks = () => {
+  const page = document.documentElement;
+  document.addEventListener('click', (click) => {
+    if (click.target !== page || click.detail > 1) return;
+    let frames = 0;
+    const handOn = () => {
+      document.getAnimations().forEach((animation) => {
+        if (animation.effect?.pseudoElement?.startsWith('::view-transition')) animation.finish();
+      });
+      const under = document.elementFromPoint(click.clientX, click.clientY);
+      if (under && under !== page) {
+        under.closest('a[href], button, input, select, textarea, [tabindex]')?.focus({ preventScroll: true });
+        under.dispatchEvent(new MouseEvent('click', click));
+      } else if (frames < 30) {
+        frames += 1;
+        requestAnimationFrame(handOn);
+      }
+    };
+    handOn();
+  }, { capture: true });
+};
