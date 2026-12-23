@@ -1,6 +1,5 @@
 import React from 'react';
 import { Github, Linkedin, Mail } from 'lucide-react';
-import { button } from '../ui/buttons';
 
 /** The X logo. lucide has none, so this is drawn like its icons. */
 const XLogo = ({ size }) => (
@@ -17,28 +16,20 @@ const LINKS = [
 ];
 
 /** How to reach the person behind the site. Web pages open in a new tab, so nobody loses their place. */
-const ContactLinks = () => (
-  <nav aria-labelledby="contact-heading" className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
-    <h2 id="contact-heading" className="font-sans text-sm text-slate-600 dark:text-slate-400">Contact</h2>
-    <ul className="-mx-3 flex flex-wrap sm:mx-0 sm:-mr-3">
-      {LINKS.map(({ name, href, icon }) => {
-        const Icon = icon;
-        const page = href.startsWith('https:');
-        return (
-          <li key={name}>
-            <a
-              href={href}
-              {...(page && { target: '_blank', rel: 'noreferrer' })}
-              className={`${button} h-10 px-3 text-slate-800 hover:bg-[var(--surface-muted)] dark:text-slate-200`}
-            >
-              <Icon size={16} aria-hidden="true" />
-              {name}
-            </a>
-          </li>
-        );
-      })}
-    </ul>
-  </nav>
+const ContactLinks = ({ className, linkClassName }) => (
+  <ul className={className}>
+    {LINKS.map(({ name, href, icon }) => {
+      const Icon = icon;
+      return (
+        <li key={name}>
+          <a href={href} {...(href.startsWith('https:') && { target: '_blank', rel: 'noreferrer' })} className={linkClassName}>
+            <Icon size={16} aria-hidden="true" />
+            {name}
+          </a>
+        </li>
+      );
+    })}
+  </ul>
 );
 
 export default ContactLinks;

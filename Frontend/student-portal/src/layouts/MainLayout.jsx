@@ -4,6 +4,7 @@ import Navbar from '../components/layout/Navbar';
 import MobileSidebar from '../components/layout/MobileSidebar';
 import Sidebar from '../components/layout/Sidebar';
 import Footer from '../components/layout/Footer';
+import ShelfFooter from '../components/layout/ShelfFooter';
 import { useAuth } from '../context/AuthContext';
 import { AFTER_LOGIN, FOR_VISITORS, loadPagesAhead } from '../routes/pages';
 
@@ -67,7 +68,7 @@ const MainLayout = () => {
             </div>
           </div>
         </main>
-        <Footer />
+        {isAuthenticated ? <Footer /> : <div className="mt-10"><ShelfFooter /></div>}
       </div>
     </div>
   );

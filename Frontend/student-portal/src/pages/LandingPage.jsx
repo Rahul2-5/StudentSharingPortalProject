@@ -4,8 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useReducedMotion } from 'framer-motion';
 import api from '../api/axios';
 import MaterialCard from '../components/MaterialCard';
-import Footer from '../components/layout/Footer';
 import PortalCommandMenu from '../components/layout/PortalCommandMenu';
+import ShelfFooter from '../components/layout/ShelfFooter';
 import Features from '../components/landing/Features';
 import FileTypes from '../components/landing/FileTypes';
 import Hero from '../components/landing/Hero';
@@ -200,7 +200,7 @@ const LandingPage = () => {
           </section>
         </div>
       </main>
-      <Footer />
+      <ShelfFooter width="max-w-[76rem]" />
       <PortalCommandMenu open={menuOpen} onOpenChange={setMenuOpen} />
     </div>
   );

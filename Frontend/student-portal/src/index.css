@@ -293,6 +293,53 @@
   .thing-lamp:hover .thing-cord { transform: translateY(6px); }
   .thing-lamp:active .thing-cord { transform: translateY(14px); }
 
+  /* The name of the site on the last shelf, at the foot of the public pages. A letter is as wide as its share of the
+     line, and the board, with a label for each letter, runs on to both edges of the screen. */
+  .letters { --line: 1338; --board-height: 3.5rem; --tall: calc(255 / var(--line) * 100cqw); position: relative; display: flex; flex-wrap: wrap; }
+  .letters::before {
+    content: '';
+    position: absolute;
+    inset: 1px -100vw 0;
+    background: repeating-linear-gradient(to top, #3730a3 0 calc(var(--board-height) - 2px), #6366f1 0 var(--board-height), transparent 0 calc(var(--board-height) + var(--tall)));
+    pointer-events: none;
+  }
+  .letter-slot { width: calc(var(--w) / var(--line) * 100cqw); margin-left: calc(var(--gap) / var(--line) * 100cqw); }
+  .letter { position: relative; display: block; padding-bottom: var(--board-height); }
+  .letter:focus-visible { outline: none; }
+  /* Cut off at the board, so a letter can come up from behind it. */
+  .letter-cut { display: block; clip-path: inset(-100vh -100vw 0); }
+  .letter-shape { display: block; width: 100%; height: var(--tall); overflow: visible; transform: translateY(var(--dock-lift, 0px)); transition: translate 0.3s var(--ease); }
+  .letter:focus-visible .letter-shape { translate: 0 -14px; }
+  /* A paper label in the edge of the board. */
+  .letter-label {
+    position: absolute;
+    bottom: 0.5rem;
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: min(2.5rem, 84 / var(--line) * 100cqw);
+    height: 2.375rem;
+    border-radius: 4px;
+    background: #c7d2fe;
+    color: #1e1b4b;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1;
+    transform: translateX(-50%);
+    transition: background-color 0.15s var(--ease);
+  }
+  .letter-number { margin-top: 2px; font: 600 1rem / 1 'Space Grotesk', sans-serif; }
+  .letter:is(:hover, :focus-visible) .letter-label { background: #fff; }
+  .letter:focus-visible .letter-label { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .letters-foot { background: linear-gradient(#17153c, #1e1b4b 1.25rem); }
+  @container (max-width: 639px) {
+    .letters { --line: 715; }
+    .letter-slot:nth-child(4) { margin-left: 0; }
+    .letter-slot:nth-child(3) { margin-right: 10cqw; }
+  }
+
   /* The cover of a material card is the paper its kind of file is made of. */
   .cover { background-color: var(--cover); }
   .cover-lined { background-image: repeating-linear-gradient(to bottom, transparent 0 17px, var(--rule) 17px 18px); }
@@ -424,7 +471,7 @@
   select, ::picker(select), select::picker-icon { transition: none !important; }
   .bell-ring, .wisp-dot, .wisp-z, .rise-in, .page-in > *, .side-in > * { animation: none; }
   .journey-lens, .journey-thud { animation: none; }
-  .binder, .binder::after, .binder-slot, .shelf-wisp { transition: none; }
+  .binder, .binder::after, .binder-slot, .shelf-wisp, .letter-shape { transition: none; }
   .thing-window-page, .thing-ribbon > span, .thing-plunger, .thing-key > span, .thing-cord { transition: none; }
   .group .draw-line, .group .draw-bar, .group .draw-sun { animation: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
