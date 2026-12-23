@@ -51,7 +51,7 @@ const ResultRow = ({ material, term, search, saved, onBookmark }) => {
           <p className="flex flex-wrap items-center gap-x-4">
             {material.semester && <span>Semester {material.semester}</span>}
             <span className="inline-flex items-center gap-1.5">
-              <Download size={14} aria-hidden="true" />
+              <Download size={16} aria-hidden="true" />
               {(material.downloadCount || 0).toLocaleString('en-IN')}
               <span className="sr-only">downloads</span>
             </span>

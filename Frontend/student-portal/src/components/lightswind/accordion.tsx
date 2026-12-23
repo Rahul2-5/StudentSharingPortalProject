@@ -1,26 +1,24 @@
-// Lightswind UI "Shimmer Accordion". The shimmer that runs through a question and through its
-// answer as it opens is the original's, in the portal's colours. Afterwards the text is plain
-// coloured text again, so it stays readable with high-contrast settings and can be selected.
+// Lightswind UI "Shimmer Accordion". The answer that unfolds under its question and the plus that
+// turns into a cross are the original's. The shimmer is left out, so the text is always readable.
 import React, { useId, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { cn } from "@/components/lib/utils";
+import { EASE } from "@/utils/motion";
 
-export interface ShimmerAccordionItem {
+export interface AccordionItem {
   question: string;
   answer: string;
 }
 
-export interface ShimmerAccordionProps {
-  items: ShimmerAccordionItem[];
+export interface AccordionProps {
+  items: AccordionItem[];
   /** Which one is open at first. */
   defaultOpen?: number | null;
   className?: string;
 }
 
-const EASE: [number, number, number, number] = [0.215, 0.61, 0.355, 1];
-
-export const ShimmerAccordion = ({ items, defaultOpen = null, className }: ShimmerAccordionProps) => {
+export const Accordion = ({ items, defaultOpen = null, className }: AccordionProps) => {
   const uid = useId();
   const [open, setOpen] = useState<number | null>(defaultOpen);
 
@@ -37,13 +35,13 @@ export const ShimmerAccordion = ({ items, defaultOpen = null, className }: Shimm
                 aria-expanded={isOpen}
                 aria-controls={isOpen ? `${uid}-a${index}` : undefined}
                 onClick={() => setOpen(isOpen ? null : index)}
-                className="shimmer-on-hover flex w-full items-center gap-4 rounded-lg py-5 text-left font-sans text-lg font-semibold leading-snug text-slate-900 dark:text-white"
+                className="flex w-full items-center gap-4 rounded-lg py-5 text-left font-sans text-lg font-semibold leading-snug text-slate-900 transition-colors hover:text-brand-700 dark:text-white dark:hover:text-brand-300"
               >
-                <span className="shimmer-text flex-1">{item.question}</span>
+                <span className="flex-1">{item.question}</span>
                 <Plus
-                  size={20}
+                  size={18}
                   aria-hidden="true"
-                  className={cn("shrink-0 text-brand-600 transition-transform duration-200 ease-out motion-reduce:transition-none dark:text-brand-300", isOpen && "rotate-45")}
+                  className={cn("shrink-0 text-brand-600 transition-transform duration-200 motion-reduce:transition-none dark:text-brand-300", isOpen && "rotate-45")}
                 />
               </button>
             </h3>
@@ -53,13 +51,13 @@ export const ShimmerAccordion = ({ items, defaultOpen = null, className }: Shimm
                   id={`${uid}-a${index}`}
                   role="region"
                   aria-labelledby={`${uid}-q${index}`}
-                  initial={{ height: 0 }}
-                  animate={{ height: "auto" }}
-                  exit={{ height: 0 }}
-                  transition={{ duration: 0.26, ease: EASE }}
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: EASE }}
                   className="overflow-hidden"
                 >
-                  <p className="shimmer-text shimmer-now max-w-[65ch] pb-6 pr-9 text-base leading-relaxed text-slate-700 dark:text-slate-300">{item.answer}</p>
+                  <p className="max-w-[65ch] pb-6 pr-9 text-base leading-relaxed text-slate-700 dark:text-slate-300">{item.answer}</p>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -70,4 +68,4 @@ export const ShimmerAccordion = ({ items, defaultOpen = null, className }: Shimm
   );
 };
 
-export default ShimmerAccordion;
+export default Accordion;

@@ -1,8 +1,9 @@
 import React from 'react';
-import { ArrowDown, Link2, Sparkles } from 'lucide-react';
+import { ArrowDown, Link2 } from 'lucide-react';
 import FileSheet from '../FileSheet';
 import Stamp from '../Stamp';
 import { TimelineLayout } from '@/components/lightswind/timeline-layout';
+import { WispMascot } from '@/components/lightswind/wisp-mascot';
 
 const Step = ({ text, tone, children }) => (
   <div className="surface grid overflow-hidden rounded-3xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -18,7 +19,7 @@ const STEPS = [
       <Step tone="bg-brand-900" text="Choose a PDF, PowerPoint, image or text file up to 20 MB and give it a title. A subject, semester and tags help others find it.">
         <span className="absolute inset-5 rounded-2xl border-2 border-dashed border-brand-400" />
         <span className="relative mb-14 w-24 -rotate-6"><FileSheet category="PPT" alwaysLight size="lg" /></span>
-        <span className="absolute bottom-9 flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-800"><ArrowDown size={20} /></span>
+        <span className="absolute bottom-9 flex h-11 w-11 items-center justify-center rounded-full bg-white text-brand-800"><ArrowDown size={18} /></span>
       </Step>
     ),
   },
@@ -38,7 +39,10 @@ const STEPS = [
     content: (
       <Step tone="bg-ai-100 dark:bg-ai-950" text="Ask for an AI summary of any approved file. It’s written once and saved, so the next student sees it straight away.">
         <span className="mb-8 w-4/5 max-w-[280px] rounded-2xl bg-white p-5 dark:bg-ai-900">
-          <span className="flex items-center gap-2 font-display text-lg font-semibold text-ai-900 dark:text-ai-50"><Sparkles size={18} />AI summary</span>
+          <span className="flex items-center gap-3 font-display text-lg font-semibold text-ai-900 dark:text-ai-50">
+            <span className="relative h-9 w-9 shrink-0"><WispMascot size={60} mood="happy" className="absolute -left-3 -top-4" /></span>
+            AI summary
+          </span>
           <span className="mt-4 block space-y-2.5">
             {['w-full', 'w-11/12', 'w-full', 'w-3/5'].map((width, index) => <span key={index} className={`block h-2.5 rounded-full bg-ai-200 dark:bg-ai-700 ${width}`} />)}
           </span>

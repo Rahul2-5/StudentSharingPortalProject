@@ -5,6 +5,8 @@
 import React, { useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { iconButton } from "@/components/ui/buttons";
+import { Tooltip } from "./tooltip";
 
 export interface NotificationDrawerProps {
   open: boolean;
@@ -25,7 +27,7 @@ export const NotificationDrawer = ({ open, onOpenChange, opener, title, counter,
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="drawer-overlay fixed inset-0 z-40 bg-slate-950/50" />
+        <Dialog.Overlay className="backdrop fixed inset-0 z-40 bg-slate-950/50" />
         <Dialog.Content
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => {
@@ -45,9 +47,11 @@ export const NotificationDrawer = ({ open, onOpenChange, opener, title, counter,
             </div>
             <div className="ml-auto flex items-center">
               {action}
-              <Dialog.Close aria-label="Close notifications" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-[var(--surface-muted)] hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">
-                <X size={18} aria-hidden="true" />
-              </Dialog.Close>
+              <Tooltip content="Close">
+                <Dialog.Close aria-label="Close notifications" className={iconButton}>
+                  <X size={18} aria-hidden="true" />
+                </Dialog.Close>
+              </Tooltip>
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>

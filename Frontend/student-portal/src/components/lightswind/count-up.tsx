@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { cn } from "@/components/lib/utils";
+import { EASE } from "@/utils/motion";
 
 export interface CountUpProps {
   value: number;
@@ -27,7 +28,7 @@ export function CountUp({ value, duration = 1.2, decimals = 0, className }: Coun
       return undefined;
     }
     if (!inView) return undefined;
-    const controls = animate(count, value, { duration, ease: "easeOut" });
+    const controls = animate(count, value, { duration, ease: EASE });
     return () => controls.stop();
   }, [value, duration, inView, reduceMotion, count]);
 

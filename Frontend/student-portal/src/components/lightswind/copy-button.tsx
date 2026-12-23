@@ -65,13 +65,11 @@ export function CopyButton({ text, label = "Copy", copiedLabel = "Copied", reset
   };
 
   return (
-    <motion.button
+    <button
       type="button"
-      whileTap={{ scale: 0.96 }}
-      transition={{ type: "spring", stiffness: 500, damping: 32 }}
       onClick={copy}
       className={cn(
-        "inline-flex h-10 select-none items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-4 text-sm font-semibold text-ai-800 transition-colors hover:bg-ai-50 dark:bg-white/10 dark:text-ai-100 dark:hover:bg-white/20",
+        "press inline-flex h-10 select-none items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-4 text-sm font-semibold text-ai-800 hover:bg-ai-50 dark:bg-white/10 dark:text-ai-100 dark:hover:bg-white/20",
         className
       )}
     >
@@ -93,7 +91,7 @@ export function CopyButton({ text, label = "Copy", copiedLabel = "Copied", reset
             <motion.svg
               key="copy"
               {...iconProps}
-              strokeWidth="1.8"
+              strokeWidth="1.75"
               initial={{ scale: 0.4, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.4, opacity: 0, rotate: 30 }}
@@ -109,7 +107,7 @@ export function CopyButton({ text, label = "Copy", copiedLabel = "Copied", reset
       <span className="sr-only" role="status">
         {copied ? copiedLabel : ""}
       </span>
-    </motion.button>
+    </button>
   );
 }
 

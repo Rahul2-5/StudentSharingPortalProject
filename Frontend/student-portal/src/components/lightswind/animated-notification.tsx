@@ -7,6 +7,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "@/components/lib/utils";
+import { iconButton } from "@/components/ui/buttons";
+import { EASE as CURVE } from "@/utils/motion";
 
 export interface NotificationItem {
   id: string | number;
@@ -22,7 +24,7 @@ export interface AnimatedNotificationProps {
   className?: string;
 }
 
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const EASE = CURVE as [number, number, number, number];
 
 const Card = React.forwardRef<HTMLDivElement, { item: NotificationItem; duration: number; onDismiss: AnimatedNotificationProps["onDismiss"] }>(
   ({ item, duration, onDismiss }, ref) => {
@@ -57,9 +59,9 @@ const Card = React.forwardRef<HTMLDivElement, { item: NotificationItem; duration
           type="button"
           onClick={() => onDismiss(item.id)}
           aria-label="Close this message"
-          className="absolute right-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-[var(--surface-muted)] hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+          className={cn(iconButton, "absolute right-2 top-2 z-10")}
         >
-          <X size={17} aria-hidden="true" />
+          <X size={18} aria-hidden="true" />
         </button>
       </motion.div>
     );

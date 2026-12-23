@@ -1,14 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Upload } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import FileSheet from '../FileSheet';
 import FileTypeBars from '../FileTypeBars';
+import Stars from '../Stars';
+import { primaryButton } from '../ui/buttons';
 import UploadsChart from './UploadsChart';
 import { downloadSummary, ratingSummary } from '../../utils/uploadStats';
 import { CountUp } from '@/components/lightswind/count-up';
 
 const UploadLink = () => (
-  <Link to="/upload" className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
+  <Link to="/upload" className={primaryButton}>
     <Upload size={16} aria-hidden="true" />
     Upload material
   </Link>
@@ -20,17 +22,6 @@ const Heading = () => (
     <UploadLink />
   </div>
 );
-
-/** Five stars filled to the exact average. */
-const StarMeter = ({ value }) => {
-  const row = (className) => [1, 2, 3, 4, 5].map((star) => <Star key={star} size={18} className={`shrink-0 ${className}`} />);
-  return (
-    <span className="relative inline-flex" aria-hidden="true">
-      <span className="flex gap-0.5">{row('fill-slate-200 text-slate-200 dark:fill-slate-700 dark:text-slate-700')}</span>
-      <span className="absolute inset-y-0 left-0 flex gap-0.5 overflow-hidden" style={{ width: `${(value / 5) * 100}%` }}>{row('fill-amber-500 text-amber-500')}</span>
-    </span>
-  );
-};
 
 const Tile = ({ label, children, note }) => (
   <div className="surface min-w-0 rounded-3xl p-5 sm:p-6 lg:col-span-3">
@@ -86,15 +77,15 @@ const UploadStats = ({ uploads, isLoading }) => {
           label="Downloads"
           note={downloads.top
             ? <>Most downloaded: <Link to={`/materials/${downloads.top.id}`} className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">{downloads.top.title}</Link></>
-            : 'Nobody has downloaded your files yet.'}
+            : 'Nobody has downloaded your files yet'}
         >
           <CountUp value={downloads.total} className="[font-variant-numeric:normal]" />
         </Tile>
         <Tile
           label="Average rating"
-          note={rating.count ? `From ${rating.count} ${rating.count === 1 ? 'rating' : 'ratings'} by other students` : 'Nobody has rated your files yet.'}
+          note={rating.count ? `From ${rating.count} ${rating.count === 1 ? 'rating' : 'ratings'} by other students` : 'Nobody has rated your files yet'}
         >
-          {rating.count ? <><CountUp value={rating.average} decimals={1} className="[font-variant-numeric:normal]" /><StarMeter value={rating.average} /></> : <><span aria-hidden="true">–</span><span className="sr-only">None</span></>}
+          {rating.count ? <><CountUp value={rating.average} decimals={1} className="[font-variant-numeric:normal]" /><Stars value={rating.average} size={18} /></> : <><span aria-hidden="true">–</span><span className="sr-only">None</span></>}
         </Tile>
       </div>
     </section>

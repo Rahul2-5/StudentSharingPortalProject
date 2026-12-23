@@ -43,7 +43,7 @@ export const ContainerScroll = ({ children, title, description, caption, frame =
         <motion.div
           style={still ? undefined : { scale }}
           className={cn(
-            "mt-8 flex origin-top flex-col overflow-hidden bg-[var(--surface)] shadow-2xl shadow-brand-950/25 dark:shadow-black/60",
+            "mt-8 flex origin-top flex-col overflow-hidden bg-[var(--surface)] shadow-2xl dark:shadow-black/60",
             frame === "browser"
               ? "aspect-[1440/936] w-[min(100%,1040px,calc((100svh-19rem)*1.54))] rounded-2xl border border-[var(--line)]"
               : "aspect-[390/844] w-[min(62vw,calc((100svh-20rem)*0.462))] min-w-[180px] rounded-[2rem] border-[7px] border-slate-900 dark:border-slate-700"

@@ -1,35 +1,42 @@
 import React, { useRef, useState } from 'react';
 import { ArrowDown, X } from 'lucide-react';
 import { formatFileSize } from '../../utils/files';
+import { button } from '../ui/buttons';
 import MeteorPanel from './MeteorPanel';
 
-/** Click, tap, press Enter or drop to choose one file. The parent checks and owns the file. */
-const DropZone = ({ file, category, onFile, onRemove, accept, hint, disabled, buttonRef, describedBy }) => {
+/** Click, tap, press Enter or drop to choose one file. The parent checks, owns and sends the file. */
+const DropZone = ({ file, category, onFile, onRemove, accept, hint, sending, refused, buttonRef, describedBy }) => {
   const inputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const choose = (files) => {
-    if (!disabled && files.length) onFile(files[0]);
+    if (!sending && files.length) onFile(files[0]);
   };
 
   let mood = file ? 'calm' : 'waiting';
   if (isDragging) mood = 'dragging';
 
+  let face = 'idle';
+  if (isDragging || refused) face = 'surprised';
+  else if (sending) face = 'thinking';
+  else if (file) face = 'happy';
+
   return (
     <MeteorPanel
       mood={mood}
+      face={face}
       category={file ? category : null}
       emptySheet={(
         <span
           key="empty"
-          className={`flex h-24 w-[74px] items-center justify-center rounded-lg border-2 border-dashed bg-brand-950 text-brand-100 transition-colors ${isDragging ? 'border-white' : 'border-brand-300'}`}
+          className={`relative flex h-24 w-[74px] items-center justify-center rounded-lg border-2 border-dashed bg-brand-950 text-brand-100 transition-colors ${isDragging ? 'border-white' : 'border-brand-300'}`}
         >
           <ArrowDown size={24} aria-hidden="true" />
         </span>
       )}
       onDragOver={(event) => {
         event.preventDefault();
-        if (!disabled) setIsDragging(true);
+        if (!sending) setIsDragging(true);
       }}
       onDragLeave={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setIsDragging(false);
@@ -56,11 +63,11 @@ const DropZone = ({ file, category, onFile, onRemove, accept, hint, disabled, bu
           <button
             ref={buttonRef}
             type="button"
-            disabled={disabled}
+            disabled={sending}
             aria-describedby={describedBy}
             onClick={() => inputRef.current?.click()}
             style={{ paddingTop: contentTop }}
-            className="relative block w-full rounded-3xl px-6 pb-7 text-center focus-visible:!-outline-offset-4 focus-visible:!outline-white disabled:cursor-not-allowed"
+            className="relative block w-full rounded-3xl px-6 pb-7 text-center focus-visible:!-outline-offset-4 disabled:cursor-not-allowed"
           >
             <span className="mx-auto block max-w-xl truncate font-display text-xl font-semibold sm:text-2xl">
               {file ? file.name : 'Drop your file here'}
@@ -73,12 +80,12 @@ const DropZone = ({ file, category, onFile, onRemove, accept, hint, disabled, bu
           {file && (
             <button
               type="button"
-              disabled={disabled}
+              disabled={sending}
               onClick={onRemove}
               aria-label={`Remove ${file.name}`}
-              className="absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-brand-950/60 px-3 py-2 text-sm font-semibold transition-colors hover:bg-white/15 focus-visible:!outline-white disabled:cursor-not-allowed disabled:opacity-60"
+              className={`${button} absolute right-4 top-4 z-20 h-10 border border-white/30 bg-brand-950/60 px-3 hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60`}
             >
-              <X size={15} aria-hidden="true" />
+              <X size={16} aria-hidden="true" />
               Remove
             </button>
           )}

@@ -1,16 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Menu, Search } from 'lucide-react';
+import { BookOpen, LogOut, Menu, Search, UserCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { CommandShortcut } from '@/components/lightswind/command-menu';
 import { ToggleTheme } from '@/components/lightswind/toggle-theme';
+import { Tooltip } from '@/components/lightswind/tooltip';
 import PortalCommandMenu from './PortalCommandMenu';
 import NotificationBell from '../notifications/NotificationBell';
-import { initialOf } from '../../utils/names';
+import { iconButton } from '../ui/buttons';
+import { describeUser, initialOf } from '../../utils/names';
 import { isMac } from '../../utils/platform';
 
 const shortcutLabel = isMac ? '⌘K' : 'Ctrl K';
+
+const menuItem = 'flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-[var(--surface-muted)] hover:text-slate-900 dark:text-slate-200 dark:hover:text-white';
 
 const Navbar = ({ onMenuClick, menuButtonRef }) => {
   const { user, logout } = useAuth();
@@ -18,6 +22,7 @@ const Navbar = ({ onMenuClick, menuButtonRef }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const menuRef = useRef(null);
+  const accountRef = useRef(null);
   const displayName = user?.name || user?.username || 'Student';
 
   useEffect(() => {
@@ -33,29 +38,35 @@ const Navbar = ({ onMenuClick, menuButtonRef }) => {
 
   useEffect(() => {
     if (!menuOpen) return undefined;
-    const handleClickOutside = (event) => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setMenuOpen(false);
-      }
+    // Closes when the pointer or the keyboard focus goes elsewhere.
+    const handleOutside = (event) => {
+      if (!menuRef.current?.contains(event.target)) setMenuOpen(false);
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    const handleEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      accountRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', handleOutside);
+    document.addEventListener('focusin', handleOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutside);
+      document.removeEventListener('focusin', handleOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
   }, [menuOpen]);
 
   return (
     <header className="topbar sticky top-0 z-20 border-b border-[var(--line)] px-3 sm:px-6 lg:px-8">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 sm:gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={onMenuClick}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800 md:hidden"
-            aria-label="Open navigation"
-          >
-            <Menu size={20} />
-          </button>
-          <Link to="/dashboard" aria-label="Student Portal dashboard" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white md:hidden">
+          <Tooltip content="Menu">
+            <button ref={menuButtonRef} type="button" onClick={onMenuClick} className={`${iconButton} md:hidden`} aria-label="Open navigation">
+              <Menu size={18} aria-hidden="true" />
+            </button>
+          </Tooltip>
+          <Link to="/dashboard" aria-label="Student Portal dashboard" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white max-[359px]:hidden md:hidden">
             <BookOpen size={18} aria-hidden="true" />
           </Link>
           <button
@@ -79,6 +90,7 @@ const Navbar = ({ onMenuClick, menuButtonRef }) => {
           {/* From tablets up, the sidebar shows the user and the log out button. */}
           <div className="relative md:hidden" ref={menuRef}>
             <button
+              ref={accountRef}
               type="button"
               onClick={() => setMenuOpen((value) => !value)}
               aria-expanded={menuOpen}
@@ -89,27 +101,18 @@ const Navbar = ({ onMenuClick, menuButtonRef }) => {
             </button>
 
             {menuOpen && (
-              <div className="glass-surface absolute right-0 mt-2 w-48 rounded-card p-2 shadow-xl">
-                <div className="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{displayName}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Signed in</p>
+              <div className="rise-in absolute right-0 mt-2 w-60 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2 shadow-xl">
+                <div className="mb-2 border-b border-[var(--line)] px-3 pb-3 pt-2 text-sm">
+                  <p className="truncate font-semibold text-slate-900 dark:text-white">{displayName}</p>
+                  <p className="truncate text-slate-600 dark:text-slate-400">{describeUser(user)}</p>
                 </div>
-                <Link
-                  to="/profile"
-                  className="mt-2 block rounded-control px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-400"
-                  onClick={() => setMenuOpen(false)}
-                >
+                <Link to="/profile" className={menuItem} onClick={() => setMenuOpen(false)}>
+                  <UserCircle size={18} aria-hidden="true" />
                   Profile
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    logout();
-                    setMenuOpen(false);
-                  }}
-                  className="mt-1 w-full rounded-control px-3 py-2 text-left text-sm text-slate-600 transition hover:bg-slate-50 hover:text-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-400"
-                >
-                  Logout
+                <button type="button" className={menuItem} onClick={logout}>
+                  <LogOut size={18} aria-hidden="true" />
+                  Log out
                 </button>
               </div>
             )}

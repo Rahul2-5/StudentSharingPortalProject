@@ -77,7 +77,7 @@ const ToastItem = ({ item, index, expanded, offset, frontHeight, height, onHeigh
     >
       <div ref={content} className={cn("flex items-start gap-3 py-3 pl-3.5 pr-2 transition-opacity duration-150", behind && "opacity-0")}>
         <span className={cn("mt-px flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]", tone.chip)} aria-hidden="true">
-          <Icon size={17} className={item.type === "loading" ? "animate-spin" : undefined} />
+          <Icon size={16} className={item.type === "loading" ? "animate-spin" : undefined} />
         </span>
         <div {...item.ariaProps} className="min-w-0 flex-1 self-center text-sm font-semibold leading-snug text-slate-900 [overflow-wrap:anywhere] dark:text-white">
           {resolveValue(item.message, item)}

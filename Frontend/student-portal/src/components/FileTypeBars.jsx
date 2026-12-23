@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { EASE } from '../utils/motion';
 import { FILE_TYPES, countByType } from '../utils/uploadStats';
 
 const Bar = motion.span;
@@ -17,9 +18,9 @@ const FileTypeBars = ({ uploads }) => {
             <dd className="font-semibold tabular-nums text-slate-900 dark:text-white">{counts[key]}</dd>
             <dd className="col-span-2 h-2 overflow-hidden rounded-r-full bg-slate-100 dark:bg-slate-800" aria-hidden="true">
               <Bar
-                initial={{ width: 0 }}
-                animate={{ width: `${uploads.length ? (counts[key] / uploads.length) * 100 : 0}%` }}
-                transition={{ duration: 0.6, ease: 'easeOut' }}
+                initial={{ x: '-100%' }}
+                animate={{ x: `${uploads.length ? (counts[key] / uploads.length) * 100 - 100 : -100}%` }}
+                transition={{ duration: 0.5, ease: EASE }}
                 className={`block h-full rounded-r ${color}`}
               />
             </dd>

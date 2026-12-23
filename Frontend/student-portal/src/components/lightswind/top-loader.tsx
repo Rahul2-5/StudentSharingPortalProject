@@ -27,7 +27,7 @@ export const TopLoader = ({ loading, label = "Loading page" }: { loading: boolea
   if (phase === "idle") return null;
   return (
     <div role="progressbar" aria-label={label} className="pointer-events-none fixed inset-x-0 top-0 z-[95] h-[3px] overflow-hidden">
-      <span className={`block h-full origin-left bg-gradient-to-r from-brand-500 to-ai-500 dark:from-brand-400 dark:to-ai-400 ${phase === "done" ? "top-loader-done" : "top-loader"}`} />
+      <span className={`block h-full origin-left bg-brand-600 dark:bg-brand-400 ${phase === "done" ? "top-loader-done" : "top-loader"}`} />
     </div>
   );
 };

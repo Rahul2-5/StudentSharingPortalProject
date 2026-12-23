@@ -17,7 +17,7 @@ const MobileSidebar = ({ open, onOpenChange, menuButtonRef }) => {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="drawer-overlay fixed inset-0 z-40 bg-slate-950/50" />
+        <Dialog.Overlay className="backdrop fixed inset-0 z-40 bg-slate-950/50" />
         <Dialog.Content
           aria-describedby={undefined}
           onCloseAutoFocus={(event) => {

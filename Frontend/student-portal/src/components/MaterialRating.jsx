@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { Star } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import { StarPart } from './Stars';
 
 /** A material's average rating, on stars that also give a rating. */
 const MaterialRating = ({ material, className = '' }) => {
@@ -15,14 +15,13 @@ const MaterialRating = ({ material, className = '' }) => {
   const [hoverStar, setHoverStar] = useState(0);
 
   const handleRate = async (score) => {
-    if (isOwner) return toast.error("You can't rate your own document");
     try {
       const res = await api.post(`/api/materials/${material.id}/rate?score=${score}`);
       setCurrentRating(res.data.averageRating);
       setRatingCount(res.data.ratingCount);
-      toast.success('Rating submitted');
-    } catch {
-      toast.error('Rating could not be submitted');
+      toast.success('Rating saved');
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Your rating couldn’t be saved');
     }
   };
 
@@ -37,19 +36,16 @@ const MaterialRating = ({ material, className = '' }) => {
             aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
             onMouseEnter={() => !readOnly && setHoverStar(star)}
             onClick={() => handleRate(star)}
-            className={`rounded p-1 transition ${readOnly ? 'cursor-default' : 'cursor-pointer hover:scale-110'}`}
+            className={`flex rounded p-1 ${readOnly ? 'cursor-default' : 'cursor-pointer'}`}
           >
-            <Star
-              size={16}
-              className={(hoverStar || Math.round(currentRating)) >= star ? 'fill-amber-400 text-amber-500' : 'fill-none text-slate-300 dark:text-slate-600'}
-            />
+            <StarPart star={star} value={hoverStar || currentRating} />
           </button>
         ))}
       </div>
-      <span className="text-sm text-slate-500 dark:text-slate-400">
+      <span className="text-sm tabular-nums text-slate-600 dark:text-slate-400">
         {ratingCount ? (
           <><span className="font-semibold text-slate-800 dark:text-slate-200">{currentRating.toFixed(1)}</span> ({ratingCount})</>
-        ) : 'No ratings yet'}
+        ) : 'No ratings'}
       </span>
     </div>
   );

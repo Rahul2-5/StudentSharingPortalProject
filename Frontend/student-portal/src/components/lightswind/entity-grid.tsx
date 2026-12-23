@@ -5,6 +5,8 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/components/lib/utils";
+import { stepButton } from "@/components/ui/buttons";
+import { Tooltip } from "./tooltip";
 
 export interface GridColumn<Row> {
   key: string;
@@ -76,12 +78,10 @@ const Checkbox = ({ label, checked, mixed = false, disabled, onChange, className
       disabled={disabled}
       onChange={onChange}
       aria-label={label}
-      className="h-[18px] w-[18px] cursor-[inherit] accent-brand-600 dark:accent-brand-400"
+      className="tick cursor-[inherit]"
     />
   </label>
 );
-
-const pagerButton = "flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--line)] text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-700 aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:border-[var(--line)] aria-disabled:hover:text-slate-700 dark:text-slate-200 dark:hover:border-brand-600 dark:hover:text-white";
 
 export function EntityGrid<Row>({
   label,
@@ -179,10 +179,10 @@ export function EntityGrid<Row>({
                     <button
                       type="button"
                       onClick={() => onSort({ key: column.key, desc: active ? !sort.desc : Boolean(column.descFirst) })}
-                      className={cn("-mx-2 inline-flex h-10 items-center gap-1.5 rounded-lg px-2 font-semibold transition-colors hover:text-slate-900 dark:hover:text-white", active && "text-brand-700 dark:text-brand-300")}
+                      className={cn("-mx-2 inline-flex h-10 items-center gap-1 rounded-lg px-2 font-semibold transition-colors hover:text-slate-900 dark:hover:text-white", active && "text-brand-700 dark:text-brand-300")}
                     >
                       {column.label}
-                      <Arrow size={14} aria-hidden="true" className={active ? "" : "opacity-50"} />
+                      <Arrow size={16} aria-hidden="true" className={active ? "" : "opacity-50"} />
                     </button>
                   ) : column.label}
                 </th>
@@ -230,12 +230,16 @@ export function EntityGrid<Row>({
             {start + 1} to {start + visible.length} of {rows.length.toLocaleString("en-IN")}
           </p>
           <div className="flex gap-2">
-            <button type="button" aria-label="Previous page" aria-disabled={page === 0} onClick={() => turnTo(page - 1)} className={pagerButton}>
-              <ChevronLeft size={18} aria-hidden="true" />
-            </button>
-            <button type="button" aria-label="Next page" aria-disabled={page === pages - 1} onClick={() => turnTo(page + 1)} className={pagerButton}>
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
+            <Tooltip content="Previous page">
+              <button type="button" aria-label="Previous page" aria-disabled={page === 0} onClick={() => turnTo(page - 1)} className={stepButton}>
+                <ChevronLeft size={18} aria-hidden="true" />
+              </button>
+            </Tooltip>
+            <Tooltip content="Next page">
+              <button type="button" aria-label="Next page" aria-disabled={page === pages - 1} onClick={() => turnTo(page + 1)} className={stepButton}>
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            </Tooltip>
           </div>
         </nav>
       )}

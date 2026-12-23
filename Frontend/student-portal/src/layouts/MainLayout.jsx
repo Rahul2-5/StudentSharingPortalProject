@@ -1,5 +1,5 @@
 import React, { Suspense, useRef, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import Navbar from '../components/layout/Navbar';
 import MobileSidebar from '../components/layout/MobileSidebar';
@@ -22,6 +22,7 @@ const readCollapsed = () => {
 
 /** The frame around every signed-in page. It stays in place while pages change inside it. */
 const MainLayout = () => {
+  const { pathname } = useLocation();
   const menuButtonRef = useRef(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(readCollapsed);
@@ -48,7 +49,7 @@ const MainLayout = () => {
       <div className="flex min-w-0 flex-1 flex-col">
         <Navbar onMenuClick={() => setDrawerOpen(true)} menuButtonRef={menuButtonRef} />
         <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
-          <div className="mx-auto max-w-7xl space-y-7">
+          <div className="mx-auto max-w-7xl">
             <Suspense
               fallback={(
                 <div role="status" className="flex min-h-[60vh] items-center justify-center">
@@ -57,7 +58,10 @@ const MainLayout = () => {
                 </div>
               )}
             >
-              <Outlet />
+              {/* Inside Suspense, so the page before stays up until this one is ready to come in. */}
+              <div key={pathname} className="rise-in space-y-7">
+                <Outlet />
+              </div>
             </Suspense>
           </div>
         </main>
