@@ -7,7 +7,7 @@ import Root from './Root';
 import { pages } from './pages';
 import { FullscreenSpinner } from '../components/ui/StatePanel';
 import CrashPage from '../pages/CrashPage';
-import { settlePanels } from '../utils/transitions';
+import { handOnClicks, settlePanels } from '../utils/transitions';
 
 const lazy = (name) => async () => ({ Component: (await pages[name]()).default });
 
@@ -68,3 +68,4 @@ router.navigate = (to, options) => {
 
 // Back and Forward: the router plays the same transition the other way round.
 window.addEventListener('popstate', (event) => settlePanels(event.hasUAVisualTransition), { capture: true });
+handOnClicks();
