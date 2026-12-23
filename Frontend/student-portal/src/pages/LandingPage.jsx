@@ -88,7 +88,7 @@ const LandingPage = () => {
   const live = useLibrarySearch(typed);
   const sent = useLibrarySearch(query);
 
-  const popular = useMemo(() => [...(library.data || [])].sort((a, b) => (b.downloadCount || 0) - (a.downloadCount || 0)), [library.data]);
+  const popular = useMemo(() => library.data && [...library.data].sort((a, b) => (b.downloadCount || 0) - (a.downloadCount || 0)), [library.data]);
 
   // While the first letters are looked up, the shelf stays as it was.
   const matching = Boolean(typed && live.data);
@@ -154,8 +154,9 @@ const LandingPage = () => {
           text={text}
           onText={setText}
           onSubmit={handleSubmit}
+          onClear={clearSearch}
           note={note}
-          shelf={{ items: matching ? live.data : popular, matching, ready: !library.isLoading, mood }}
+          shelf={{ library: popular, found: matching ? live.data : undefined, query: typed, mood }}
         />
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

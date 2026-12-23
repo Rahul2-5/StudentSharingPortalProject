@@ -11,8 +11,8 @@ import { BookmarkButton } from '@/components/lightswind/bookmark-button';
 
 /** One result. The whole row opens the material; the stars and the bookmark, if there is one, sit above that link. */
 const ResultRow = ({ material, term, list, saved, onBookmark }) => {
-  // The sheets of a semester folder on the dashboard land here when it is opened.
-  const sheetStyle = useSheetStyle(material.id, 'results', 'folder');
+  // The sheets of a semester land here when its folder on the dashboard, or its binder on the landing page, is opened.
+  const sheetStyle = useSheetStyle(material.id, 'results', 'folder', 'shelf');
   const matches = (value) => Boolean(term && value?.toLowerCase().includes(term.toLowerCase()));
 
   return (
