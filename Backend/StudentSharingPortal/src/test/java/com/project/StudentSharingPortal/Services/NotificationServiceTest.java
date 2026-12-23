@@ -17,6 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -30,13 +31,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class NotificationServiceTest {
 
-    private static final List<Type> DECISIONS = List.of(Type.APPROVED, Type.REJECTED);
+    private static final List<Type> ABOUT_THE_STATUS = List.of(Type.SUBMITTED, Type.APPROVED, Type.REJECTED);
 
     @Mock private NotificationRepository notificationRepository;
     @Mock private UserRepository userRepository;
@@ -45,6 +47,8 @@ class NotificationServiceTest {
     private NotificationService service;
 
     private final User asha = User.builder().id(1L).email("asha@test.com").build();
+    private final User admin = User.builder().id(7L).email("admin@test.com").role("ADMIN").build();
+    private final User otherAdmin = User.builder().id(8L).email("other@test.com").role("ADMIN").build();
     private final StudyMaterial notes = StudyMaterial.builder().id(10L).title("Notes")
             .category(StudyMaterial.Category.PDF).uploader(asha).build();
 
@@ -54,10 +58,51 @@ class NotificationServiceTest {
         return captor.getValue();
     }
 
+    private List<Notification> earlier(Type type, User... recipients) {
+        List<Notification> earlier = Arrays.stream(recipients)
+                .map(recipient -> Notification.builder().type(type).recipient(recipient).material(notes).build()).toList();
+        when(notificationRepository.findByMaterialIdAndTypeIn(10L, ABOUT_THE_STATUS)).thenReturn(earlier);
+        return earlier;
+    }
+
+    @Test
+    void everyAdminIsAskedToReviewANewUpload() {
+        when(userRepository.findByRole("ADMIN")).thenReturn(List.of(admin, otherAdmin));
+
+        service.submitted(notes);
+
+        ArgumentCaptor<Notification> alerts = ArgumentCaptor.forClass(Notification.class);
+        verify(notificationRepository, times(2)).save(alerts.capture());
+        assertEquals(List.of(admin, otherAdmin), alerts.getAllValues().stream().map(Notification::getRecipient).toList());
+        for (Notification alert : alerts.getAllValues()) {
+            assertEquals(Type.SUBMITTED, alert.getType());
+            assertEquals(notes, alert.getMaterial());
+            assertFalse(alert.isRead());
+        }
+    }
+
+    @Test
+    void adminsAreNotAskedToReviewTheirOwnUpload() {
+        when(userRepository.findByRole("ADMIN")).thenReturn(List.of(asha, admin));
+
+        service.submitted(notes);
+
+        assertEquals(admin, saved().getRecipient());
+    }
+
+    @Test
+    void nobodyIsAskedAnyMoreOnceAnAdminHasDecided() {
+        List<Notification> alerts = earlier(Type.SUBMITTED, admin, otherAdmin);
+
+        service.statusChanged(notes, MaterialStatus.APPROVED, "admin@test.com");
+
+        verify(notificationRepository).deleteAllInBatch(alerts);
+        assertEquals(asha, saved().getRecipient());
+    }
+
     @Test
     void aDecisionReplacesTheEarlierOne() {
-        List<Notification> earlier = List.of(Notification.builder().id(1L).type(Type.APPROVED).build());
-        when(notificationRepository.findByMaterialIdAndTypeIn(10L, DECISIONS)).thenReturn(earlier);
+        List<Notification> earlier = earlier(Type.APPROVED, asha);
 
         service.statusChanged(notes, MaterialStatus.REJECTED, "admin@test.com");
 
@@ -71,14 +116,15 @@ class NotificationServiceTest {
     }
 
     @Test
-    void movingBackToPendingOnlyTakesTheDecisionBack() {
-        List<Notification> earlier = List.of(Notification.builder().id(1L).type(Type.APPROVED).build());
-        when(notificationRepository.findByMaterialIdAndTypeIn(10L, DECISIONS)).thenReturn(earlier);
+    void movingBackToPendingTakesTheDecisionBackAndAsksTheOtherAdmins() {
+        List<Notification> earlier = earlier(Type.APPROVED, asha);
+        when(userRepository.findByRole("ADMIN")).thenReturn(List.of(admin, otherAdmin));
 
         service.statusChanged(notes, MaterialStatus.PENDING, "admin@test.com");
 
         verify(notificationRepository).deleteAllInBatch(earlier);
-        verify(notificationRepository, never()).save(any());
+        assertEquals(Type.SUBMITTED, saved().getType());
+        assertEquals(otherAdmin, saved().getRecipient());
     }
 
     @Test

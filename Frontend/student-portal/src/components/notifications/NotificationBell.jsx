@@ -4,6 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Bell } from 'lucide-react';
 import NoticeList from './NoticeList';
 import NoticeText, { MarkedSheet } from './NoticeText';
+import { whatToExpect } from './kinds';
+import { useAuth } from '../../context/AuthContext';
 import useNow from '../../hooks/useNow';
 import { useNotificationActions, useNotifications } from '../../hooks/useNotifications';
 import { refreshMaterials } from '../../utils/materialQueries';
@@ -19,6 +21,7 @@ const MAX_CARDS = 3;
 /** The bell in the top bar: how many are unread, a drawer with the latest, and a card when one arrives. */
 const NotificationBell = () => {
   const { pathname } = useLocation();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const now = useNow();
   const { data, unread, isLoading, isError, refetch } = useNotifications({ poll: true });
@@ -87,7 +90,7 @@ const NotificationBell = () => {
       </EmptyState>
     );
   } else if (items.length === 0) {
-    body = <EmptyState mood="sleepy" title="Nothing here yet">You’ll hear when one of your uploads is approved, rejected or rated</EmptyState>;
+    body = <EmptyState mood="sleepy" title="Nothing here yet">{whatToExpect(user)}</EmptyState>;
   } else {
     body = (
       <NoticeList

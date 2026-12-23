@@ -83,7 +83,8 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
   const [sorts, setSorts] = useState(FIRST_SORT);
   const [picked, setPicked] = useState(() => new Set());
   const [report, setReport] = useState(null);
-  const [openId, setOpenId] = useState(null);
+  // A notification about a new upload leads here with the upload in the address.
+  const [openId, setOpenId] = useState(() => Number(params.get('open')) || null);
   const [review, setReview] = useState({ busy: null, error: '', last: null });
   const heading = useRef(null);
   const returnTo = useRef(null);
@@ -96,8 +97,9 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
   }
 
   // The box filters at once. The address follows, so Back from an upload's page restores the search.
+  // The upload it asked for is open by then, and a reload shouldn't open it again.
   useEffect(() => {
-    const timer = window.setTimeout(() => update({ q: text.trim() }), 300);
+    const timer = window.setTimeout(() => update({ q: text.trim(), open: '' }), 300);
     return () => window.clearTimeout(timer);
   }, [text, update]);
 
@@ -282,6 +284,12 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
 
   const open = openId === null ? null : uploads.find((item) => item.id === openId) || null;
 
+  // Its student may delete an upload while it is open here, or just before the notification about it is clicked.
+  const gone = openId !== null && !open && query.isSuccess && !query.isFetching;
+  useEffect(() => {
+    if (gone) toast.error('This upload has been deleted in the meantime');
+  }, [gone]);
+
   const clearFilters = () => {
     setText('');
     update({ q: '', type: '', semester: '' });
@@ -417,7 +425,8 @@ const UploadsDesk = ({ uploads, query, status, params, update, moderation }) => 
       <ReviewDialog
         material={open}
         queue={rows}
-        actions={open ? ACTIONS[statusOf(open)] : actions}
+        // Not by its own status: another admin may decide while it is open, and "Reject" would jump to where "Approve" was.
+        actions={actions}
         busy={review.busy}
         error={review.error}
         last={review.last}

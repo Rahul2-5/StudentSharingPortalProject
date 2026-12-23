@@ -12,9 +12,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -29,6 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class StudyMaterialServiceUploadTest {
@@ -43,6 +48,12 @@ class StudyMaterialServiceUploadTest {
 
     @Mock
     private DocumentRatingRepository ratingRepository;
+
+    @Mock
+    private NotificationService notificationService;
+
+    @Spy
+    private TransactionTemplate transactionTemplate = new TransactionTemplate(mock(PlatformTransactionManager.class));
 
     @InjectMocks
     private StudyMaterialService studyMaterialService;
@@ -67,6 +78,13 @@ class StudyMaterialServiceUploadTest {
         try (Stream<Path> files = Files.list(uploadDir)) {
             return files.count();
         }
+    }
+
+    @Test
+    void theAdminsAreAskedToReviewANewUpload() throws IOException {
+        upload(null, null);
+
+        verify(notificationService).submitted(any(StudyMaterial.class));
     }
 
     @Test

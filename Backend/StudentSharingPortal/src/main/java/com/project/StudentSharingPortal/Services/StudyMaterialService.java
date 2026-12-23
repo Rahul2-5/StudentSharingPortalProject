@@ -108,7 +108,11 @@ public class StudyMaterialService {
                 .uploader(uploader)
                 .build();
 
-        return toDTO(studyMaterialRepository.save(material));
+        return toDTO(transactionTemplate.execute(status -> {
+            StudyMaterial saved = studyMaterialRepository.save(material);
+            notificationService.submitted(saved);
+            return saved;
+        }));
     }
 
     /** Trims tags and drops blanks and case-insensitive duplicates, keeping the order they were entered. */
