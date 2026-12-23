@@ -40,12 +40,12 @@ const ProblemView = ({ missing, onRetry }) => (
       ? <Link to="/search" className={primaryButton}>Search the library</Link>
       : <button type="button" onClick={onRetry} className={primaryButton}>Try again</button>}
   >
-    {missing ? 'It may have been deleted, or the link may be wrong' : 'Check your connection and try again'}
+    {missing ? 'It may have been deleted or not approved yet, or the link may be wrong' : 'Check your connection and try again'}
   </EmptyState>
 );
 
 const MaterialDetailView = ({ id }) => {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const download = useDownload();
   const { bookmarkIds, toggleBookmark } = useBookmarks();
 
@@ -97,7 +97,8 @@ const MaterialDetailView = ({ id }) => {
       <MaterialHeader
         material={material}
         saved={bookmarkIds.includes(Number(id))}
-        onBookmark={handleBookmark}
+        // Bookmarks are listed on the dashboard, which visitors don't have.
+        onBookmark={isAuthenticated ? handleBookmark : undefined}
         onDownload={handleDownload}
         onShare={handleShare}
       />

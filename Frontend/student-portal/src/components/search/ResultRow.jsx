@@ -9,7 +9,7 @@ import { formatFileSize } from '../../utils/files';
 import { useSheetStyle } from '../../utils/transitions';
 import { BookmarkButton } from '@/components/lightswind/bookmark-button';
 
-/** One result. The whole row opens the material; the stars and the bookmark sit above that link. */
+/** One result. The whole row opens the material; the stars and the bookmark, if there is one, sit above that link. */
 const ResultRow = ({ material, term, list, saved, onBookmark }) => {
   // The sheets of a semester folder on the dashboard land here when it is opened.
   const sheetStyle = useSheetStyle(material.id, 'results', 'folder');
@@ -21,7 +21,7 @@ const ResultRow = ({ material, term, list, saved, onBookmark }) => {
 
       <div className="min-w-0 flex-1 lg:flex lg:items-center lg:gap-8">
         <div className="min-w-0 flex-1">
-          <h3 className="pr-12 text-lg font-semibold leading-snug lg:pr-0">
+          <h3 className={`text-lg font-semibold leading-snug ${onBookmark ? 'pr-12 lg:pr-0' : ''}`}>
             <MaterialLink
               id={material.id}
               place="results"
@@ -63,9 +63,11 @@ const ResultRow = ({ material, term, list, saved, onBookmark }) => {
         </div>
       </div>
 
-      <div className="absolute right-4 top-5 z-10 lg:static lg:self-center">
-        <BookmarkButton iconOnly label={`Bookmark ${material.title}`} saved={saved} onChange={() => onBookmark(material.id)} />
-      </div>
+      {onBookmark && (
+        <div className="absolute right-4 top-5 z-10 lg:static lg:self-center">
+          <BookmarkButton iconOnly label={`Bookmark ${material.title}`} saved={saved} onChange={() => onBookmark(material.id)} />
+        </div>
+      )}
     </li>
   );
 };

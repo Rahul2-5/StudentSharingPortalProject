@@ -5,13 +5,13 @@
   </picture>
 </h1>
 
-A website where students share study material. They upload notes, slides and past papers, an admin approves them, and everyone can search, preview, download and rate them. Approved files can also be summarised with Google Gemini.
+A website where students share study material. They upload notes, slides and past papers, and an admin approves them. After that anyone can search, preview and download them without an account. AI summaries are coming soon.
 
 ![Dashboard with a folder for each semester and the latest materials](docs/screenshots/dashboard.webp)
 
 | Search | Material page | Profile, dark mode |
 | --- | --- | --- |
-| ![Search results filtered by semester](docs/screenshots/search.webp) | ![A material with its preview and AI summary panel](docs/screenshots/material.webp) | ![Profile with charts of the student's uploads](docs/screenshots/profile.webp) |
+| ![Search results filtered by semester](docs/screenshots/search.webp) | ![A material with its preview and ratings](docs/screenshots/material.webp) | ![Profile with charts of the student's uploads](docs/screenshots/profile.webp) |
 
 The people and files in these screenshots are demo data.
 
@@ -20,7 +20,8 @@ The people and files in these screenshots are demo data.
 - **Upload** PDF, PowerPoint, image and text files up to 20 MB, with a subject, semester and tags. An upload appears in the library once an admin approves it.
 - **Search** by title, subject, tag or department, and filter by file type and semester.
 - **Preview** PDFs and images in the browser, and download any file.
-- **AI summaries** of approved materials. A summary is saved, so it is only generated once.
+- **No account needed** to search, preview and download. Uploading, rating and bookmarks need one.
+- **AI summaries** are coming soon. The backend can already write them with Google Gemini. To offer them on the website, set `AI_SUMMARIES_READY` to `true` in `Frontend/student-portal/src/utils/site.js`.
 - **Ratings** from 1 to 5 stars, and bookmarks saved in the browser.
 - **Notifications** when one of your uploads is approved, rejected or rated. Ratings are anonymous.
 - **Profile** with charts of your own uploads, downloads and average rating.
@@ -117,9 +118,9 @@ Send the token from login as `Authorization: Bearer <token>`.
 | POST | `/api/auth/register` | Anyone | Create a student account |
 | POST | `/api/auth/login` | Anyone | Log in and get a token |
 | GET | `/api/materials` | Anyone | List approved materials. Filters: `keyword`, `semester`, `category` |
-| GET | `/api/materials/{id}` | Anyone | One material |
-| GET | `/api/materials/preview/{id}` | Anyone | Show the file in the browser |
-| GET | `/api/materials/download/{id}` | Anyone | Download the file |
+| GET | `/api/materials/{id}` | Anyone* | One material |
+| GET | `/api/materials/preview/{id}` | Anyone* | Show the file in the browser |
+| GET | `/api/materials/download/{id}` | Anyone* | Download the file |
 | GET | `/api/materials/my` | Logged in | Your own uploads |
 | POST | `/api/materials/upload` | Logged in | Upload a file with its details |
 | POST | `/api/materials/{id}/rate?score=1` | Logged in | Rate from 1 to 5 |
@@ -135,6 +136,8 @@ Send the token from login as `Authorization: Bearer <token>`.
 | GET | `/api/admin/materials/pending` | Admin | Uploads waiting for approval |
 | PUT | `/api/admin/materials/{id}/status?status=APPROVED` | Admin | Set `APPROVED`, `REJECTED` or `PENDING` |
 | GET | `/api/admin/materials/users` | Admin | List the users |
+
+\* Until an upload is approved, only its uploader and admins can open it. Everyone else gets a 404.
 
 ## Project structure
 

@@ -3,7 +3,7 @@ import api from '../api/axios';
 
 const LIBRARY = ['dashboard-materials'];
 // Every other list whose entries say as much about a material as its own page needs.
-const LISTS = [LIBRARY, ['search-materials'], ['profile-uploads'], ['admin-uploads'], ['landing-featured-materials']];
+const LISTS = [LIBRARY, ['search-materials'], ['profile-uploads'], ['admin-uploads'], ['landing-featured-materials'], ['landing-search-results']];
 
 /** All materials visible to students, shared through one cache entry. With a keyword, those that match it. */
 export const useMaterials = ({ keyword = '', ...options } = {}) => useQuery({

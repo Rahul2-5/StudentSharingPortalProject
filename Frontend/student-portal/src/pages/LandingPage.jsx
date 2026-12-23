@@ -15,7 +15,6 @@ import SearchResults from '../components/landing/SearchResults';
 import { MaterialGrid, SkeletonGrid } from '../components/landing/parts';
 import { EmptyState } from '../components/ui/StatePanel';
 import { primaryButton } from '../components/ui/buttons';
-import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAddressFilters } from '../hooks/useAddressFilters';
 import useMedia from '../hooks/useMedia';
@@ -24,6 +23,7 @@ import dashboardLight from '../assets/landing/dashboard-light.webp';
 import phoneDark from '../assets/landing/phone-dark.webp';
 import phoneLight from '../assets/landing/phone-light.webp';
 import usePageTitle from '../hooks/usePageTitle';
+import { FOR_VISITORS, loadPagesAhead } from '../routes/pages';
 import { SITE_NAME } from '../utils/site';
 import { ContainerScroll } from '@/components/lightswind/container-scroll';
 
@@ -69,13 +69,15 @@ const DashboardShot = () => {
 
 const LandingPage = () => {
   usePageTitle();
-  const { isAuthenticated } = useAuth();
   const [params, update] = useAddressFilters();
   const query = params.get('q')?.trim() || '';
   const [text, setText] = useState(query);
   const [typed, setTyped] = useState(query);
   const [visit, setVisit] = useState(0);
   const page = useRef(null);
+
+  // The library and its files open from here.
+  useEffect(() => loadPagesAhead(FOR_VISITORS), []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setTyped(text.trim()), 250);
@@ -91,7 +93,7 @@ const LandingPage = () => {
   // While the first letters are looked up, the shelf stays as it was.
   const matching = Boolean(typed && live.data);
   const found = live.data?.length;
-  let note = 'You can search without an account';
+  let note = 'No account needed to download';
   if (typed) {
     if (live.isError) note = 'The search isn’t working right now. Try again in a moment.';
     else if (!live.data || live.isPreviousData) note = 'Searching…';
@@ -132,7 +134,7 @@ const LandingPage = () => {
     );
   } else if (library.data.length === 0) {
     latest = (
-      <EmptyState title="The library is empty" className="surface rounded-3xl" action={<Link to={isAuthenticated ? '/upload' : '/register'} className={primaryButton}>{isAuthenticated ? 'Upload material' : 'Create account'}</Link>}>
+      <EmptyState title="The library is empty" className="surface rounded-3xl" action={<Link to="/upload" className={primaryButton}>Upload material</Link>}>
         Be the first to share something. It appears here once an admin approves it.
       </EmptyState>
     );

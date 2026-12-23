@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Bell, FileText, LayoutGrid, LogOut, Moon, Search, ShieldCheck, Sun, Upload, UserCircle } from 'lucide-react';
+import { Bell, FileText, LayoutGrid, LogIn, LogOut, Moon, Search, ShieldCheck, Sun, Upload, UserCircle, UserPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import useLogout from '../../hooks/useLogout';
 import { useMaterials } from '../../hooks/useMaterials';
 import { backFrom } from '../../utils/backLink';
+import { UPLOAD_AS_VISITOR } from '../../utils/nextPage';
 import { CommandDialog, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/lightswind/command-menu';
 
 const MAX_MATERIALS = 6;
@@ -19,11 +21,16 @@ const pages = [
   { label: 'Profile', to: '/profile', icon: UserCircle, keywords: ['account', 'bookmarks', 'password'] },
   { label: 'Admin', to: '/admin', icon: ShieldCheck, keywords: ['moderation', 'approve'], adminOnly: true },
 ];
+const visitorPages = [
+  { label: 'Browse materials', to: '/search', icon: Search, keywords: ['search', 'library'] },
+  { label: 'Upload material', ...UPLOAD_AS_VISITOR, icon: Upload, keywords: ['share', 'add'] },
+];
 
 const PortalCommandMenu = ({ open, onOpenChange }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const logout = useLogout();
   const { theme, toggleTheme } = useTheme();
   const [query, setQuery] = useState('');
   const term = query.trim();
@@ -71,10 +78,10 @@ const PortalCommandMenu = ({ open, onOpenChange }) => {
           ))}
         </CommandGroup>
         <CommandGroup heading="Pages">
-          {pages.filter((page) => !page.adminOnly || user?.role === 'ADMIN').map((page) => {
+          {(isAuthenticated ? pages.filter((page) => !page.adminOnly || user?.role === 'ADMIN') : visitorPages).map((page) => {
             const Icon = page.icon;
             return (
-              <CommandItem key={page.to} value={page.label} keywords={page.keywords} onSelect={run(() => navigate(page.to))}>
+              <CommandItem key={page.to} value={page.label} keywords={page.keywords} onSelect={run(() => navigate(page.to, { state: page.state }))}>
                 <Icon size={16} className="shrink-0" aria-hidden="true" />
                 {page.label}
               </CommandItem>
@@ -86,10 +93,23 @@ const PortalCommandMenu = ({ open, onOpenChange }) => {
             <ThemeIcon size={16} className="shrink-0" aria-hidden="true" />
             {theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           </CommandItem>
-          <CommandItem value="Log out" keywords={['logout', 'sign out']} onSelect={run(logout)}>
-            <LogOut size={16} className="shrink-0" aria-hidden="true" />
-            Log out
-          </CommandItem>
+          {isAuthenticated ? (
+            <CommandItem value="Log out" keywords={['logout', 'sign out']} onSelect={run(logout)}>
+              <LogOut size={16} className="shrink-0" aria-hidden="true" />
+              Log out
+            </CommandItem>
+          ) : (
+            <>
+              <CommandItem value="Log in" keywords={['login', 'sign in']} onSelect={run(() => navigate('/login', { state: { from: location } }))}>
+                <LogIn size={16} className="shrink-0" aria-hidden="true" />
+                Log in
+              </CommandItem>
+              <CommandItem value="Create account" keywords={['register', 'sign up']} onSelect={run(() => navigate('/register', { state: { from: location } }))}>
+                <UserPlus size={16} className="shrink-0" aria-hidden="true" />
+                Create account
+              </CommandItem>
+            </>
+          )}
         </CommandGroup>
         {term ? (
           <CommandGroup heading="Search">

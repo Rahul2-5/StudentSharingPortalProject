@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-SemShelf: a study-material sharing platform with a Spring Boot REST backend (`Backend/StudentSharingPortal`) and a React (Vite) frontend (`Frontend/student-portal`). Students upload documents (PDF/PPT), get an AI-generated summary via Gemini, rate materials, and admins moderate uploads. The project was first called Student Sharing Portal; the folders, the Java package and the database keep that name, but nothing a visitor sees should.
+SemShelf: a study-material sharing platform with a Spring Boot REST backend (`Backend/StudentSharingPortal`) and a React (Vite) frontend (`Frontend/student-portal`). Students upload documents (PDF/PPT) and rate materials, admins moderate uploads, and anyone can search, view and download approved ones without an account. AI summaries via Gemini work in the backend but are only announced on the site. The project was first called Student Sharing Portal; the folders, the Java package and the database keep that name, but nothing a visitor sees should.
 
 ## Commands
 
@@ -42,9 +42,10 @@ There are no frontend tests. `npm run lint` skips `.ts`/`.tsx` files and does no
 Package root: `com.project.StudentSharingPortal`
 
 - **Controller** → **Services** → **Repository** → **Entity**, with **DTO**s used for all controller-facing request/response shapes (entities are never returned directly).
-- `Config/SecurityConfig.java` defines the auth rules: `/api/auth/**`, material listing/detail/download are public; everything under `/api/admin/**` requires `ROLE_ADMIN`; all other endpoints require authentication. Auth is stateless JWT (`JWT/JwtFilter.java`, `JWT/JwtUtil.java`) — no sessions.
+- `Config/SecurityConfig.java` defines the auth rules: `/api/auth/**`, material listing/detail/preview/download are public; everything under `/api/admin/**` requires `ROLE_ADMIN`; all other endpoints require authentication. Auth is stateless JWT (`JWT/JwtFilter.java`, `JWT/JwtUtil.java`) — no sessions.
 - **AI summarization pipeline** (`Services/AiSummaryService.java`): orchestrates `TextExtractionService` (Tess4J/OpenCV OCR for images, Apache Tika for everything else; there is no OCR fallback for scanned PDFs) → `GeminiSummaryService` (calls the Gemini model set in `gemini.model`, currently `gemini-flash-latest`) → caches the result on the `StudyMaterial` entity (`aiSummary`, `aiSummaryGeneratedAt`) so repeat requests are free unless `regenerate=true` is passed, in which case the caller must be the uploader or an admin.
 - Only `APPROVED` materials can be summarized — moderation status gates this feature.
+- A material that isn't `APPROVED` exists only for its uploader and admins. Everyone else, logged in or not, gets a 404 for its details, preview and download (`StudyMaterialService.findVisible`).
 - **Notifications** (`Services/NotificationService.java`): `StudyMaterialService` calls it in the same transaction as a status change, a first rating or a delete. An upload has at most one decision notification, for its current status. The score is read from the `DocumentRating`, and the rater must never be sent. Notifications point at materials and ratings, so delete them first.
 - File uploads are stored on disk under `file.upload-dir` (`./uploads`), not in the DB; the DB stores metadata/paths.
 - Tesseract OCR language data lives in `tessdata/` (`tesseract.datapath`) and is required at runtime for `TextExtractionService`'s image OCR.
@@ -52,10 +53,12 @@ Package root: `com.project.StudentSharingPortal`
 
 ### Frontend — React 19 + Vite, client-side routed SPA
 
-- Routing in `src/routes/router.js` (`src/App.jsx` only sets up the providers). `routes/pages.js` says where each page's code is, and the router loads it before it leaves the current page. The routes: public routes (`/` landing page, `/login`, `/register`, `/forbidden`), routes behind `ProtectedRoute` (`/dashboard`, `/search`, `/materials/:id`, `/upload`, `/profile`, `/notifications`), and `/admin` behind `AdminRoute`. Both guards live in `src/routes/`.
-- `layouts/MainLayout.jsx` (sidebar, top bar, footer) is a layout route around every signed-in page, so it stays mounted during navigation. Pages return only their own content; do not wrap them in it again.
+- Routing in `src/routes/router.js` (`src/App.jsx` only sets up the providers). `routes/pages.js` says where each page's code is, and the router loads it before it leaves the current page. The routes: public routes (`/` landing page, `/login`, `/register`, `/forbidden`, `/search`, `/materials/:id`), routes behind `ProtectedRoute` (`/dashboard`, `/upload`, `/profile`, `/notifications`), and `/admin` behind `AdminRoute`. Both guards live in `src/routes/`.
+- `layouts/MainLayout.jsx` (sidebar, top bar, footer) is a layout route around the signed-in pages, `/search` and `/materials/:id`, so it stays mounted during navigation. Pages return only their own content; do not wrap them in it again.
+- Visitors use `/search` and `/materials/:id` without an account. They get no sidebar, bell or bookmarks, and links to log in instead of what they can't do. On these two pages, never call a private endpoint for a visitor: the 401 would send them to `/login`. Their upload links use `UPLOAD_AS_VISITOR` (`utils/nextPage.js`), which leads to `/register` and then to `/upload`. Log out with `hooks/useLogout.js`, because a public page stays open otherwise.
+- AI summaries are switched off on the site with `AI_SUMMARIES_READY` in `utils/site.js`. While it is `false`, every place that mentions them must say "Coming soon".
 - `layouts/AuthLayout.jsx` is the split screen around `/login` and `/register`. It also decides where a signed-in user goes next: the page they first asked for, else `/admin` for admins and `/dashboard` for students. The login and register forms only call `login()`.
-- The landing page is public and has its own menu (`components/landing/LandingHeader.jsx`). Do not put `layout/Navbar` on it: the bell calls a private endpoint, and the 401 sends visitors to `/login`. Its dashboard pictures are in `assets/landing/`; retake them, and the README pictures in `docs/screenshots/`, when those pages change.
+- The landing page is public and has its own menu (`components/landing/LandingHeader.jsx`). Its dashboard pictures are in `assets/landing/`; retake them, and the README pictures in `docs/screenshots/`, when those pages change.
 - "How it works" on the landing page follows one file through four steps. `lightswind/timeline-layout.tsx` decides which step is on, and `landing/FileJourney.jsx` draws it, sized in `em` and container units so it fits any box. Each step starts from where the one before ended.
 - `GET /api/materials` returns the oldest first, so sort by `uploadedAt` before showing "latest".
 - Every page sets its browser tab title with `usePageTitle`. Tabs and filters live in the address, so Back and a reload keep them; `hooks/useScrollMemory.js` restores the scroll position.
@@ -63,7 +66,7 @@ Package root: `com.project.StudentSharingPortal`
 - When a button removes itself from the page, use `focusAfterRemoval` (`utils/focus.js`) to move the keyboard focus on.
 - `hooks/useNotifications.js` is the only place that loads or changes notifications. The bell in the top bar checks for new ones every minute.
 - The logo is `components/Logo.jsx` (`Logo`, or `LogoMark` where the name doesn't fit), traced from the original picture. Don't redraw it or set the name in a font. Its symbol takes the colour `--logo`. `public/favicon.svg` and `docs/logo*.svg` hold copies of the same paths. The name as text is `SITE_NAME` in `utils/site.js`.
-- `layout/Footer.jsx`, with the contact links from `layout/ContactLinks.jsx`, is on the landing page and every signed-in page.
+- `layout/Footer.jsx`, with the contact links from `layout/ContactLinks.jsx`, is on the landing page and every page inside `MainLayout`.
 - Global state via React Context: `context/AuthContext.jsx` (auth/JWT/user) and `context/ThemeContext.jsx` (theme), both wrapping the whole app.
 - `api/axios.js` is the single HTTP client entry point to the backend.
 - `pages/` holds route-level screens; `components/` holds shared UI (`MaterialCard`, `layout/Navbar`).

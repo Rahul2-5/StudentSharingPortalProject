@@ -5,6 +5,10 @@ export const button = 'press inline-flex items-center justify-center gap-2 round
 export const primaryButton = `${button} bg-brand-600 px-5 py-3 text-white hover:bg-brand-700`;
 export const secondaryButton = `${button} border border-slate-300 px-5 py-3 text-slate-700 hover:border-brand-400 hover:text-brand-700 dark:border-slate-600 dark:text-slate-200 dark:hover:border-brand-500 dark:hover:text-white`;
 
+// In the bar at the top of a page.
+export const barButton = `${button} h-10 whitespace-nowrap bg-brand-600 px-4 text-white hover:bg-brand-700`;
+export const barTextButton = `${button} h-10 whitespace-nowrap px-3 text-slate-800 hover:bg-[var(--surface-muted)] dark:text-slate-200`;
+
 // On an indigo panel.
 export const panelButton = `${button} bg-white px-5 py-3 text-brand-800 hover:bg-brand-100`;
 export const panelSecondaryButton = `${button} border border-white/30 px-5 py-3 text-white hover:bg-white/10`;

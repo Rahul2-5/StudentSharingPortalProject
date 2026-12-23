@@ -96,7 +96,7 @@ const CardPreview = ({ control }) => {
 const NEXT_STEPS = [
   { title: 'An admin checks your file', text: 'You can follow its status on your profile' },
   { title: 'It appears in the library', text: 'Add a semester and it also goes in that semester’s folder on the dashboard' },
-  { title: 'Other students can use it', text: 'They can download it, rate it and generate an AI summary' },
+  { title: 'Everyone can use it', text: 'Anyone can view and download it, and students can rate it' },
 ];
 
 const NextSteps = () => (
