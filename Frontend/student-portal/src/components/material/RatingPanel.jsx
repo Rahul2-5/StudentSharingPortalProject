@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Star } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../../api/axios';
+import Stars from '../Stars';
 import VoltRating from '@/components/lightswind/volt-rating';
 
 const RatingPanel = ({ material, isOwner }) => {
@@ -22,11 +22,11 @@ const RatingPanel = ({ material, isOwner }) => {
     },
     onSuccess: ({ averageRating, ratingCount }) => {
       queryClient.setQueryData(['material-detail', String(material.id)], (current) => current && { ...current, averageRating, ratingCount });
-      toast.success('Your rating has been saved.');
+      toast.success('Rating saved');
     },
     onError: (error, _score, context) => {
       setRating(context?.previous ?? 0);
-      toast.error(error.response?.data?.error || 'Your rating could not be saved.');
+      toast.error(error.response?.data?.error || 'Your rating couldn’t be saved');
     },
   });
 
@@ -39,18 +39,16 @@ const RatingPanel = ({ material, isOwner }) => {
             {average.toFixed(1)}<span className="sr-only"> out of 5</span>
           </p>
           <div>
-            <div className="flex gap-0.5 text-amber-500 dark:text-amber-400" aria-hidden="true">
-              {[1, 2, 3, 4, 5].map((star) => <Star key={star} size={17} className={star <= Math.round(average) ? 'fill-current' : 'text-slate-300 dark:text-slate-600'} />)}
-            </div>
+            <Stars value={average} size={18} className="flex" />
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{count} {count === 1 ? 'rating' : 'ratings'}</p>
           </div>
         </div>
       ) : (
-        <p className="mt-2 text-base text-slate-600 dark:text-slate-400">No ratings yet.</p>
+        <p className="mt-2 text-base text-slate-600 dark:text-slate-400">No ratings</p>
       )}
 
       {isOwner ? (
-        <p className="mt-4 border-t border-[var(--line)] pt-4 text-sm text-slate-600 dark:text-slate-400">This is your upload, so only other students can rate it.</p>
+        <p className="mt-4 border-t border-[var(--line)] pt-4 text-sm text-slate-600 dark:text-slate-400">This is your upload, so only other students can rate it</p>
       ) : (
         <div className="mt-4 border-t border-[var(--line)] pt-4">
           <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Your rating</p>

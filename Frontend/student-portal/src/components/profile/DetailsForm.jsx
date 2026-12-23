@@ -53,8 +53,8 @@ const DetailsForm = ({ user, onPreview, onSaved, onCancel }) => {
     <FormPanel
       id="details"
       title="Edit your profile"
-      hint="Your semester and program decide what the dashboard suggests to you."
-      failure={mutation.isError && (mutation.error.response?.data?.error || 'Your profile could not be saved. Please try again.')}
+      hint="Your semester and program decide what the dashboard suggests to you"
+      failure={mutation.isError && (mutation.error.response?.data?.error || 'Your profile couldn’t be saved. Try again in a moment.')}
       pending={mutation.isLoading}
       submitLabel="Save changes"
       pendingLabel="Saving…"

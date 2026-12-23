@@ -11,6 +11,8 @@ import PasswordForm from '../components/profile/PasswordForm';
 import ProfileHeader from '../components/profile/ProfileHeader';
 import UploadStats from '../components/profile/UploadStats';
 import ResultRow from '../components/search/ResultRow';
+import { EmptyState } from '../components/ui/StatePanel';
+import { primaryButton, textLink } from '../components/ui/buttons';
 import { useAuth } from '../context/AuthContext';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { useMaterials } from '../hooks/useMaterials';
@@ -20,15 +22,7 @@ import { formatDate } from '../utils/dates';
 
 const UPLOADS_SHOWN = 6;
 
-const primaryButton = 'inline-flex items-center justify-center rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700';
-
-const Message = ({ title, children, action }) => (
-  <div className="rounded-3xl border border-dashed border-slate-300 px-6 py-10 text-center dark:border-slate-700">
-    <h3 className="text-lg font-semibold text-slate-900 dark:text-white">{title}</h3>
-    <p className="mx-auto mt-2 max-w-md text-base text-slate-600 dark:text-slate-400">{children}</p>
-    {action && <div className="mt-5">{action}</div>}
-  </div>
-);
+const Message = (props) => <EmptyState className="surface rounded-3xl" {...props} />;
 
 const Skeleton = () => (
   <div className={cardGrid} aria-hidden="true">
@@ -43,12 +37,12 @@ const Uploads = ({ query, uploads, onDeleted }) => {
   if (query.isLoading) return <Skeleton />;
   if (query.isError) {
     return (
-      <Message title="Your uploads couldn’t be loaded" action={<button type="button" onClick={() => query.refetch()} className={primaryButton}>Try again</button>}>
-        Check your connection and try again.
+      <Message mood="surprised" title="Your uploads couldn’t be loaded" action={<button type="button" onClick={() => query.refetch()} className={primaryButton}>Try again</button>}>
+        Check your connection and try again
       </Message>
     );
   }
-  if (uploads.length === 0) return <Message title="No uploads yet">Files you share are listed here, with their approval status.</Message>;
+  if (uploads.length === 0) return <Message title="No uploads yet">Files you share are listed here, with their approval status</Message>;
 
   const visible = showAll ? uploads : uploads.slice(0, UPLOADS_SHOWN);
   return (
@@ -57,7 +51,7 @@ const Uploads = ({ query, uploads, onDeleted }) => {
         {visible.map((material) => <MaterialCard key={material.id} material={material} showStatus onDelete={onDeleted} />)}
       </div>
       {uploads.length > visible.length && (
-        <button type="button" onClick={() => setShowAll(true)} className="mt-5 text-sm font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
+        <button type="button" onClick={() => setShowAll(true)} className={`${textLink} mt-5`}>
           Show all {uploads.length} uploads
         </button>
       )}
@@ -67,7 +61,7 @@ const Uploads = ({ query, uploads, onDeleted }) => {
 
 const Downloads = ({ downloads }) => {
   if (downloads.length === 0) {
-    return <Message title="No downloads yet" action={<Link to="/search" className={primaryButton}>Search the library</Link>}>Your latest downloads are kept here, so you can find them again.</Message>;
+    return <Message title="No downloads yet" action={<Link to="/search" className={primaryButton}>Search the library</Link>}>Your latest downloads are kept here, so you can find them again</Message>;
   }
   return (
     <ul className="surface divide-y divide-[var(--line)] overflow-hidden rounded-3xl">
@@ -97,13 +91,13 @@ const Bookmarks = ({ query, bookmarks, onRemove }) => {
   if (query.isLoading) return <Skeleton />;
   if (query.isError) {
     return (
-      <Message title="Your bookmarks couldn’t be loaded" action={<button type="button" onClick={() => query.refetch()} className={primaryButton}>Try again</button>}>
-        Check your connection and try again.
+      <Message mood="surprised" title="Your bookmarks couldn’t be loaded" action={<button type="button" onClick={() => query.refetch()} className={primaryButton}>Try again</button>}>
+        Check your connection and try again
       </Message>
     );
   }
   if (bookmarks.length === 0) {
-    return <Message title="No bookmarks yet" action={<Link to="/search" className={primaryButton}>Search the library</Link>}>Use the bookmark on any material to keep it here for later.</Message>;
+    return <Message title="No bookmarks yet" action={<Link to="/search" className={primaryButton}>Search the library</Link>}>Use the bookmark on any material to keep it here for later</Message>;
   }
   return (
     <ul className="surface divide-y divide-[var(--line)] overflow-hidden rounded-3xl">
@@ -192,7 +186,7 @@ const ProfilePage = () => {
           {activeTab === 'bookmarks' && <Bookmarks query={library} bookmarks={bookmarks} onRemove={removeBookmark} />}
           {activeTab !== 'uploads' && (
             <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">
-              {activeTab === 'downloads' ? 'Your download list is' : 'Your bookmarks are'} saved in this browser only.
+              {activeTab === 'downloads' ? 'Your download list is' : 'Your bookmarks are'} saved in this browser only
             </p>
           )}
         </div>

@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { ShimmerAccordion } from '@/components/lightswind/shimmer-accordion';
-import { primaryButton } from './parts';
+import { primaryButton } from '../ui/buttons';
+import { Accordion } from '@/components/lightswind/accordion';
 
 const QUESTIONS = [
   {
@@ -38,11 +38,11 @@ const Questions = () => {
       <div className="lg:sticky lg:top-32 lg:self-start">
         <h2 id="questions-heading" className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white sm:text-4xl">Questions</h2>
         <p className="mt-3 max-w-sm text-lg text-slate-600 dark:text-slate-400">
-          {isAuthenticated ? 'Got something your classmates could use?' : 'The quickest way to find out is to look around.'}
+          {isAuthenticated ? 'Got something your classmates could use?' : 'The quickest way to find out is to look around'}
         </p>
         <Link to={isAuthenticated ? '/upload' : '/register'} className={`${primaryButton} mt-6`}>{isAuthenticated ? 'Upload material' : 'Create account'}</Link>
       </div>
-      <ShimmerAccordion items={QUESTIONS} defaultOpen={0} className="-mt-5" />
+      <Accordion items={QUESTIONS} defaultOpen={0} className="-mt-5" />
     </div>
   );
 };

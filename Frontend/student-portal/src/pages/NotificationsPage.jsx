@@ -2,6 +2,8 @@ import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import NoticeList from '../components/notifications/NoticeList';
 import NoticesHeader from '../components/notifications/NoticesHeader';
+import { EmptyState } from '../components/ui/StatePanel';
+import { primaryButton } from '../components/ui/buttons';
 import { useAddressFilters } from '../hooks/useAddressFilters';
 import { useNotificationActions, useNotifications } from '../hooks/useNotifications';
 import useNow from '../hooks/useNow';
@@ -10,7 +12,6 @@ import { focusAfterRemoval } from '../utils/focus';
 
 // The backend sends no more than this.
 const LIMIT = 100;
-const primaryButton = 'inline-flex items-center justify-center rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700';
 
 const groupByDay = (items, now) => {
   const groups = [{ name: 'Today', items: [] }, { name: 'Yesterday', items: [] }, { name: 'Earlier', items: [] }];
@@ -18,13 +19,7 @@ const groupByDay = (items, now) => {
   return groups.filter((group) => group.items.length > 0);
 };
 
-const Message = ({ title, children, action }) => (
-  <div className="surface rounded-3xl px-6 py-14 text-center">
-    <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{title}</h2>
-    <p className="mx-auto mt-2 max-w-md text-base text-slate-600 [text-wrap:balance] dark:text-slate-400">{children}</p>
-    {action && <div className="mt-6">{action}</div>}
-  </div>
-);
+const Message = (props) => <EmptyState as="h2" className="surface rounded-3xl" {...props} />;
 
 const NotificationsPage = () => {
   const [params, update] = useAddressFilters();
@@ -50,21 +45,19 @@ const NotificationsPage = () => {
     );
   } else if (isError && !data) {
     body = (
-      <Message title="The notifications couldn’t be loaded" action={<button type="button" onClick={() => refetch()} className={primaryButton}>Try again</button>}>
-        Check your connection and try again.
+      <Message mood="surprised" title="The notifications couldn’t be loaded" action={<button type="button" onClick={() => refetch()} className={primaryButton}>Try again</button>}>
+        Check your connection and try again
       </Message>
     );
   } else if (items.length === 0) {
     body = (
-      <Message title="Nothing here yet" action={<Link to="/upload" className={primaryButton}>Upload material</Link>}>
-        You’ll hear when one of your uploads is approved, rejected or rated.
+      <Message mood="sleepy" title="Nothing here yet" action={<Link to="/upload" className={primaryButton}>Upload material</Link>}>
+        You’ll hear when one of your uploads is approved, rejected or rated
       </Message>
     );
   } else if (shown.length === 0) {
     body = (
-      <Message title="No unread notifications" action={<button type="button" onClick={() => update({ show: '' })} className={primaryButton}>Show all</button>}>
-        You’ve read everything.
-      </Message>
+      <Message mood="happy" title="You’ve read everything" action={<button type="button" onClick={() => update({ show: '' })} className={primaryButton}>Show all</button>} />
     );
   } else {
     body = (

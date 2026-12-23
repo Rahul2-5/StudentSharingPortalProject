@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Tag as TagIcon } from "lucide-react";
 import { cn } from "@/components/lib/utils";
+import { Tooltip } from "./tooltip";
 
 export interface TagInputProps {
   tags: string[];
@@ -83,12 +84,12 @@ export const TagInput = ({ tags, setTags, id, placeholder = "Add tag…", classN
     <div
       ref={containerRef}
       className={cn(
-        "flex cursor-text flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 transition-colors duration-200 focus-within:border-primary dark:border-slate-700 dark:bg-slate-800",
+        "flex cursor-text flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 has-[input:focus]:outline has-[input:focus]:outline-2 has-[input:focus]:-outline-offset-1 has-[input:focus]:outline-[var(--focus)] dark:border-slate-700 dark:bg-slate-800",
         className
       )}
       onClick={() => inputRef.current?.focus()}
     >
-      <TagIcon className="h-4 w-4 text-slate-400" aria-hidden="true" />
+      <TagIcon size={18} className="shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
       <AnimatePresence initial={false} mode="popLayout">
         {tags.map((tag) => (
           <motion.span
@@ -97,17 +98,19 @@ export const TagInput = ({ tags, setTags, id, placeholder = "Add tag…", classN
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.8, opacity: 0 }}
-            className="flex max-w-full items-center gap-1 rounded-full bg-brand-100 py-0.5 pl-3 pr-1 text-xs font-semibold text-brand-700 dark:bg-brand-950/60 dark:text-brand-300"
+            className="flex max-w-full items-center gap-1 rounded-full bg-brand-100 py-0.5 pl-3 pr-0.5 text-sm font-medium text-brand-800 dark:bg-brand-900 dark:text-brand-100"
           >
             <span className="truncate">{tag}</span>
-            <button
-              type="button"
-              aria-label={`Remove tag ${tag}`}
-              onClick={() => removeTag(tag)}
-              className="rounded-full p-1 transition-colors hover:bg-brand-200 dark:hover:bg-brand-900"
-            >
-              <X className="h-3 w-3" />
-            </button>
+            <Tooltip content="Remove">
+              <button
+                type="button"
+                aria-label={`Remove tag ${tag}`}
+                onClick={() => removeTag(tag)}
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-brand-200 dark:hover:bg-brand-800"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            </Tooltip>
           </motion.span>
         ))}
       </AnimatePresence>
@@ -138,7 +141,7 @@ export const TagInput = ({ tags, setTags, id, placeholder = "Add tag…", classN
         }}
         onBlur={handleBlur}
         placeholder={isFull ? `Limit of ${maxTags} reached` : tags.length === 0 ? placeholder : ""}
-        className="w-0 min-w-[120px] flex-1 border-0 bg-transparent p-1 text-base text-slate-900 outline-none placeholder:text-slate-400 focus-visible:outline-none dark:text-white sm:text-sm"
+        className="w-0 min-w-[120px] flex-1 border-0 bg-transparent p-1 text-base text-slate-900 outline-none placeholder:text-slate-500 dark:placeholder:text-slate-400 focus-visible:outline-none dark:text-white sm:text-sm"
       />
     </div>
   );

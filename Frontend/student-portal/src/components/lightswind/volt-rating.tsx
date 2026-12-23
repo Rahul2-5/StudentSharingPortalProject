@@ -5,6 +5,7 @@ import React, { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Star } from "lucide-react";
 import { cn } from "@/components/lib/utils";
+import { EASE } from "@/utils/motion";
 import { Tile, Well, poke, useControllable, useFx, type VoltFxProps } from "./volt-core";
 
 export interface VoltRatingProps extends VoltFxProps {
@@ -98,11 +99,11 @@ export default function VoltRating({
           >
             <motion.span
               initial={false}
-              animate={{ scale: lit ? 1 : 0.86, rotate: lit ? 0 : -12 }}
-              transition={{ type: "spring", stiffness: 500, damping: 22, delay: hover === null ? i * 0.025 : 0 }}
+              animate={{ scale: lit ? 1 : 0.9 }}
+              transition={{ duration: 0.18, ease: EASE, delay: hover === null ? i * 0.025 : 0 }}
               className="flex"
             >
-              <Star size={18} strokeWidth={1.8} fill={lit ? "currentColor" : "none"} />
+              <Star size={18} fill={lit ? "currentColor" : "none"} />
             </motion.span>
           </Tile>
         );

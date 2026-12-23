@@ -65,7 +65,7 @@ export const DeleteButton = ({ label, onConfirm, question = "Delete for good?" }
       <div
         ref={root}
         className={cn(
-          "absolute inset-y-0 right-0 flex items-center overflow-hidden rounded-xl border bg-[var(--surface)] transition-[width] duration-200 ease-out motion-reduce:transition-none",
+          "absolute inset-y-0 right-0 flex items-center overflow-hidden rounded-xl border bg-[var(--surface)] transition-[width] duration-200 motion-reduce:transition-none",
           open ? "z-10 w-full border-rose-300 dark:border-rose-800" : "w-[42px] border-rose-200 dark:border-rose-900"
         )}
         onKeyDown={(event) => {

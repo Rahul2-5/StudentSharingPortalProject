@@ -5,7 +5,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Bell, BookOpen, ChevronLeft, LayoutGrid, LogOut, Search, ShieldCheck, Upload, UserCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { initialOf } from '../../utils/names';
+import { describeUser, initialOf } from '../../utils/names';
 import { Tooltip } from '@/components/lightswind/tooltip';
 
 const LINKS = [
@@ -32,7 +32,7 @@ export const SidebarContent = ({ collapsed = false, inDrawer = false, onNavigate
   const tabId = useId();
 
   const name = user?.name || user?.username || 'Student';
-  const detail = user?.role === 'ADMIN' ? 'Admin' : user?.program || user?.email;
+  const detail = describeUser(user);
 
   return (
     <>
@@ -82,7 +82,7 @@ export const SidebarContent = ({ collapsed = false, inDrawer = false, onNavigate
                         ) : (
                           <span className="absolute inset-y-0.5 left-3 right-3 rounded-2xl transition-colors group-hover:bg-white/60 dark:group-hover:bg-white/5" aria-hidden="true" />
                         )}
-                        <span className="relative flex w-[76px] shrink-0 justify-center"><Icon size={19} aria-hidden="true" /></span>
+                        <span className="relative flex w-[76px] shrink-0 justify-center"><Icon size={18} aria-hidden="true" /></span>
                         <span className={`relative -ml-3 pr-6 ${labelClass(collapsed)}`}>{label}</span>
                       </>
                     )}
@@ -121,7 +121,7 @@ const Sidebar = ({ collapsed, onToggle }) => (
   <aside
     id="sidebar"
     aria-label="Sidebar"
-    className={`sticky top-0 z-30 hidden h-dvh shrink-0 flex-col bg-[var(--rail)] transition-[width] duration-300 ease-out motion-reduce:transition-none md:flex ${collapsed ? 'w-[76px]' : 'w-64'}`}
+    className={`sticky top-0 z-30 hidden h-dvh shrink-0 flex-col bg-[var(--rail)] transition-[width] duration-300 motion-reduce:transition-none md:flex ${collapsed ? 'w-[76px]' : 'w-64'}`}
   >
     <SidebarContent collapsed={collapsed} />
     <Tooltip content={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} side="right">
@@ -131,9 +131,9 @@ const Sidebar = ({ collapsed, onToggle }) => (
         aria-expanded={!collapsed}
         aria-controls="sidebar"
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        className="absolute -right-3.5 top-[19px] flex h-7 w-7 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-slate-600 shadow-sm transition-colors hover:border-brand-400 hover:text-brand-700 dark:text-slate-300 dark:hover:text-white"
+        className="absolute -right-3.5 top-[18px] flex h-7 w-7 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-slate-600 shadow-sm transition-colors hover:border-brand-400 hover:text-brand-700 dark:text-slate-300 dark:hover:text-white"
       >
-        <ChevronLeft size={15} className={`transition-transform duration-300 motion-reduce:transition-none ${collapsed ? 'rotate-180' : ''}`} aria-hidden="true" />
+        <ChevronLeft size={16} className={`transition-transform duration-300 motion-reduce:transition-none ${collapsed ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
     </Tooltip>
   </aside>

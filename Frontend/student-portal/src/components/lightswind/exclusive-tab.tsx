@@ -35,7 +35,7 @@ export const ExclusiveTab = ({ options, value, onChange, label, className }: Exc
       <div className="relative grid" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
         <span
           aria-hidden="true"
-          className="absolute inset-y-0 rounded-xl bg-white transition-[left,right] duration-300 ease-[cubic-bezier(0.3,0.8,0.3,1)] motion-reduce:transition-none"
+          className="absolute inset-y-0 rounded-xl bg-white transition-[left,right] duration-300 motion-reduce:transition-none"
           style={{
             left: `${(index / total) * 100}%`,
             right: `${((total - 1 - index) / total) * 100}%`,

@@ -5,6 +5,7 @@ import React, { useRef } from "react";
 import { flushSync } from "react-dom";
 import { Moon, Sun } from "lucide-react";
 import { cn } from "@/components/lib/utils";
+import { iconButton } from "@/components/ui/buttons";
 import { Tooltip } from "./tooltip";
 
 type WithTransition = Document & {
@@ -36,7 +37,7 @@ export const ToggleTheme = ({ dark, onToggle, className }: ToggleThemeProps) => 
       .ready.then(() => {
         document.documentElement.animate(
           { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-          { duration: 480, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" }
+          { duration: 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
         );
       })
       // A second click skips the first reveal. The theme has already changed by then.
@@ -50,10 +51,7 @@ export const ToggleTheme = ({ dark, onToggle, className }: ToggleThemeProps) => 
         type="button"
         onClick={handleClick}
         aria-label={label}
-        className={cn(
-          "inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800",
-          className
-        )}
+        className={cn(iconButton, className)}
       >
         {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
       </button>

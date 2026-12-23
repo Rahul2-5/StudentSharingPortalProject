@@ -11,6 +11,7 @@ import FileSheet from '../components/FileSheet';
 import MaterialFace, { cardClass } from '../components/MaterialFace';
 import DropZone from '../components/upload/DropZone';
 import MeteorPanel from '../components/upload/MeteorPanel';
+import { panelButton, panelSecondaryButton, primaryButton, secondaryButton } from '../components/ui/buttons';
 import { categoryForType, formatFileSize } from '../utils/files';
 import { useAuth } from '../context/AuthContext';
 import { refreshMaterials } from '../utils/materialQueries';
@@ -27,7 +28,7 @@ const CATEGORIES = [
   { value: 'IMAGE', label: 'Image' },
   { value: 'PPT', label: 'PPT' },
   { value: 'OTHER', label: 'Other' },
-].map((option) => ({ ...option, icon: <FileSheet category={option.value} className="!h-11 !w-9 !p-1 !text-[10px]" /> }));
+].map((option) => ({ ...option, icon: <FileSheet category={option.value} className="!h-11 !w-9 !p-1" /> }));
 
 const SEMESTERS = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
@@ -37,11 +38,11 @@ const uploadSchema = z.object({
   subject: z.string().optional(),
   department: z.string().optional(),
   semester: z.string().optional(),
-  category: z.string().min(1, 'Please choose a category'),
+  category: z.string().min(1, 'Choose a category'),
   tags: z.array(z.string()),
 });
 
-const fieldClass = (error) => `block w-full rounded-2xl border bg-white px-4 py-3 text-base text-slate-900 outline-none transition-colors placeholder:text-slate-400 disabled:opacity-60 dark:bg-slate-800 dark:text-white sm:text-sm ${
+const fieldClass = (error) => `block w-full rounded-2xl border bg-white px-4 py-3 text-base text-slate-900 outline-none transition-colors placeholder:text-slate-500 disabled:opacity-60 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-400 sm:text-sm ${
   error ? 'border-rose-400' : 'border-slate-200 focus:border-brand-500 dark:border-slate-700 dark:focus:border-brand-400'
 }`;
 
@@ -52,7 +53,7 @@ const Field = ({ id, label, optional = false, error, className = '', children })
       {optional && <span className="font-normal text-slate-500 dark:text-slate-400"> (optional)</span>}
     </label>
     {children}
-    {error && <p id={`${id}-error`} className="mt-2 text-sm text-rose-600 dark:text-rose-400">{error.message}</p>}
+    {error && <p id={`${id}-error`} className="mt-2 text-sm text-rose-700 dark:text-rose-400">{error.message}</p>}
   </div>
 );
 
@@ -63,7 +64,7 @@ const Preview = ({ file, url }) => {
   if (url) {
     return <iframe title={`Preview of ${file.name}`} src={url} className="h-[520px] w-full rounded-xl border border-[var(--line)] bg-white" />;
   }
-  return <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">This file type can&apos;t be previewed here. Other students can download it once it is approved.</p>;
+  return <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">This file type can’t be previewed here. Other students can download it once it’s approved.</p>;
 };
 
 /** The card other students will see, filled in as the form is. Screen readers have the form itself. */
@@ -82,9 +83,9 @@ const CardPreview = ({ control }) => {
 };
 
 const NEXT_STEPS = [
-  { title: 'An admin checks your file', text: 'You can follow its status on your profile.' },
-  { title: 'It appears in the library', text: 'Add a semester and it also goes in that semester’s folder on the dashboard.' },
-  { title: 'Other students can use it', text: 'They can download it, rate it and generate an AI summary.' },
+  { title: 'An admin checks your file', text: 'You can follow its status on your profile' },
+  { title: 'It appears in the library', text: 'Add a semester and it also goes in that semester’s folder on the dashboard' },
+  { title: 'Other students can use it', text: 'They can download it, rate it and generate an AI summary' },
 ];
 
 const NextSteps = () => (
@@ -112,20 +113,20 @@ const UploadDone = ({ material, onReset }) => {
   }, []);
 
   return (
-    <MeteorPanel mood="calm" category={material.category}>
+    <MeteorPanel mood="calm" face="happy" category={material.category}>
       {(contentTop) => (
         <div className="relative px-6 pb-10 text-center" style={{ paddingTop: contentTop }}>
           <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight outline-none sm:text-3xl">
             {isLive ? 'Your material is in the library' : 'Sent for approval'}
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-balance break-words text-base text-brand-100">
-            {isLive ? `Students can now find “${material.title}”.` : `“${material.title}” will appear in the library once an admin approves it.`}
+            {isLive ? `Students can now find “${material.title}”` : `“${material.title}” will appear in the library once an admin approves it`}
           </p>
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-            <button type="button" onClick={onReset} className="rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-800 transition-colors hover:bg-brand-100 focus-visible:!outline-white">
+            <button type="button" onClick={onReset} className={panelButton}>
               Upload another
             </button>
-            <Link to={`/materials/${material.id}`} className="rounded-xl border border-white/30 px-5 py-3 text-sm font-semibold transition-colors hover:bg-white/10 focus-visible:!outline-white">
+            <Link to={`/materials/${material.id}`} className={panelSecondaryButton}>
               View material
             </Link>
           </div>
@@ -184,14 +185,14 @@ const UploadPage = () => {
     onSuccess: (data) => {
       setUploaded(data);
       refreshMaterials(queryClient);
-      toast.success('Material uploaded.');
+      toast.success('Material uploaded');
     },
     onError: (error) => {
       setUploadProgress(0);
       // The server's 20 MB limit covers the whole request, so a file right at the limit can still be refused.
       const fallback = error.response?.status === 413
         ? 'This file is too large. Choose one under 20 MB.'
-        : 'Upload failed. Please try again.';
+        : 'The file couldn’t be uploaded. Try again in a moment.';
       toast.error(error.response?.data?.error || fallback);
     },
   });
@@ -227,7 +228,7 @@ const UploadPage = () => {
   };
 
   const requireFile = () => {
-    if (!file) setFileError('Choose a file to upload.');
+    if (!file) setFileError('Choose a file to upload');
     return Boolean(file);
   };
 
@@ -253,7 +254,7 @@ const UploadPage = () => {
     <>
       <header>
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">Upload material</h1>
-        <p className="mt-2 text-base text-slate-600 dark:text-slate-400">Share notes, slides or past papers with other students.</p>
+        <p className="mt-2 text-base text-slate-600 dark:text-slate-400">Share notes, slides or past papers with other students</p>
       </header>
 
       {uploaded ? <UploadDone material={uploaded} onReset={resetUpload} /> : (
@@ -266,7 +267,8 @@ const UploadPage = () => {
               onRemove={removeFile}
               accept=".pdf,.png,.jpg,.jpeg,.ppt,.pptx,.txt"
               hint={`${FORMATS}, up to 20 MB`}
-              disabled={mutation.isPending}
+              sending={mutation.isPending}
+              refused={Boolean(fileError)}
               buttonRef={dropZoneRef}
               describedBy={fileError ? 'file-error' : undefined}
             />
@@ -331,7 +333,7 @@ const UploadPage = () => {
                     control={control}
                     render={({ field }) => <TagInput id="tags" tags={field.value} setTags={field.onChange} placeholder="notes, exam, revision" />}
                   />
-                  <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Press Enter or comma after each tag.</p>
+                  <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Press Enter or comma after each tag</p>
                 </Field>
               </fieldset>
 
@@ -349,17 +351,17 @@ const UploadPage = () => {
                     aria-valuemax={100}
                     className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
                   >
-                    <div className="h-full rounded-full bg-brand-600 transition-all dark:bg-brand-400" style={{ width: `${uploadProgress}%` }} />
+                    <div className="h-full origin-left bg-brand-600 transition-transform duration-200 dark:bg-brand-400" style={{ transform: `scaleX(${uploadProgress / 100})` }} />
                   </div>
                 </div>
               )}
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <button type="submit" disabled={mutation.isPending} className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60">
+                <button type="submit" disabled={mutation.isPending} className={`${primaryButton} flex-1 disabled:cursor-not-allowed disabled:opacity-60`}>
                   {mutation.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                   {mutation.isPending ? 'Uploading…' : 'Upload material'}
                 </button>
-                <button type="button" onClick={resetUpload} disabled={mutation.isPending} className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition-colors hover:border-brand-300 hover:text-brand-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:border-brand-700 dark:hover:text-brand-400">
+                <button type="button" onClick={resetUpload} disabled={mutation.isPending} className={`${secondaryButton} disabled:cursor-not-allowed disabled:opacity-60`}>
                   Clear form
                 </button>
               </div>

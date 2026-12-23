@@ -2,6 +2,9 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import FileSheet from '../FileSheet';
 import Stamp from '../Stamp';
+import { panelSecondaryButton } from '../ui/buttons';
+import { EASE } from '../../utils/motion';
+import { cn } from '@/components/lib/utils';
 import { ExclusiveTab } from '@/components/lightswind/exclusive-tab';
 
 const Sheet = motion.div;
@@ -14,7 +17,7 @@ const StampedSheet = ({ item, index }) => (
     layout="position"
     initial={{ y: 60, opacity: 0 }}
     animate={{ y: 0, opacity: 1 }}
-    exit={{ y: 60, opacity: 0, transition: { duration: 0.2, ease: [0.23, 1, 0.32, 1] } }}
+    exit={{ y: 60, opacity: 0, transition: { duration: 0.2, ease: EASE } }}
     transition={{ type: 'spring', stiffness: 190, damping: 23, delay: index * 0.05 }}
     className={`relative w-28 lg:w-32 ${index === SHEETS - 1 ? 'hidden lg:block' : ''}`}
   >
@@ -41,7 +44,7 @@ const NoticesHeader = ({ items, unread, show, onShow, onMarkAll, ready, failed }
               className="w-36 sm:w-56"
             />
             {unread > 0 && (
-              <button type="button" onClick={onMarkAll} className="h-12 whitespace-nowrap rounded-2xl border border-white/30 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:!outline-white sm:px-4">
+              <button type="button" onClick={onMarkAll} className={cn(panelSecondaryButton, 'h-12 whitespace-nowrap rounded-2xl px-3 py-0 sm:px-4')}>
                 Mark all as read
               </button>
             )}

@@ -7,6 +7,8 @@ import NoticeText, { MarkedSheet } from './NoticeText';
 import useNow from '../../hooks/useNow';
 import { useNotificationActions, useNotifications } from '../../hooks/useNotifications';
 import { refreshMaterials } from '../../utils/materialQueries';
+import { EmptyState } from '../ui/StatePanel';
+import { iconButton, primaryButton } from '../ui/buttons';
 import { AnimatedNotification } from '@/components/lightswind/animated-notification';
 import { NotificationDrawer } from '@/components/lightswind/notification-drawer';
 import { Tooltip } from '@/components/lightswind/tooltip';
@@ -58,7 +60,7 @@ const NotificationBell = () => {
       id: 'several',
       content: (
         <div className="flex items-center gap-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-200" aria-hidden="true"><Bell size={19} /></span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900 dark:text-brand-200" aria-hidden="true"><Bell size={18} /></span>
           <button type="button" onClick={openDrawer} className="text-left text-base font-semibold text-slate-900 after:absolute after:inset-0 after:rounded-2xl dark:text-white">
             {waiting.length} new notifications
           </button>
@@ -80,18 +82,12 @@ const NotificationBell = () => {
     body = <p role="status" className="px-6 py-12 text-center text-base text-slate-600 dark:text-slate-400">Loading notifications…</p>;
   } else if (isError && !data) {
     body = (
-      <div className="px-6 py-12 text-center">
-        <p className="text-base text-slate-700 dark:text-slate-300">The notifications couldn’t be loaded.</p>
-        <button type="button" onClick={() => refetch()} className="mt-4 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700">Try again</button>
-      </div>
+      <EmptyState mood="surprised" title="The notifications couldn’t be loaded" action={<button type="button" onClick={() => refetch()} className={primaryButton}>Try again</button>}>
+        Check your connection and try again
+      </EmptyState>
     );
   } else if (items.length === 0) {
-    body = (
-      <div className="px-6 py-12 text-center">
-        <p className="text-lg font-semibold text-slate-900 dark:text-white">Nothing here yet</p>
-        <p className="mx-auto mt-1.5 max-w-xs text-base text-slate-600 dark:text-slate-400">You’ll hear when an upload is approved, rejected or rated.</p>
-      </div>
-    );
+    body = <EmptyState mood="sleepy" title="Nothing here yet">You’ll hear when one of your uploads is approved, rejected or rated</EmptyState>;
   } else {
     body = (
       <NoticeList
@@ -116,7 +112,7 @@ const NotificationBell = () => {
           onClick={openDrawer}
           aria-haspopup="dialog"
           aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
-          className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition-colors hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800"
+          className={`relative ${iconButton}`}
         >
           <Bell key={arrivals.round} size={18} className={arrivals.round > 0 ? 'bell-ring' : ''} aria-hidden="true" />
           {unread > 0 && (

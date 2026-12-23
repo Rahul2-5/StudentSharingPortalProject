@@ -9,7 +9,7 @@ const SemesterStrip = ({ semester, className = '' }) => (
       <span key={number} className="flex flex-1 items-center justify-center rounded-t-lg bg-white/10 text-brand-200">{number}</span>
     ))}
     <span
-      className={`absolute inset-y-0 left-0 flex w-[12.5%] items-center justify-center rounded-t-lg bg-white text-brand-700 transition duration-300 ease-out motion-reduce:transition-none ${semester ? '' : 'opacity-0'}`}
+      className={`absolute inset-y-0 left-0 flex w-[12.5%] items-center justify-center rounded-t-lg bg-white text-brand-700 transition-[transform,opacity] duration-300 motion-reduce:transition-none ${semester ? '' : 'opacity-0'}`}
       style={{ transform: `translateX(${((semester || 1) - 1) * 100}%)` }}
     >
       {semester}
