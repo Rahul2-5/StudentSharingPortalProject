@@ -2,3 +2,5 @@ Backend/StudentSharingPortal/application-local.properties
 **/target/
 Frontend/student-portal/node_modules/
 Frontend/student-portal/dist/
+# Files people upload. The backend creates this folder wherever it is started.
+uploads/
