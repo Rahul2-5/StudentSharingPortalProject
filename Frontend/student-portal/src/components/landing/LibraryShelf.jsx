@@ -63,11 +63,13 @@ const LibraryShelf = ({ library, found, query, mood, upload }) => {
     <div className="shelf">
       {/* Cut off at the foot of the shelf, so they can rise from behind it. */}
       <div className="absolute inset-0 [clip-path:inset(-100vh_-100vw_0)]">
+        {/* Comes up last, from below the shelf, so it is never seen before the binders stand. */}
         <Rising
-          initial={rising && { y: 240 }}
-          animate={{ y: mood === 'happy' ? -18 : 0 }}
-          transition={{ ...ENTER, delay: 0.2 }}
+          initial={rising && { y: '250%' }}
+          animate={{ y: 0 }}
+          transition={{ ...ENTER, delay: 0.45 }}
           className="shelf-wisp"
+          data-happy={mood === 'happy' || undefined}
           aria-hidden="true"
         >
           <WispMascot tone="paper" mood={mood} className="h-auto w-full" />
@@ -79,7 +81,7 @@ const LibraryShelf = ({ library, found, query, mood, upload }) => {
               <Item
                 key={key}
                 layout="position"
-                initial={{ y: '130%', rotate: 0 }}
+                initial={{ y: found ? '130%' : '300%', rotate: 0 }}
                 animate={found ? { y: '0%', rotate: REST[index].rotate / 2 } : REST[index]}
                 exit={{ y: '130%', transition: { duration: 0.18, ease: EASE } }}
                 transition={{ ...ENTER, delay: found ? index * 0.03 : 0.2 + index * 0.05 }}

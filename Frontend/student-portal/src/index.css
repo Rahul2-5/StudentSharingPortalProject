@@ -142,7 +142,8 @@
   .shelf-sheets { position: absolute; bottom: calc(var(--row) * 0.92); left: 2%; display: flex; gap: 12px; }
   .shelf-sheets > * { flex-shrink: 0; width: clamp(108px, 27cqw, 134px); }
   .shelf-sheets > :nth-child(3) { display: none; }
-  .shelf-wisp { --size: clamp(150px, 37cqw, 230px); position: absolute; right: -8px; bottom: calc(var(--row) - var(--size) * 0.3); display: block; width: var(--size); }
+  .shelf-wisp { --size: clamp(150px, 37cqw, 230px); position: absolute; right: -8px; bottom: calc(var(--row) - var(--size) * 0.3); display: block; width: var(--size); transition: translate 0.3s var(--ease); }
+  .shelf-wisp[data-happy] { translate: 0 -18px; }
   @container (min-width: 500px) {
     .shelf { height: calc(var(--row) + 9.5rem); }
     .shelf-sheets > * { width: clamp(108px, 21.5cqw, 134px); }
@@ -334,7 +335,7 @@
   select, ::picker(select), select::picker-icon { transition: none !important; }
   .bell-ring, .wisp-dot, .wisp-z, .rise-in, .page-in > *, .side-in > * { animation: none; }
   .journey-lens, .journey-thud { animation: none; }
-  .binder, .binder::after, .binder-slot { transition: none; }
+  .binder, .binder::after, .binder-slot, .shelf-wisp { transition: none; }
   .group .draw-line, .group .draw-bar, .group .draw-sun { animation: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .drawer, .drawer[data-state='closed'] { animation-name: fadeIn; animation-duration: 1ms; }
