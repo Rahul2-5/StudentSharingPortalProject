@@ -1,15 +1,25 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import api from '../api/axios';
+import useLiveNotifications from './useLiveNotifications';
 import { KINDS } from '../components/notifications/kinds';
 
 const KEY = ['notifications'];
-const EVERY = 60 * 1000;
+const EVERY = 5 * 60 * 1000;
 let sending = 0;
 
-/** The signed-in user's notifications, newest first. `poll` looks for new ones while the tab is open. */
-export const useNotifications = ({ poll = false } = {}) => {
+/** The signed-in user's notifications, newest first. `live` keeps them up to date, with a look every few minutes in case the line is down. */
+export const useNotifications = ({ live = false } = {}) => {
+  const queryClient = useQueryClient();
+  useLiveNotifications(live, useCallback(async () => {
+    // A change of the user's own is on its way and loads the list when it is done.
+    if (sending > 0) return;
+    // An answer that is already on its way may be older than the news.
+    await queryClient.cancelQueries({ queryKey: KEY });
+    await queryClient.invalidateQueries({ queryKey: KEY });
+  }, [queryClient]));
+
   const query = useQuery({
     queryKey: KEY,
     queryFn: async () => {
@@ -17,7 +27,7 @@ export const useNotifications = ({ poll = false } = {}) => {
       // A type this version of the website doesn’t know yet is left out.
       return Array.isArray(data) ? data.filter((item) => KINDS[item.type]) : [];
     },
-    refetchInterval: poll ? EVERY : false,
+    refetchInterval: live ? EVERY : false,
   });
   const unread = useMemo(() => (query.data || []).filter((item) => !item.read).length, [query.data]);
   return { ...query, unread };

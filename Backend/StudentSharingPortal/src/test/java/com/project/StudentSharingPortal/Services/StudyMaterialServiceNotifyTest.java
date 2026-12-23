@@ -22,6 +22,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -75,11 +76,11 @@ class StudyMaterialServiceNotifyTest {
 
         service.rateMaterial(10L, "ravi@test.com", 4);
 
-        verify(notificationService).rated(any());
+        verify(notificationService).rated(any(), eq(true));
     }
 
     @Test
-    void aChangedRatingIsNotToldAgain() {
+    void aChangedRatingIsNoNews() {
         notes.setStatus(MaterialStatus.APPROVED);
         DocumentRating earlier = DocumentRating.builder().id(5L).material(notes).rater(ravi).score(2).build();
         when(ratingRepository.findByMaterialAndRater(notes, ravi)).thenReturn(Optional.of(earlier));
@@ -87,7 +88,7 @@ class StudyMaterialServiceNotifyTest {
         service.rateMaterial(10L, "ravi@test.com", 5);
 
         assertEquals(5, earlier.getScore());
-        verifyNoInteractions(notificationService);
+        verify(notificationService).rated(earlier, false);
     }
 
     @Test

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import api from '../../api/axios';
-import { refreshMaterials } from '../../utils/materialQueries';
+import { holdMaterials, refreshMaterials } from '../../utils/materialQueries';
 
 export const UPLOADS_KEY = ['admin-uploads'];
 
@@ -47,7 +47,7 @@ const useModeration = () => {
         setProgress((current) => current && { ...current, done: saved.size + errors.length });
       }
     };
-    await Promise.all(Array.from({ length: Math.min(AT_ONCE, queue.length) }, work));
+    await holdMaterials(Promise.all(Array.from({ length: Math.min(AT_ONCE, queue.length) }, work)));
 
     // All at once, so rows do not slip away one by one while the rest are being saved.
     await queryClient.cancelQueries({ queryKey: UPLOADS_KEY });

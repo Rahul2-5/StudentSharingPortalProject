@@ -290,12 +290,7 @@ public class StudyMaterialService {
                         .build());
         boolean isNew = rating.getId() == null;
         rating.setScore(score);
-        transactionTemplate.executeWithoutResult(status -> {
-            DocumentRating saved = ratingRepository.save(rating);
-            if (isNew) {
-                notificationService.rated(saved);
-            }
-        });
+        transactionTemplate.executeWithoutResult(status -> notificationService.rated(ratingRepository.save(rating), isNew));
 
         return toDTO(material);
     }

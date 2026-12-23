@@ -24,7 +24,7 @@ const NotificationBell = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const now = useNow();
-  const { data, unread, isLoading, isError, refetch } = useNotifications({ poll: true });
+  const { data, unread, isLoading, isError, refetch } = useNotifications({ live: true });
   const { markRead, markAllRead } = useNotificationActions();
   const [open, setOpen] = useState(false);
   const bell = useRef(null);
@@ -43,10 +43,13 @@ const NotificationBell = () => {
     });
   }
 
-  // The news is about uploads, so the pages that list them catch up too.
+  // The news is about uploads, so the pages that list them catch up too, also when something is taken back.
+  const news = data?.map((item) => `${item.id}:${item.score}`).join();
+  const lastNews = useRef(news);
   useEffect(() => {
-    if (arrivals.round > 0) refreshMaterials(queryClient);
-  }, [arrivals.round, queryClient]);
+    if (lastNews.current !== undefined && lastNews.current !== news) refreshMaterials(queryClient);
+    lastNews.current = news;
+  }, [news, queryClient]);
 
   const dropCards = (ids) => setArrivals((current) => ({ ...current, cards: ids ? current.cards.filter((id) => !ids.includes(id)) : [] }));
 

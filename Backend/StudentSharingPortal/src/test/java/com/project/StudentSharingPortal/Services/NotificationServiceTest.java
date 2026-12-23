@@ -16,6 +16,7 @@ import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.util.Arrays;
 import java.util.List;
@@ -33,6 +34,7 @@ import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -42,6 +44,7 @@ class NotificationServiceTest {
 
     @Mock private NotificationRepository notificationRepository;
     @Mock private UserRepository userRepository;
+    @Mock private ApplicationEventPublisher events;
 
     @InjectMocks
     private NotificationService service;
@@ -56,6 +59,13 @@ class NotificationServiceTest {
         ArgumentCaptor<Notification> captor = ArgumentCaptor.forClass(Notification.class);
         verify(notificationRepository).save(captor.capture());
         return captor.getValue();
+    }
+
+    private void assertRefreshed(User... users) {
+        for (User user : users) {
+            verify(events).publishEvent(new LiveNotifications.Changed(user.getEmail()));
+        }
+        verifyNoMoreInteractions(events);
     }
 
     private List<Notification> earlier(Type type, User... recipients) {
@@ -79,6 +89,7 @@ class NotificationServiceTest {
             assertEquals(notes, alert.getMaterial());
             assertFalse(alert.isRead());
         }
+        assertRefreshed(admin, otherAdmin);
     }
 
     @Test
@@ -98,6 +109,7 @@ class NotificationServiceTest {
 
         verify(notificationRepository).deleteAllInBatch(alerts);
         assertEquals(asha, saved().getRecipient());
+        assertRefreshed(admin, otherAdmin, asha);
     }
 
     @Test
@@ -125,6 +137,17 @@ class NotificationServiceTest {
         verify(notificationRepository).deleteAllInBatch(earlier);
         assertEquals(Type.SUBMITTED, saved().getType());
         assertEquals(otherAdmin, saved().getRecipient());
+        assertRefreshed(asha, otherAdmin);
+    }
+
+    @Test
+    void everyoneWithANotificationAboutADeletedUploadLosesIt() {
+        when(notificationRepository.findRecipientEmails(10L)).thenReturn(List.of("admin@test.com", "asha@test.com"));
+
+        service.materialDeleted(10L);
+
+        verify(notificationRepository).deleteByMaterialId(10L);
+        assertRefreshed(admin, asha);
     }
 
     @Test
@@ -139,16 +162,25 @@ class NotificationServiceTest {
         User ravi = User.builder().id(2L).name("Ravi Kumar").email("ravi@test.com").build();
         DocumentRating rating = DocumentRating.builder().id(5L).material(notes).rater(ravi).score(4).build();
 
-        service.rated(rating);
+        service.rated(rating, true);
 
         Notification notification = saved();
         assertEquals(asha, notification.getRecipient());
+        assertRefreshed(asha);
         rating.setScore(5);
         when(notificationRepository.findLatest(eq("asha@test.com"), any())).thenReturn(List.of(notification));
         NotificationDTO dto = service.getLatest("asha@test.com").get(0);
         assertEquals(5, dto.getScore());
         assertEquals("Notes", dto.getMaterialTitle());
         assertFalse(dto.toString().contains("Ravi"));
+    }
+
+    @Test
+    void aChangedScoreIsNoSecondNotification() {
+        service.rated(DocumentRating.builder().id(5L).material(notes).score(3).build(), false);
+
+        verify(notificationRepository, never()).save(any());
+        assertRefreshed(asha);
     }
 
     @Test
