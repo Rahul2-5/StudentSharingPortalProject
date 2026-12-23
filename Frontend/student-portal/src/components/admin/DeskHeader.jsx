@@ -2,7 +2,7 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import FileSheet from '../FileSheet';
 import { formatDate } from '../../utils/dates';
-import { EASE } from '../../utils/motion';
+import { EASE, ENTER } from '../../utils/motion';
 import { ExclusiveTab } from '@/components/lightswind/exclusive-tab';
 
 const Sheet = motion.div;
@@ -17,7 +17,7 @@ const waitingText = (waiting) => {
 
 /** The admin's desk. Every waiting upload is a sheet on the shelf, the oldest in front, and leaves it once decided. */
 const DeskHeader = ({ waiting, tabs, status, onStatus, ready, failed }) => (
-  <header className="ledge squared overflow-hidden rounded-3xl pb-3 text-white">
+  <header className="top-panel ledge squared overflow-hidden rounded-3xl pb-3 text-white">
     <div className="flex items-end justify-between gap-10 px-5 sm:px-8">
       <div className="min-w-0 flex-1 pb-5 pt-6 sm:pb-7 sm:pt-8">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Review uploads</h1>
@@ -36,7 +36,7 @@ const DeskHeader = ({ waiting, tabs, status, onStatus, ready, failed }) => (
               initial={{ y: 70, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -50, opacity: 0, transition: { duration: 0.24, ease: EASE } }}
-              transition={{ type: 'spring', stiffness: 190, damping: 23, delay: index * 0.04 }}
+              transition={{ ...ENTER, delay: index * 0.04 }}
               style={{ zIndex: MAX_SHEETS - index }}
               // The shadow parts sheets of the same colour.
               className="relative -ml-[4.5rem] w-28 drop-shadow-[0_0_5px_rgb(30_27_75/50%)] first:ml-0 lg:w-32"

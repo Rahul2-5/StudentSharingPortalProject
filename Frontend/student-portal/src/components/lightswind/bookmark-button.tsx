@@ -2,7 +2,7 @@
 import React, { useId } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/components/lib/utils";
-import { EASE } from "@/utils/motion";
+import { EASE, GLIDE } from "@/utils/motion";
 import { MorphText } from "./morph-text";
 import { Tooltip } from "./tooltip";
 
@@ -59,7 +59,7 @@ export function BookmarkButton({ saved, onChange, label = "Bookmark", savedLabel
             fill="currentColor"
             initial={false}
             animate={{ y: saved ? 0 : 24 }}
-            transition={{ type: "spring", stiffness: 300, damping: 26 }}
+            transition={GLIDE}
           />
         </g>
         <path d={RIBBON} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" />

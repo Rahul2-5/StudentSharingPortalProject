@@ -22,7 +22,7 @@ const LibrarySummary = ({ library, accounts, isLoading, isError }) => {
           <div className="min-w-0 lg:col-span-2"><FileTypeBars uploads={library} /></div>
           <section aria-labelledby="top-heading" className="surface min-w-0 rounded-3xl p-5 sm:p-6 lg:col-span-3">
             <h3 id="top-heading" className="text-lg font-semibold text-slate-900 dark:text-white">Most downloaded</h3>
-            <TopDownloads materials={library} linkState={{ back: { to: '/admin', label: 'Back to Admin' } }} />
+            <TopDownloads materials={library} />
           </section>
         </div>
       )}

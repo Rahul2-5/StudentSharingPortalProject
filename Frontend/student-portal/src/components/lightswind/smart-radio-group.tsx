@@ -3,6 +3,7 @@
 import React, { useId } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/components/lib/utils";
+import { GLIDE } from "@/utils/motion";
 
 export interface RadioOption {
   value: string;
@@ -51,7 +52,7 @@ export const SmartRadioGroup = ({ options, value, onChange, labelledBy, classNam
                 layoutId={`${name}-active`}
                 // Slide when the choice changes, not when the page moves around it.
                 layoutDependency={value}
-                transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                transition={GLIDE}
                 className="absolute -inset-px rounded-2xl border-2 border-brand-600 bg-brand-50 dark:border-brand-400 dark:bg-brand-950/70"
                 aria-hidden="true"
               />

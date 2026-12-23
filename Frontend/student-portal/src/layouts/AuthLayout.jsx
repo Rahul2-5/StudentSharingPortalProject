@@ -1,12 +1,12 @@
-import React, { Suspense, useCallback, useEffect, useState } from 'react';
-import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { BookOpen } from 'lucide-react';
 import FileSheet from '../components/FileSheet';
 import SemesterFolder from '../components/auth/SemesterFolder';
 import { FullscreenSpinner } from '../components/ui/StatePanel';
 import { useAuth } from '../context/AuthContext';
 import useMedia from '../hooks/useMedia';
-import useScrollToTop from '../hooks/useScrollToTop';
+import { loadPagesAhead } from '../routes/pages';
 import { WispMascot } from '@/components/lightswind/wisp-mascot';
 
 const PANELS = {
@@ -55,23 +55,34 @@ const useWispMood = () => {
 const AuthLayout = () => {
   const { isAuthenticated, user, loading } = useAuth();
   const { pathname, state } = useLocation();
+  const navigate = useNavigate();
+  const [arrivedSignedIn] = useState(isAuthenticated);
   const [card, setCard] = useState(EMPTY_CARD);
   const { mood, onRefused, watch } = useWispMood();
+  const face = isAuthenticated ? 'happy' : mood;
   const wide = useMedia('(min-width: 768px)');
-  useScrollToTop();
+
+  const next = state?.from || (user?.role === 'ADMIN' ? '/admin' : '/dashboard');
+
+  // The two that nearly every login leads to.
+  useEffect(() => loadPagesAhead(['main', 'dashboard']), []);
+
+  // After logging in the form stays up until the next page is ready to take its place.
+  useEffect(() => {
+    if (isAuthenticated && !arrivedSignedIn) navigate(next, { replace: true });
+    // The first answer counts: `navigate` and `next` change while the next page loads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, arrivedSignedIn]);
 
   if (loading) return <FullscreenSpinner />;
-
-  if (isAuthenticated) {
-    return <Navigate to={state?.from || (user?.role === 'ADMIN' ? '/admin' : '/dashboard')} replace />;
-  }
+  if (arrivedSignedIn) return <Navigate to={next} replace />;
 
   const panel = PANELS[pathname] || PANELS['/login'];
 
   return (
     <div className="min-h-screen bg-[var(--page)] text-[var(--ink)] md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:grid-cols-2">
       <header className="p-3 md:pr-0">
-        <div className="relative isolate flex overflow-hidden rounded-3xl text-white ledge squared md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:min-h-[600px] md:flex-col">
+        <div className="top-panel relative isolate flex overflow-hidden rounded-3xl text-white ledge squared md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:min-h-[600px] md:flex-col">
           <Link to="/" className="m-4 mb-7 mr-2 flex items-center whitespace-nowrap gap-3 self-start rounded-xl font-display text-base font-semibold focus-visible:!outline-white md:m-6 md:mb-0 lg:m-10 lg:mb-0">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700">
               <BookOpen size={18} aria-hidden="true" />
@@ -82,7 +93,7 @@ const AuthLayout = () => {
           {/* Phones: a short strip of the same shelf. */}
           {!wide && (
             <span className="relative ml-auto hidden items-end -space-x-1 pb-3 pr-4 min-[360px]:flex" aria-hidden="true">
-              <WispMascot size={76} tone="paper" mood={mood} className="absolute bottom-6 right-1" />
+              <WispMascot size={76} tone="paper" mood={face} className="absolute bottom-6 right-1" />
               <FileSheet category="PDF" alwaysLight className="!h-9 !w-9" />
               <FileSheet category="PPT" alwaysLight className="!h-10 !w-9" />
             </span>
@@ -94,15 +105,13 @@ const AuthLayout = () => {
           </div>
 
           <div className="mx-auto mt-auto hidden w-full max-w-[540px] px-6 pb-3 md:block [@media(max-height:720px)]:max-w-[440px]" aria-hidden="true">
-            {wide && <SemesterFolder card={pathname === '/register' ? card : null} mood={mood} />}
+            {wide && <SemesterFolder card={pathname === '/register' ? card : null} mood={face} />}
           </div>
         </div>
       </header>
 
       <main className="flex items-center justify-center px-5 pb-12 pt-6 sm:px-8 md:py-12" {...watch}>
-        <Suspense fallback={<FullscreenSpinner />}>
-          <Outlet context={{ onCardChange: setCard, onRefused }} />
-        </Suspense>
+        <Outlet context={{ onCardChange: setCard, onRefused }} />
       </main>
     </div>
   );

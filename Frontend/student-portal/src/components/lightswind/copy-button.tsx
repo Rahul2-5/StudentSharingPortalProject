@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/components/lib/utils";
 import { MorphText } from "./morph-text";
+import { GLIDE } from "@/utils/motion";
 
 /** Puts text on the clipboard. Resolves to false when the browser does not allow it. */
 export async function copyText(text: string): Promise<boolean> {
@@ -69,7 +70,7 @@ export function CopyButton({ text, label = "Copy", copiedLabel = "Copied", reset
       type="button"
       onClick={copy}
       className={cn(
-        "press inline-flex h-10 select-none items-center justify-center gap-2 overflow-hidden rounded-xl bg-white px-4 text-sm font-semibold text-ai-800 hover:bg-ai-50 dark:bg-white/10 dark:text-ai-100 dark:hover:bg-white/20",
+        "press inline-flex h-10 select-none items-center justify-center gap-2 overflow-hidden rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:border-brand-400 hover:text-brand-700 dark:border-slate-600 dark:text-slate-200 dark:hover:border-brand-500 dark:hover:text-white",
         className
       )}
     >
@@ -83,7 +84,7 @@ export function CopyButton({ text, label = "Copy", copiedLabel = "Copied", reset
               initial={{ scale: 0.4, opacity: 0, rotate: -30 }}
               animate={{ scale: 1, opacity: 1, rotate: 0 }}
               exit={{ scale: 0.4, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 520, damping: 22 }}
+              transition={GLIDE}
             >
               <motion.path d="m5 12.5 4.5 4.5L19 7.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.3, delay: 0.05 }} />
             </motion.svg>
@@ -95,7 +96,7 @@ export function CopyButton({ text, label = "Copy", copiedLabel = "Copied", reset
               initial={{ scale: 0.4, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.4, opacity: 0, rotate: 30 }}
-              transition={{ type: "spring", stiffness: 520, damping: 26 }}
+              transition={GLIDE}
             >
               <rect x="8.5" y="8.5" width="11" height="11" rx="2.5" />
               <path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" />

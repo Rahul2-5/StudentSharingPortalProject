@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Check, ChevronLeft, ChevronRight, ExternalLink, Loader2, X } from 'lucide-react';
 import api from '../../api/axios';
 import FilePreview from '../material/FilePreview';
+import MaterialLink from '../MaterialLink';
 import StatusPill from '../StatusPill';
 import { button, primaryButton, stepButton, textLink } from '../ui/buttons';
 import { DECISIONS } from './useModeration';
@@ -65,7 +65,7 @@ const Preview = ({ material }) => {
 };
 
 /** One upload at a time, with its file, its details and the decision. Goes on to the next one after each decision. */
-const ReviewDialog = ({ material, queue, actions, busy, error, last, back, onShow, onDecide, onUndo, onClose, onClosed }) => {
+const ReviewDialog = ({ material, queue, actions, busy, error, last, onShow, onDecide, onUndo, onClose, onClosed }) => {
   const title = useRef(null);
   const index = queue.findIndex((item) => item.id === material?.id);
   const id = material?.id;
@@ -116,10 +116,10 @@ const ReviewDialog = ({ material, queue, actions, busy, error, last, back, onSho
                 <Detail label="Tags">{material.tags?.join(', ')}</Detail>
                 <Detail label="File">{[material.fileName, describeFile(material), formatFileSize(material.fileSize)].filter(Boolean).join(', ')}</Detail>
               </dl>
-              <Link to={`/materials/${material.id}`} state={{ back }} className={`${textLink} inline-flex items-center gap-2`}>
+              <MaterialLink id={material.id} className={`${textLink} inline-flex items-center gap-2`}>
                 Open its page
                 <ExternalLink size={16} aria-hidden="true" />
-              </Link>
+              </MaterialLink>
             </div>
           </div>
 

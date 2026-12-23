@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import useMedia from '../../hooks/useMedia';
 import { WispMascot } from '@/components/lightswind/wisp-mascot';
+import { ENTER } from '../../utils/motion';
 
 const Rising = motion.span;
 const FRONT = 'absolute bg-brand-600/80 backdrop-blur-[7px]';
@@ -20,7 +21,7 @@ const ShelfFolder = ({ mood }) => {
         <Rising
           initial={{ y: 240 }}
           animate={{ y: mood === 'happy' ? -20 : 0 }}
-          transition={{ type: 'spring', stiffness: 150, damping: 19, delay: 0.1 }}
+          transition={{ ...ENTER, delay: 0.1 }}
           className="absolute bottom-[72px] left-1/2 -ml-[100px] block sm:bottom-[52px] sm:-ml-[130px]"
         >
           <WispMascot size={small ? 200 : 260} tone="paper" mood={mood} />

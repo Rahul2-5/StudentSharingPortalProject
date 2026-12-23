@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { ArrowRight, Maximize2, Minimize2 } from 'lucide-react';
 import FileSheet from './FileSheet';
+import MaterialLink from './MaterialLink';
 import FilePreview from './material/FilePreview';
 import SummaryNote from './material/SummaryNote';
 import { iconButton, textLink } from './ui/buttons';
@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import useDownload from '../hooks/useDownload';
 import useMaterialPreview from '../hooks/useMaterialPreview';
 import { useMaterial } from '../hooks/useMaterials';
+import { useSheetStyle } from '../utils/transitions';
 import { cn } from '@/components/lib/utils';
 import { Dialog, DialogContent, DialogTitle } from '@/components/lightswind/dialog';
 import { DownloadButton } from '@/components/lightswind/download-button';
@@ -48,12 +49,13 @@ const Viewer = ({ material, titleRef }) => {
   // A list can be older than the file's saved summary.
   const { data: detail = material } = useMaterial(material.id, { staleTime: 60_000 });
   const mayRewrite = user?.role === 'ADMIN' || (user?.userId != null && user.userId === material.uploaderId);
+  const sheetStyle = useSheetStyle(material.id, 'viewer');
   const save = (setProgress) => download(material, setProgress);
 
   return (
     <>
       <div className="flex items-center gap-4 border-b border-[var(--line)] py-3 pl-5 pr-28 sm:pl-6">
-        <FileSheet category={material.category} className="hidden sm:flex" />
+        <FileSheet category={material.category} className="hidden sm:flex" style={sheetStyle} />
         <div className="min-w-0">
           <DialogTitle ref={titleRef} tabIndex={-1} className="line-clamp-2 text-lg font-semibold leading-snug outline-none [overflow-wrap:anywhere] sm:text-xl">{material.title}</DialogTitle>
           <p className="mt-0.5 truncate text-sm text-slate-600 dark:text-slate-400">
@@ -76,10 +78,10 @@ const Viewer = ({ material, titleRef }) => {
         <div className="space-y-5 p-5 sm:p-6 lg:w-[380px] lg:shrink-0 lg:overflow-y-auto lg:border-l lg:border-[var(--line)]">
           <DownloadButton onDownload={save} className="w-full" />
           <SummaryNote material={detail} canRegenerate={mayRewrite} />
-          <Link to={`/materials/${material.id}`} className={`${textLink} inline-flex items-center gap-2`}>
+          <MaterialLink id={material.id} place="viewer" className={`${textLink} inline-flex items-center gap-2`}>
             Ratings and file details
             <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+          </MaterialLink>
         </div>
       </div>
     </>

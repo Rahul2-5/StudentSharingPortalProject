@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import FileSheet from '../FileSheet';
 import Stamp from '../Stamp';
 import { panelSecondaryButton } from '../ui/buttons';
-import { EASE } from '../../utils/motion';
+import { EASE, ENTER } from '../../utils/motion';
 import { cn } from '@/components/lib/utils';
 import { ExclusiveTab } from '@/components/lightswind/exclusive-tab';
 
@@ -18,7 +18,7 @@ const StampedSheet = ({ item, index }) => (
     initial={{ y: 60, opacity: 0 }}
     animate={{ y: 0, opacity: 1 }}
     exit={{ y: 60, opacity: 0, transition: { duration: 0.2, ease: EASE } }}
-    transition={{ type: 'spring', stiffness: 190, damping: 23, delay: index * 0.05 }}
+    transition={{ ...ENTER, delay: index * 0.05 }}
     className={`relative w-28 lg:w-32 ${index === SHEETS - 1 ? 'hidden lg:block' : ''}`}
   >
     <FileSheet category={item.materialCategory} alwaysLight size="lg" className="!rounded-b-none" />
@@ -27,7 +27,7 @@ const StampedSheet = ({ item, index }) => (
 );
 
 const NoticesHeader = ({ items, unread, show, onShow, onMarkAll, ready, failed }) => (
-  <header className="ledge squared overflow-hidden rounded-3xl pb-3 text-white">
+  <header className="top-panel ledge squared overflow-hidden rounded-3xl pb-3 text-white">
     <div className="flex items-end justify-between gap-10 px-5 sm:px-8">
       <div className="min-w-0 flex-1 pb-5 pt-6 sm:pb-7 sm:pt-8">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Notifications</h1>
