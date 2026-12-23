@@ -11,7 +11,7 @@ const ForbiddenPage = () => {
       <WispFolder mood="shy" />
       <h1 className="mt-8 text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">This page is for admins</h1>
       <p className="mt-3 max-w-md text-balance text-base text-slate-600 dark:text-slate-400">
-        Your account can’t open it. If you think it should, talk to a portal admin.
+        Your account can’t open it. If you think it should, talk to an admin.
       </p>
       <Link to="/dashboard" className={`${primaryButton} mt-8`}>Back to dashboard</Link>
     </main>

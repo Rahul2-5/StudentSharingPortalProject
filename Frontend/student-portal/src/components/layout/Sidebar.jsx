@@ -3,11 +3,13 @@
 import React, { useId } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Bell, BookOpen, ChevronLeft, LayoutGrid, LogOut, Search, ShieldCheck, Upload, UserCircle } from 'lucide-react';
+import { Bell, ChevronLeft, LayoutGrid, LogOut, Search, ShieldCheck, Upload, UserCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { describeUser, initialOf } from '../../utils/names';
 import { Tooltip } from '@/components/lightswind/tooltip';
 import { GLIDE } from '../../utils/motion';
+import { SITE_NAME } from '../../utils/site';
+import Logo from '../Logo';
 
 const LINKS = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutGrid },
@@ -37,12 +39,9 @@ export const SidebarContent = ({ collapsed = false, inDrawer = false, onNavigate
 
   return (
     <>
-      <div className="flex h-[65px] shrink-0 items-center justify-between gap-2 pl-[18px] pr-3">
-        <Link to="/dashboard" onClick={onNavigate} aria-label="Student Portal dashboard" className="flex min-w-0 items-center gap-3 rounded-xl">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
-            <BookOpen size={18} aria-hidden="true" />
-          </span>
-          <span className={`${labelClass(collapsed)} font-display text-base font-semibold text-slate-900 dark:text-white`}>Student Portal</span>
+      <div className="flex h-[65px] shrink-0 items-center justify-between gap-2 pl-5 pr-3">
+        <Link to="/dashboard" onClick={onNavigate} aria-label={`${SITE_NAME} dashboard`} className="flex h-10 min-w-0 items-center overflow-hidden rounded-xl px-1 text-slate-900 dark:text-white">
+          <Logo nameClassName={`transition-opacity duration-150 ${collapsed ? 'opacity-0' : ''}`} />
         </Link>
         {headerAction}
       </div>

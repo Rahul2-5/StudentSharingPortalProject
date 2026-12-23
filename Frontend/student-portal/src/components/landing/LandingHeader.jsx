@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { SITE_NAME } from '../../utils/site';
+import Logo, { LogoMark } from '../Logo';
 import { button, primaryButton } from '../ui/buttons';
 import { cn } from '@/components/lib/utils';
 import { DynamicNavigation } from '@/components/lightswind/dynamic-navigation';
@@ -43,11 +44,9 @@ const LandingHeader = () => {
   return (
     <header className="fixed inset-x-0 top-0 z-30 px-3 pt-3 sm:px-6 lg:px-8">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-3 shadow-lg max-[359px]:gap-1 max-[359px]:px-2 sm:px-4 dark:shadow-black/30">
-        <Link to="/" aria-label="Student Sharing Portal" className="mr-auto flex items-center gap-3 rounded-xl font-display font-semibold text-slate-900 dark:text-white">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white">
-            <BookOpen size={18} aria-hidden="true" />
-          </span>
-          <span className="hidden sm:inline">Student Sharing Portal</span>
+        <Link to="/" aria-label={SITE_NAME} className="mr-auto flex h-10 items-center rounded-xl px-1 text-slate-900 dark:text-white">
+          <LogoMark className="h-8 sm:hidden" />
+          <Logo className="hidden h-8 sm:block" />
         </Link>
 
         <DynamicNavigation links={LINKS} active={current} label="On this page" className="mr-4 hidden lg:block" />
