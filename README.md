@@ -1,4 +1,9 @@
-# Student Sharing Portal
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img alt="SemShelf" src="docs/logo.svg" height="64">
+  </picture>
+</h1>
 
 A website where students share study material. They upload notes, slides and past papers, an admin approves them, and everyone can search, preview, download and rate them. Approved files can also be summarised with Google Gemini.
 
@@ -133,6 +138,8 @@ Send the token from login as `Authorization: Bearer <token>`.
 
 ## Project structure
 
+The folders, the Java package and the database still have the project's first name, Student Sharing Portal.
+
 ```
 Backend/StudentSharingPortal/     Spring Boot API
   src/main/java/.../Controller    API endpoints
@@ -164,3 +171,7 @@ The tests need MySQL running, and Tesseract on macOS or Linux. The frontend has 
 ## Before putting it online
 
 Change the default admin password, and set your own `jwt.secret` and database password. The defaults in this repository are public. The addresses `localhost:8080` in `src/api/axios.js` and `localhost:5173` in `CorsConfig.java` also need to change.
+
+## Contact
+
+[GitHub](https://github.com/Rahul2-5) · [LinkedIn](https://www.linkedin.com/in/rahul-temkar/) · [X](https://x.com/RahulT_25) · [rahultemkar61@gmail.com](mailto:rahultemkar61@gmail.com)

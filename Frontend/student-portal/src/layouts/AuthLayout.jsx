@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { BookOpen } from 'lucide-react';
 import FileSheet from '../components/FileSheet';
+import Logo from '../components/Logo';
 import SemesterFolder from '../components/auth/SemesterFolder';
 import { FullscreenSpinner } from '../components/ui/StatePanel';
 import { useAuth } from '../context/AuthContext';
 import useMedia from '../hooks/useMedia';
 import { loadPagesAhead } from '../routes/pages';
+import { SITE_NAME } from '../utils/site';
 import { WispMascot } from '@/components/lightswind/wisp-mascot';
 
 const PANELS = {
@@ -83,11 +84,8 @@ const AuthLayout = () => {
     <div className="min-h-screen bg-[var(--page)] text-[var(--ink)] md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:grid-cols-2">
       <header className="p-3 md:pr-0">
         <div className="top-panel relative isolate flex overflow-hidden rounded-3xl text-white ledge squared md:sticky md:top-3 md:h-[calc(100dvh-1.5rem)] md:min-h-[600px] md:flex-col">
-          <Link to="/" className="m-4 mb-7 mr-2 flex items-center whitespace-nowrap gap-3 self-start rounded-xl font-display text-base font-semibold focus-visible:!outline-white md:m-6 md:mb-0 lg:m-10 lg:mb-0">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700">
-              <BookOpen size={18} aria-hidden="true" />
-            </span>
-            Student Sharing Portal
+          <Link to="/" aria-label={SITE_NAME} className="m-4 mb-7 mr-2 flex h-10 items-center self-start rounded-xl [--logo:white] focus-visible:!outline-white md:m-6 md:mb-0 lg:m-10 lg:mb-0">
+            <Logo className="h-9" />
           </Link>
 
           {/* Phones: a short strip of the same shelf. */}

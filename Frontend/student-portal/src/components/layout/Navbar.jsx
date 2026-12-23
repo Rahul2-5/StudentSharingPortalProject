@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, LogOut, Menu, Search, UserCircle } from 'lucide-react';
+import { LogOut, Menu, Search, UserCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { CommandShortcut } from '@/components/lightswind/command-menu';
@@ -8,9 +8,11 @@ import { ToggleTheme } from '@/components/lightswind/toggle-theme';
 import { Tooltip } from '@/components/lightswind/tooltip';
 import PortalCommandMenu from './PortalCommandMenu';
 import NotificationBell from '../notifications/NotificationBell';
+import { LogoMark } from '../Logo';
 import { iconButton } from '../ui/buttons';
 import { describeUser, initialOf } from '../../utils/names';
 import { isMac } from '../../utils/platform';
+import { SITE_NAME } from '../../utils/site';
 
 const shortcutLabel = isMac ? '⌘K' : 'Ctrl K';
 
@@ -66,8 +68,8 @@ const Navbar = ({ onMenuClick, menuButtonRef }) => {
               <Menu size={18} aria-hidden="true" />
             </button>
           </Tooltip>
-          <Link to="/dashboard" aria-label="Student Portal dashboard" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white max-[359px]:hidden md:hidden">
-            <BookOpen size={18} aria-hidden="true" />
+          <Link to="/dashboard" aria-label={`${SITE_NAME} dashboard`} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl max-[359px]:hidden md:hidden">
+            <LogoMark />
           </Link>
           <button
             type="button"

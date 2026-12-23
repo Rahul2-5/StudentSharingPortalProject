@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Student Sharing Portal: a study-material sharing platform with a Spring Boot REST backend (`Backend/StudentSharingPortal`) and a React (Vite) frontend (`Frontend/student-portal`). Students upload documents (PDF/PPT), get an AI-generated summary via Gemini, rate materials, and admins moderate uploads.
+SemShelf: a study-material sharing platform with a Spring Boot REST backend (`Backend/StudentSharingPortal`) and a React (Vite) frontend (`Frontend/student-portal`). Students upload documents (PDF/PPT), get an AI-generated summary via Gemini, rate materials, and admins moderate uploads. The project was first called Student Sharing Portal; the folders, the Java package and the database keep that name, but nothing a visitor sees should.
 
 ## Commands
 
@@ -62,6 +62,8 @@ Package root: `com.project.StudentSharingPortal`
 - Link to a material with `components/MaterialLink.jsx`, not `Link`. It passes on where the person came from (for the "Back to …" link) and, with `list`, the ids that `material/FileSteps.jsx` steps through.
 - When a button removes itself from the page, use `focusAfterRemoval` (`utils/focus.js`) to move the keyboard focus on.
 - `hooks/useNotifications.js` is the only place that loads or changes notifications. The bell in the top bar checks for new ones every minute.
+- The logo is `components/Logo.jsx` (`Logo`, or `LogoMark` where the name doesn't fit), traced from the original picture. Don't redraw it or set the name in a font. Its symbol takes the colour `--logo`. `public/favicon.svg` and `docs/logo*.svg` hold copies of the same paths. The name as text is `SITE_NAME` in `utils/site.js`.
+- `layout/Footer.jsx`, with the contact links from `layout/ContactLinks.jsx`, is on the landing page and every signed-in page.
 - Global state via React Context: `context/AuthContext.jsx` (auth/JWT/user) and `context/ThemeContext.jsx` (theme), both wrapping the whole app.
 - `api/axios.js` is the single HTTP client entry point to the backend.
 - `pages/` holds route-level screens; `components/` holds shared UI (`MaterialCard`, `layout/Navbar`).

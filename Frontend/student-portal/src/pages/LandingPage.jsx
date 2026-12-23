@@ -24,6 +24,7 @@ import dashboardLight from '../assets/landing/dashboard-light.webp';
 import phoneDark from '../assets/landing/phone-dark.webp';
 import phoneLight from '../assets/landing/phone-light.webp';
 import usePageTitle from '../hooks/usePageTitle';
+import { SITE_NAME } from '../utils/site';
 import { ContainerScroll } from '@/components/lightswind/container-scroll';
 
 const LATEST = 4;
@@ -58,7 +59,7 @@ const DashboardShot = () => {
       description="The dashboard keeps a folder for every semester, the newest files, and how your own uploads are doing"
       caption="Shown with example files"
       frame={phone ? 'phone' : 'browser'}
-      label="Student Sharing Portal"
+      label={SITE_NAME}
       still={reduced || short}
     >
       <img src={src} alt="The dashboard, with a row of semester folders above the latest files" loading="lazy" className="min-h-0 w-full flex-1 object-cover object-left-top" />

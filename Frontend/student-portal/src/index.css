@@ -25,6 +25,8 @@
     --primary: #4f46e5;
     --rail: #ecedf3;
     --focus: var(--primary);
+    /* The symbol in the logo. On the dark theme it is lighter, so it stands out from the page. */
+    --logo: #1f01f8;
     /* Every transition and entrance moves on this one curve. */
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -38,6 +40,7 @@
     --ink-muted: #a9aab4;
     --primary: #a5b4fc;
     --rail: #09090d;
+    --logo: #8b7dff;
   }
   html { scroll-behavior: smooth; }
   body {
