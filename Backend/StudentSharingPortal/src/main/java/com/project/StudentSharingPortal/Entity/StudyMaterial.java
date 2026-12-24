@@ -66,7 +66,7 @@ public class StudyMaterial {
     @Column(updatable = false)
     private LocalDateTime uploadedAt;
 
-    @Column(columnDefinition = "LONGTEXT")
+    @Column(columnDefinition = "TEXT")
     private String aiSummary;
 
     private LocalDateTime aiSummaryGeneratedAt;

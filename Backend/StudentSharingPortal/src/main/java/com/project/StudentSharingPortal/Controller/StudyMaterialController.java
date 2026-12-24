@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.net.MalformedURLException;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -85,7 +84,7 @@ public class StudyMaterialController {
     /** Download file (public once approved) */
     @GetMapping("/download/{id}")
     public ResponseEntity<Resource> download(@PathVariable Long id,
-                                             @AuthenticationPrincipal UserDetails userDetails) throws MalformedURLException {
+                                             @AuthenticationPrincipal UserDetails userDetails) throws IOException {
         Resource resource;
         try {
             resource = studyMaterialService.download(id, emailOf(userDetails));
@@ -102,7 +101,7 @@ public class StudyMaterialController {
     /** Stream file inline for preview (public once approved). Does NOT count as a download. */
     @GetMapping("/preview/{id}")
     public ResponseEntity<Resource> preview(@PathVariable Long id,
-                                            @AuthenticationPrincipal UserDetails userDetails) throws MalformedURLException {
+                                            @AuthenticationPrincipal UserDetails userDetails) throws IOException {
         Resource resource;
         try {
             resource = studyMaterialService.preview(id, emailOf(userDetails));

@@ -55,6 +55,8 @@ class StudyMaterialServiceUploadTest {
     @Spy
     private TransactionTemplate transactionTemplate = new TransactionTemplate(mock(PlatformTransactionManager.class));
 
+    @Spy private FileStorage fileStorage = new FileStorage();
+
     @InjectMocks
     private StudyMaterialService studyMaterialService;
 
@@ -63,7 +65,7 @@ class StudyMaterialServiceUploadTest {
 
     @BeforeEach
     void setUp() {
-        ReflectionTestUtils.setField(studyMaterialService, "uploadDir", uploadDir.toString());
+        ReflectionTestUtils.setField(fileStorage, "uploadDir", uploadDir.toString());
         lenient().when(userRepository.findByEmail(EMAIL))
                 .thenReturn(Optional.of(User.builder().id(1L).name("Test User").email(EMAIL).build()));
         lenient().when(studyMaterialRepository.save(any(StudyMaterial.class))).thenAnswer(call -> call.getArgument(0));

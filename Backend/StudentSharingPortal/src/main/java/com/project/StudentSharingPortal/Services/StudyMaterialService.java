@@ -10,16 +10,12 @@ import com.project.StudentSharingPortal.Repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.nio.file.*;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,8 +49,8 @@ public class StudyMaterialService {
     @Autowired
     private TransactionTemplate transactionTemplate;
 
-    @Value("${file.upload-dir}")
-    private String uploadDir;
+    @Autowired
+    private FileStorage fileStorage;
 
     public StudyMaterialDTO upload(MultipartFile file,
                                    String title,
@@ -76,12 +72,6 @@ public class StudyMaterialService {
         User uploader = userRepository.findByEmail(uploaderEmail)
                 .orElseThrow(() -> new RuntimeException("Uploader not found"));
 
-        // Create upload directory if it doesn't exist
-        Path uploadPath = Paths.get(uploadDir);
-        if (!Files.exists(uploadPath)) {
-            Files.createDirectories(uploadPath);
-        }
-
         // Generate unique filename
         String originalFilename = file.getOriginalFilename();
         String extension = "";
@@ -89,14 +79,13 @@ public class StudyMaterialService {
             extension = originalFilename.substring(originalFilename.lastIndexOf("."));
         }
         String storedFileName = UUID.randomUUID().toString() + extension;
-        Path filePath = uploadPath.resolve(storedFileName);
-        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+        String filePath = fileStorage.save(file, storedFileName);
 
         StudyMaterial material = StudyMaterial.builder()
                 .title(title)
                 .description(description)
                 .fileName(originalFilename)
-                .filePath(filePath.toString())
+                .filePath(filePath)
                 .fileType(file.getContentType())
                 .fileSize(file.getSize())
                 .category(category)
@@ -175,18 +164,18 @@ public class StudyMaterialService {
         return toDTO(findVisible(id, viewerEmail));
     }
 
-    public Resource download(Long id, String viewerEmail) throws MalformedURLException {
+    public Resource download(Long id, String viewerEmail) throws IOException {
         StudyMaterial material = findVisible(id, viewerEmail);
 
         material.setDownloadCount(material.getDownloadCount() + 1);
         studyMaterialRepository.save(material);
 
-        return loadResource(material);
+        return fileStorage.open(material.getFilePath());
     }
 
     /** Load the file for inline preview WITHOUT counting it as a download. */
-    public Resource preview(Long id, String viewerEmail) throws MalformedURLException {
-        return loadResource(findVisible(id, viewerEmail));
+    public Resource preview(Long id, String viewerEmail) throws IOException {
+        return fileStorage.open(findVisible(id, viewerEmail).getFilePath());
     }
 
     /** The stored MIME type (e.g. application/pdf) used to render a preview. */
@@ -194,17 +183,6 @@ public class StudyMaterialService {
         StudyMaterial material = studyMaterialRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Material not found"));
         return material.getFileType();
-    }
-
-    private Resource loadResource(StudyMaterial material) throws MalformedURLException {
-        Path filePath = Paths.get(material.getFilePath());
-        Resource resource = new UrlResource(filePath.toUri());
-
-        if (resource.exists() && resource.isReadable()) {
-            return resource;
-        } else {
-            throw new RuntimeException("Could not read file: " + material.getFileName());
-        }
     }
 
     public void delete(Long id, String requesterEmail) {
@@ -231,7 +209,7 @@ public class StudyMaterialService {
 
         // The file cannot be restored, so it goes only once the database has let go of the material.
         try {
-            Files.deleteIfExists(Paths.get(material.getFilePath()));
+            fileStorage.delete(material.getFilePath());
         } catch (IOException e) {
             log.warn("Material {} was deleted, but its file {} could not be removed", id, material.getFilePath(), e);
         }

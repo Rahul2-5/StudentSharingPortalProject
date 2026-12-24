@@ -43,6 +43,13 @@
 			<scope>compile</scope>
 		</dependency>
 
+		<!-- PostgreSQL, for the database on Supabase -->
+		<dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
 		<!-- JWT -->
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
