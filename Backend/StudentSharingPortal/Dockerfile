@@ -2,7 +2,9 @@ FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /build
 COPY pom.xml .
 COPY src src
-RUN mvn -q -B -DskipTests -Djavacpp.platform=linux-x86_64 package
+# Render is often refused by Maven's own server (429), so this uses Google's copy of it
+RUN echo '<settings><mirrors><mirror><id>google</id><mirrorOf>central</mirrorOf><url>https://maven-central.storage-download.googleapis.com/maven2/</url></mirror></mirrors></settings>' > settings.xml \
+ && mvn -s settings.xml -q -B -DskipTests -Djavacpp.platform=linux-x86_64 package
 # An unpacked app starts much faster than one big jar
 RUN mkdir unpacked /app && cd unpacked && jar xf ../target/*.jar \
  && mv BOOT-INF/lib /app/lib && jar cf /app/app.jar -C BOOT-INF/classes .
