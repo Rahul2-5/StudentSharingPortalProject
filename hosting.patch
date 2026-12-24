@@ -1,0 +1,486 @@
+diff --git a/Backend/StudentSharingPortal/Dockerfile b/Backend/StudentSharingPortal/Dockerfile
+new file mode 100644
+index 0000000..3ae97ac
+--- /dev/null
++++ b/Backend/StudentSharingPortal/Dockerfile
+@@ -0,0 +1,21 @@
++FROM maven:3.9-eclipse-temurin-17 AS build
++WORKDIR /build
++COPY pom.xml .
++COPY src src
++RUN mvn -q -B -DskipTests -Djavacpp.platform=linux-x86_64 package
++# An unpacked app starts much faster than one big jar
++RUN mkdir unpacked /app && cd unpacked && jar xf ../target/*.jar \
++ && mv BOOT-INF/lib /app/lib && jar cf /app/app.jar -C BOOT-INF/classes .
++
++FROM eclipse-temurin:17-jre
++WORKDIR /app
++COPY --from=build /app .
++# Start once without a database and keep the loaded classes, so that every later start is quicker
++RUN java -XX:ArchiveClassesAtExit=app.jsa -XX:+UseSerialGC -Dspring.context.exit=onRefresh -cp "app.jar:lib/*" \
++    com.project.StudentSharingPortal.StudentSharingPortalApplication \
++    --spring.datasource.url=jdbc:postgresql://localhost/none \
++    --spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect \
++    --spring.jpa.hibernate.ddl-auto=none \
++    --spring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=false
++CMD ["java", "-XX:SharedArchiveFile=app.jsa", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-Xss512k", "-Xmx192m", \
++     "-cp", "app.jar:lib/*", "com.project.StudentSharingPortal.StudentSharingPortalApplication"]
+diff --git a/Backend/StudentSharingPortal/pom.xml b/Backend/StudentSharingPortal/pom.xml
+index 60a5d0e..2f3a6a8 100644
+--- a/Backend/StudentSharingPortal/pom.xml
++++ b/Backend/StudentSharingPortal/pom.xml
+@@ -43,6 +43,13 @@
+ 			<scope>compile</scope>
+ 		</dependency>
+ 
++		<!-- PostgreSQL, for the database on Supabase -->
++		<dependency>
++			<groupId>org.postgresql</groupId>
++			<artifactId>postgresql</artifactId>
++			<scope>runtime</scope>
++		</dependency>
++
+ 		<!-- JWT -->
+ 		<dependency>
+ 			<groupId>io.jsonwebtoken</groupId>
+diff --git a/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Config/CorsConfig.java b/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Config/CorsConfig.java
+index 036a306..153ea9b 100644
+--- a/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Config/CorsConfig.java
++++ b/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Config/CorsConfig.java
+@@ -13,12 +13,16 @@ import java.util.List;
+ @Configuration
+ public class CorsConfig {
+ 
++    @Value("${WEBSITE_URL:http://localhost:5173}")
++    private String websiteUrl;
++
+     @Bean
+     public CorsConfigurationSource corsConfigurationSource() {
+         CorsConfiguration configuration = new CorsConfiguration();
+         configuration.setAllowedOrigins(List.of(
+                 "http://localhost:5173",
+-                "http://localhost:3000"
++                "http://localhost:3000",
++                websiteUrl
+         ));
+         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
+diff --git a/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Config/DataInitializer.java b/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Config/DataInitializer.java
+index 4957316..4a7cb56 100644
+--- a/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Config/DataInitializer.java
++++ b/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Config/DataInitializer.java
+@@ -3,6 +3,7 @@ package com.project.StudentSharingPortal.Config;
+ import com.project.StudentSharingPortal.Entity.User;
+ import com.project.StudentSharingPortal.Repository.UserRepository;
+ import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.boot.CommandLineRunner;
+ import org.springframework.security.crypto.password.PasswordEncoder;
+ import org.springframework.stereotype.Component;
+@@ -16,17 +17,23 @@ public class DataInitializer implements CommandLineRunner {
+     @Autowired
+     private PasswordEncoder passwordEncoder;
+ 
++    @Value("${ADMIN_EMAIL:admin@test.com}")
++    private String adminEmail;
++
++    @Value("${ADMIN_PASSWORD:admin123}")
++    private String adminPassword;
++
+     @Override
+     public void run(String... args) throws Exception {
+-        if (!userRepository.existsByEmail("admin@test.com")) {
++        if (!userRepository.existsByEmail(adminEmail)) {
+             User admin = User.builder()
+                     .name("System Admin")
+-                    .email("admin@test.com")
+-                    .password(passwordEncoder.encode("admin123"))
++                    .email(adminEmail)
++                    .password(passwordEncoder.encode(adminPassword))
+                     .role("ADMIN")
+                     .build();
+             userRepository.save(admin);
+-            System.out.println("Default admin user created: admin@test.com / admin123");
++            System.out.println("Admin account created: " + adminEmail);
+         }
+     }
+ }
+diff --git a/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Controller/StudyMaterialController.java b/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Controller/StudyMaterialController.java
+index 65cd0e2..14fdb56 100644
+--- a/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Controller/StudyMaterialController.java
++++ b/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Controller/StudyMaterialController.java
+@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
+ import org.springframework.web.multipart.MultipartFile;
+ 
+ import java.io.IOException;
+-import java.net.MalformedURLException;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.NoSuchElementException;
+@@ -85,7 +84,7 @@ public class StudyMaterialController {
+     /** Download file (public once approved) */
+     @GetMapping("/download/{id}")
+     public ResponseEntity<Resource> download(@PathVariable Long id,
+-                                             @AuthenticationPrincipal UserDetails userDetails) throws MalformedURLException {
++                                             @AuthenticationPrincipal UserDetails userDetails) throws IOException {
+         Resource resource;
+         try {
+             resource = studyMaterialService.download(id, emailOf(userDetails));
+@@ -102,7 +101,7 @@ public class StudyMaterialController {
+     /** Stream file inline for preview (public once approved). Does NOT count as a download. */
+     @GetMapping("/preview/{id}")
+     public ResponseEntity<Resource> preview(@PathVariable Long id,
+-                                            @AuthenticationPrincipal UserDetails userDetails) throws MalformedURLException {
++                                            @AuthenticationPrincipal UserDetails userDetails) throws IOException {
+         Resource resource;
+         try {
+             resource = studyMaterialService.preview(id, emailOf(userDetails));
+diff --git a/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Entity/StudyMaterial.java b/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Entity/StudyMaterial.java
+index 6fd3412..a217cd4 100644
+--- a/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Entity/StudyMaterial.java
++++ b/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Entity/StudyMaterial.java
+@@ -66,7 +66,7 @@ public class StudyMaterial {
+     @Column(updatable = false)
+     private LocalDateTime uploadedAt;
+ 
+-    @Column(columnDefinition = "LONGTEXT")
++    @Column(columnDefinition = "TEXT")
+     private String aiSummary;
+ 
+     private LocalDateTime aiSummaryGeneratedAt;
+diff --git a/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Services/FileStorage.java b/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Services/FileStorage.java
+new file mode 100644
+index 0000000..100d4d5
+--- /dev/null
++++ b/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Services/FileStorage.java
+@@ -0,0 +1,116 @@
++package com.project.StudentSharingPortal.Services;
++
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.core.io.FileSystemResource;
++import org.springframework.core.io.InputStreamResource;
++import org.springframework.core.io.Resource;
++import org.springframework.stereotype.Service;
++import org.springframework.web.multipart.MultipartFile;
++
++import java.io.IOException;
++import java.io.InputStream;
++import java.net.URI;
++import java.net.http.HttpClient;
++import java.net.http.HttpRequest;
++import java.net.http.HttpResponse;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.nio.file.Paths;
++import java.nio.file.StandardCopyOption;
++
++/** Keeps uploaded files in a Supabase bucket, or in the uploads folder when SUPABASE_URL isn't set. */
++@Service
++public class FileStorage {
++
++    @Value("${file.upload-dir:./uploads}")
++    private String uploadDir;
++
++    @Value("${SUPABASE_URL:}")
++    private String supabaseUrl;
++
++    @Value("${SUPABASE_KEY:}")
++    private String supabaseKey;
++
++    @Value("${SUPABASE_BUCKET:materials}")
++    private String bucket;
++
++    private final HttpClient http = HttpClient.newHttpClient();
++
++    /** Returns what to remember as the material's file path. */
++    public String save(MultipartFile file, String name) throws IOException {
++        if (onDisk()) {
++            Path folder = Files.createDirectories(Paths.get(uploadDir));
++            Path target = folder.resolve(name);
++            try (InputStream in = file.getInputStream()) {
++                Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
++            }
++            return target.toString();
++        }
++        String type = file.getContentType() == null ? "application/octet-stream" : file.getContentType();
++        HttpRequest.BodyPublisher body = HttpRequest.BodyPublishers.fromPublisher(
++                HttpRequest.BodyPublishers.ofInputStream(() -> {
++                    try {
++                        return file.getInputStream();
++                    } catch (IOException e) {
++                        return null;
++                    }
++                }), file.getSize());
++        send(request(name).header("Content-Type", type).POST(body)).body().readAllBytes();
++        return name;
++    }
++
++    public Resource open(String path) throws IOException {
++        if (onDisk()) {
++            Resource onDisk = new FileSystemResource(path);
++            if (!onDisk.isReadable()) {
++                throw new IOException("Could not read file: " + path);
++            }
++            return onDisk;
++        }
++        HttpResponse<InputStream> response = send(request(path).GET());
++        long size = response.headers().firstValueAsLong("Content-Length").orElse(-1);
++        return new InputStreamResource(response.body()) {
++            @Override
++            public String getFilename() {
++                return path;
++            }
++
++            @Override
++            public long contentLength() {
++                return size;
++            }
++        };
++    }
++
++    public void delete(String path) throws IOException {
++        if (onDisk()) {
++            Files.deleteIfExists(Paths.get(path));
++        } else {
++            send(request(path).DELETE()).body().readAllBytes();
++        }
++    }
++
++    private boolean onDisk() {
++        return supabaseUrl == null || supabaseUrl.isBlank();
++    }
++
++    private HttpRequest.Builder request(String name) {
++        return HttpRequest.newBuilder(URI.create(supabaseUrl + "/storage/v1/object/" + bucket + "/" + name))
++                .header("apikey", supabaseKey)
++                .header("Authorization", "Bearer " + supabaseKey);
++    }
++
++    private HttpResponse<InputStream> send(HttpRequest.Builder request) throws IOException {
++        HttpResponse<InputStream> response;
++        try {
++            response = http.send(request.build(), HttpResponse.BodyHandlers.ofInputStream());
++        } catch (InterruptedException e) {
++            Thread.currentThread().interrupt();
++            throw new IOException("Interrupted while talking to Supabase", e);
++        }
++        if (response.statusCode() != 200) {
++            throw new IOException("Supabase answered " + response.statusCode() + ": " + new String(response.body().readAllBytes()));
++        }
++        return response;
++    }
++}
+diff --git a/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Services/StudyMaterialService.java b/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Services/StudyMaterialService.java
+index 31c2a93..899ee0d 100644
+--- a/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Services/StudyMaterialService.java
++++ b/Backend/StudentSharingPortal/src/main/java/com/project/StudentSharingPortal/Services/StudyMaterialService.java
+@@ -10,16 +10,12 @@ import com.project.StudentSharingPortal.Repository.UserRepository;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ import org.springframework.beans.factory.annotation.Autowired;
+-import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.core.io.Resource;
+-import org.springframework.core.io.UrlResource;
+ import org.springframework.stereotype.Service;
+ import org.springframework.transaction.support.TransactionTemplate;
+ import org.springframework.web.multipart.MultipartFile;
+ 
+ import java.io.IOException;
+-import java.net.MalformedURLException;
+-import java.nio.file.*;
+ import java.util.Arrays;
+ import java.util.LinkedHashMap;
+ import java.util.List;
+@@ -53,8 +49,8 @@ public class StudyMaterialService {
+     @Autowired
+     private TransactionTemplate transactionTemplate;
+ 
+-    @Value("${file.upload-dir}")
+-    private String uploadDir;
++    @Autowired
++    private FileStorage fileStorage;
+ 
+     public StudyMaterialDTO upload(MultipartFile file,
+                                    String title,
+@@ -76,12 +72,6 @@ public class StudyMaterialService {
+         User uploader = userRepository.findByEmail(uploaderEmail)
+                 .orElseThrow(() -> new RuntimeException("Uploader not found"));
+ 
+-        // Create upload directory if it doesn't exist
+-        Path uploadPath = Paths.get(uploadDir);
+-        if (!Files.exists(uploadPath)) {
+-            Files.createDirectories(uploadPath);
+-        }
+-
+         // Generate unique filename
+         String originalFilename = file.getOriginalFilename();
+         String extension = "";
+@@ -89,14 +79,13 @@ public class StudyMaterialService {
+             extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+         }
+         String storedFileName = UUID.randomUUID().toString() + extension;
+-        Path filePath = uploadPath.resolve(storedFileName);
+-        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
++        String filePath = fileStorage.save(file, storedFileName);
+ 
+         StudyMaterial material = StudyMaterial.builder()
+                 .title(title)
+                 .description(description)
+                 .fileName(originalFilename)
+-                .filePath(filePath.toString())
++                .filePath(filePath)
+                 .fileType(file.getContentType())
+                 .fileSize(file.getSize())
+                 .category(category)
+@@ -175,18 +164,18 @@ public class StudyMaterialService {
+         return toDTO(findVisible(id, viewerEmail));
+     }
+ 
+-    public Resource download(Long id, String viewerEmail) throws MalformedURLException {
++    public Resource download(Long id, String viewerEmail) throws IOException {
+         StudyMaterial material = findVisible(id, viewerEmail);
+ 
+         material.setDownloadCount(material.getDownloadCount() + 1);
+         studyMaterialRepository.save(material);
+ 
+-        return loadResource(material);
++        return fileStorage.open(material.getFilePath());
+     }
+ 
+     /** Load the file for inline preview WITHOUT counting it as a download. */
+-    public Resource preview(Long id, String viewerEmail) throws MalformedURLException {
+-        return loadResource(findVisible(id, viewerEmail));
++    public Resource preview(Long id, String viewerEmail) throws IOException {
++        return fileStorage.open(findVisible(id, viewerEmail).getFilePath());
+     }
+ 
+     /** The stored MIME type (e.g. application/pdf) used to render a preview. */
+@@ -196,17 +185,6 @@ public class StudyMaterialService {
+         return material.getFileType();
+     }
+ 
+-    private Resource loadResource(StudyMaterial material) throws MalformedURLException {
+-        Path filePath = Paths.get(material.getFilePath());
+-        Resource resource = new UrlResource(filePath.toUri());
+-
+-        if (resource.exists() && resource.isReadable()) {
+-            return resource;
+-        } else {
+-            throw new RuntimeException("Could not read file: " + material.getFileName());
+-        }
+-    }
+-
+     public void delete(Long id, String requesterEmail) {
+         StudyMaterial material = studyMaterialRepository.findById(id)
+                 .orElseThrow(() -> new RuntimeException("Material not found"));
+@@ -231,7 +209,7 @@ public class StudyMaterialService {
+ 
+         // The file cannot be restored, so it goes only once the database has let go of the material.
+         try {
+-            Files.deleteIfExists(Paths.get(material.getFilePath()));
++            fileStorage.delete(material.getFilePath());
+         } catch (IOException e) {
+             log.warn("Material {} was deleted, but its file {} could not be removed", id, material.getFilePath(), e);
+         }
+diff --git a/Backend/StudentSharingPortal/src/main/resources/application.properties b/Backend/StudentSharingPortal/src/main/resources/application.properties
+index 7d7658f..97fa84c 100644
+--- a/Backend/StudentSharingPortal/src/main/resources/application.properties
++++ b/Backend/StudentSharingPortal/src/main/resources/application.properties
+@@ -6,13 +6,13 @@ spring.config.import=optional:file:./application-local.properties,optional:file:
+ spring.datasource.url=jdbc:mysql://localhost:3306/student_portal?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+ spring.datasource.username=root
+ spring.datasource.password=password
+-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
++spring.datasource.hikari.maximum-pool-size=5
+ 
+ # JPA / Hibernate
+ spring.jpa.hibernate.ddl-auto=update
+ spring.jpa.show-sql=true
+ spring.jpa.properties.hibernate.format_sql=true
+-spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
++spring.jpa.open-in-view=false
+ 
+ # File Upload
+ spring.servlet.multipart.enabled=true
+@@ -31,4 +31,4 @@ ai.summary.max-input-chars=15000
+ tesseract.datapath=./tessdata
+ 
+ # Server
+-server.port=8080
++server.port=${PORT:8080}
+diff --git a/Backend/StudentSharingPortal/src/test/java/com/project/StudentSharingPortal/Services/StudyMaterialServiceDeleteTest.java b/Backend/StudentSharingPortal/src/test/java/com/project/StudentSharingPortal/Services/StudyMaterialServiceDeleteTest.java
+index c982ea8..0d089b6 100644
+--- a/Backend/StudentSharingPortal/src/test/java/com/project/StudentSharingPortal/Services/StudyMaterialServiceDeleteTest.java
++++ b/Backend/StudentSharingPortal/src/test/java/com/project/StudentSharingPortal/Services/StudyMaterialServiceDeleteTest.java
+@@ -48,6 +48,8 @@ class StudyMaterialServiceDeleteTest {
+     @Mock private NotificationService notificationService;
+     @Spy private TransactionTemplate transactionTemplate = new TransactionTemplate(TRANSACTIONS);
+ 
++    @Spy private FileStorage fileStorage = new FileStorage();
++
+     @InjectMocks
+     private StudyMaterialService service;
+ 
+diff --git a/Backend/StudentSharingPortal/src/test/java/com/project/StudentSharingPortal/Services/StudyMaterialServiceUploadTest.java b/Backend/StudentSharingPortal/src/test/java/com/project/StudentSharingPortal/Services/StudyMaterialServiceUploadTest.java
+index 585291c..17a3e8d 100644
+--- a/Backend/StudentSharingPortal/src/test/java/com/project/StudentSharingPortal/Services/StudyMaterialServiceUploadTest.java
++++ b/Backend/StudentSharingPortal/src/test/java/com/project/StudentSharingPortal/Services/StudyMaterialServiceUploadTest.java
+@@ -55,6 +55,8 @@ class StudyMaterialServiceUploadTest {
+     @Spy
+     private TransactionTemplate transactionTemplate = new TransactionTemplate(mock(PlatformTransactionManager.class));
+ 
++    @Spy private FileStorage fileStorage = new FileStorage();
++
+     @InjectMocks
+     private StudyMaterialService studyMaterialService;
+ 
+@@ -63,7 +65,7 @@ class StudyMaterialServiceUploadTest {
+ 
+     @BeforeEach
+     void setUp() {
+-        ReflectionTestUtils.setField(studyMaterialService, "uploadDir", uploadDir.toString());
++        ReflectionTestUtils.setField(fileStorage, "uploadDir", uploadDir.toString());
+         lenient().when(userRepository.findByEmail(EMAIL))
+                 .thenReturn(Optional.of(User.builder().id(1L).name("Test User").email(EMAIL).build()));
+         lenient().when(studyMaterialRepository.save(any(StudyMaterial.class))).thenAnswer(call -> call.getArgument(0));
+diff --git a/Backend/StudentSharingPortal/src/test/java/com/project/StudentSharingPortal/Services/StudyMaterialServiceVisibilityTest.java b/Backend/StudentSharingPortal/src/test/java/com/project/StudentSharingPortal/Services/StudyMaterialServiceVisibilityTest.java
+index 9b30411..8b3feec 100644
+--- a/Backend/StudentSharingPortal/src/test/java/com/project/StudentSharingPortal/Services/StudyMaterialServiceVisibilityTest.java
++++ b/Backend/StudentSharingPortal/src/test/java/com/project/StudentSharingPortal/Services/StudyMaterialServiceVisibilityTest.java
+@@ -14,6 +14,7 @@ import org.junit.jupiter.params.ParameterizedTest;
+ import org.junit.jupiter.params.provider.EnumSource;
+ import org.mockito.InjectMocks;
+ import org.mockito.Mock;
++import org.mockito.Spy;
+ import org.mockito.junit.jupiter.MockitoExtension;
+ 
+ import java.io.IOException;
+@@ -39,6 +40,8 @@ class StudyMaterialServiceVisibilityTest {
+     @Mock private UserRepository userRepository;
+     @Mock private DocumentRatingRepository ratingRepository;
+ 
++    @Spy private FileStorage fileStorage = new FileStorage();
++
+     @InjectMocks
+     private StudyMaterialService service;
+ 
+diff --git a/Frontend/student-portal/public/_redirects b/Frontend/student-portal/public/_redirects
+new file mode 100644
+index 0000000..bbb3e7a
+--- /dev/null
++++ b/Frontend/student-portal/public/_redirects
+@@ -0,0 +1 @@
++/*  /index.html  200
+diff --git a/Frontend/student-portal/src/api/axios.js b/Frontend/student-portal/src/api/axios.js
+index e8a095d..91669ac 100644
+--- a/Frontend/student-portal/src/api/axios.js
++++ b/Frontend/student-portal/src/api/axios.js
+@@ -1,7 +1,7 @@
+ import axios from 'axios';
+ 
+ const api = axios.create({
+-  baseURL: 'http://localhost:8080',
++  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
+   headers: { 'Content-Type': 'application/json' },
+ });
+ 

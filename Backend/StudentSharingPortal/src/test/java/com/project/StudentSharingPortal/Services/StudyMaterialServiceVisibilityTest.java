@@ -14,6 +14,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
@@ -38,6 +39,8 @@ class StudyMaterialServiceVisibilityTest {
     @Mock private StudyMaterialRepository studyMaterialRepository;
     @Mock private UserRepository userRepository;
     @Mock private DocumentRatingRepository ratingRepository;
+
+    @Spy private FileStorage fileStorage = new FileStorage();
 
     @InjectMocks
     private StudyMaterialService service;

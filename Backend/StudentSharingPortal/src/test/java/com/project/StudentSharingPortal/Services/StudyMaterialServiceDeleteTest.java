@@ -48,6 +48,8 @@ class StudyMaterialServiceDeleteTest {
     @Mock private NotificationService notificationService;
     @Spy private TransactionTemplate transactionTemplate = new TransactionTemplate(TRANSACTIONS);
 
+    @Spy private FileStorage fileStorage = new FileStorage();
+
     @InjectMocks
     private StudyMaterialService service;
 
